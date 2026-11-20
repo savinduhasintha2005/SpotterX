@@ -1,1 +1,447 @@
-<p>auth works!</p>
+<div class="auth-layout">
+  <section class="auth-story">
+    <img
+      class="auth-logo"
+      src="assets/brand/logo.svg"
+      alt="SpotterX — Stronger Together"
+    />
+    <div class="auth-story-content">
+      <span class="eyebrow"
+        ><i class="live-dot"></i
+        >{{
+          adminPortal
+            ? "THE PLATFORM BEHIND THE COMMUNITY"
+            : "ONE COMMUNITY. EVERY ROLE."
+        }}</span
+      >
+      <h1>
+        {{
+          adminPortal
+            ? "Every gym."
+            : role === "coach"
+              ? "Better coaching."
+              : role === "owner"
+                ? "Your community."
+                : "A stronger you."
+        }}<br />
+        <em>{{
+          adminPortal
+            ? "One trusted platform."
+            : role === "coach"
+              ? "Stronger people."
+              : role === "owner"
+                ? "Room to grow."
+                : "Stronger together."
+        }}</em>
+      </h1>
+      <p>
+        {{
+          adminPortal
+            ? "Review registrations, verify payments and give growing gyms the tools to thrive."
+            : role === "owner"
+              ? "Bring your branches, coaching team and members together in one workspace."
+              : role === "coach"
+                ? "Build your roster, plan better sessions and help every member move forward."
+                : "One space for your gym, your coach and every step of your fitness journey."
+        }}
+      </p>
+      <div class="auth-proof">
+        <app-icon name="shield"></app-icon
+        ><span>Your gym’s records stay private to your community.</span>
+      </div>
+    </div>
+    <div class="auth-story-bottom">
+      <span>TRAIN WITH PURPOSE. GROW WITH YOUR PEOPLE.</span
+      ><span>{{
+        adminPortal ? "PLATFORM ADMINISTRATION" : "STRONGER TOGETHER"
+      }}</span>
+    </div>
+  </section>
+  <section class="auth-form-side">
+    <div class="auth-mobile-logo">
+      <img src="assets/brand/logo.svg" alt="SpotterX" />
+    </div>
+    <div
+      class="auth-form-wrap"
+      [class.portal-picker-wrap]="!adminPortal && !role"
+    >
+      <ng-container *ngIf="!adminPortal && !role; else portalForm">
+        <span class="eyebrow">WELCOME TO SPOTTERX</span>
+        <h2>Your space starts here.</h2>
+        <p class="muted">Choose your role to open your portal.</p>
+        <nav class="portal-cards" aria-label="Choose your role">
+          <a
+            *ngFor="let portal of portals"
+            routerLink="/login"
+            [queryParams]="{ role: portal.role }"
+            class="portal-card"
+          >
+            <span class="portal-card-icon"
+              ><app-icon [name]="portal.icon"></app-icon
+            ></span>
+            <span class="portal-card-copy"
+              ><strong>{{ portal.title }}</strong
+              ><small>{{ portal.description }}</small></span
+            >
+            <app-icon name="arrow" class="portal-card-arrow"></app-icon>
+          </a>
+        </nav>
+        <p class="auth-switch">
+          New gym owner?
+          <a
+            class="text-link"
+            routerLink="/login"
+            [queryParams]="{ role: 'owner', mode: 'register' }"
+            >Register your gym</a
+          >
+        </p>
+      </ng-container>
+      <ng-template #portalForm>
+        <a
+          *ngIf="!adminPortal"
+          class="portal-back"
+          routerLink="/login"
+          [class.disabled]="busy"
+          ><app-icon name="arrow"></app-icon>Change role</a
+        >
+        <div class="portal-label">
+          <app-icon [name]="adminPortal ? 'shield' : portalIcon"></app-icon
+          ><span>{{
+            adminPortal ? "PLATFORM ADMINISTRATOR" : portalLabel + " portal"
+          }}</span>
+        </div>
+        <div
+          *ngIf="!adminPortal"
+          class="auth-mode-tabs"
+          aria-label="Account access"
+        >
+          <a
+            routerLink="/login"
+            [queryParams]="{ role: role }"
+            [class.selected]="!registerMode"
+            [attr.aria-current]="!registerMode ? 'page' : null"
+            [class.disabled]="busy"
+            >Sign in</a
+          >
+          <a
+            routerLink="/login"
+            [queryParams]="{ role: role, mode: 'register' }"
+            [class.selected]="registerMode"
+            [attr.aria-current]="registerMode ? 'page' : null"
+            [class.disabled]="busy"
+            >{{ role === "owner" ? "Register" : "Get an account" }}</a
+          >
+        </div>
+        <h2>
+          {{
+            registerMode
+              ? role === "owner"
+                ? "Build your community."
+                : "Join your gym."
+              : "Good to have you back."
+          }}
+        </h2>
+        <p class="muted">
+          {{
+            registerMode
+              ? role === "owner"
+                ? "Create your owner account. Register your first gym next."
+                : role === "coach"
+                  ? "Your gym owner will help you get started."
+                  : "Your coach or gym owner will help you get started."
+              : adminPortal
+                ? "Sign in to the platform control center."
+                : "Sign in to your " + portalLabel.toLowerCase() + " workspace."
+          }}
+        </p>
+        <ng-container
+          *ngIf="!registerMode || role === 'owner'; else managedRegistration"
+        >
+          <form
+            #authFormElement
+            [formGroup]="form"
+            (ngSubmit)="submit()"
+            novalidate
+            class="form-stack"
+            [attr.aria-busy]="busy"
+            [attr.aria-label]="
+              registerMode ? 'Create owner account' : 'Sign in'
+            "
+          >
+            <div
+              *ngIf="errorMessage"
+              class="auth-error-summary"
+              role="alert"
+              id="auth-feedback"
+            >
+              <app-icon name="alert"></app-icon>
+              <p>{{ errorMessage }}</p>
+            </div>
+            <fieldset [disabled]="busy" class="auth-fields">
+              <div *ngIf="registerMode" class="auth-field">
+                <label for="auth-name">Full name</label
+                ><input
+                  id="auth-name"
+                  name="name"
+                  formControlName="name"
+                  (blur)="normalize('name')"
+                  required
+                  autocomplete="name"
+                  placeholder="Your full name"
+                  [class.auth-invalid]="fieldMessage('name')"
+                  [attr.aria-invalid]="!!fieldMessage('name')"
+                  [attr.aria-describedby]="
+                    fieldMessage('name') ? 'auth-name-error' : null
+                  "
+                />
+                <p
+                  *ngIf="fieldMessage('name') as message"
+                  id="auth-name-error"
+                  class="auth-field-error"
+                  aria-live="polite"
+                >
+                  {{ message }}
+                </p>
+              </div>
+              <div class="auth-field">
+                <label for="auth-email">{{
+                  adminPortal ? "Username or email" : "Email address"
+                }}</label>
+                <div
+                  class="input-icon"
+                  [class.auth-invalid]="fieldMessage('email')"
+                >
+                  <app-icon name="mail"></app-icon
+                  ><input
+                    id="auth-email"
+                    name="email"
+                    [type]="adminPortal ? 'text' : 'email'"
+                    formControlName="email"
+                    (blur)="normalize('email')"
+                    required
+                    [attr.inputmode]="adminPortal ? 'text' : 'email'"
+                    spellcheck="false"
+                    autocomplete="username"
+                    [placeholder]="
+                      adminPortal ? 'admin or your email' : 'you@example.com'
+                    "
+                    [attr.aria-invalid]="!!fieldMessage('email')"
+                    [attr.aria-describedby]="
+                      fieldMessage('email') ? 'auth-email-error' : null
+                    "
+                  />
+                </div>
+                <p
+                  *ngIf="fieldMessage('email') as message"
+                  id="auth-email-error"
+                  class="auth-field-error"
+                  aria-live="polite"
+                >
+                  {{ message }}
+                </p>
+              </div>
+              <div class="auth-field">
+                <label for="auth-password">Password</label>
+                <div
+                  class="input-icon"
+                  [class.auth-invalid]="fieldMessage('password')"
+                >
+                  <app-icon name="shield"></app-icon
+                  ><input
+                    id="auth-password"
+                    name="password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    formControlName="password"
+                    required
+                    [attr.autocomplete]="
+                      registerMode ? 'new-password' : 'current-password'
+                    "
+                    placeholder="Enter your password"
+                    [attr.aria-invalid]="!!fieldMessage('password')"
+                    [attr.aria-describedby]="
+                      registerMode
+                        ? 'auth-password-rules' +
+                          (fieldMessage('password')
+                            ? ' auth-password-error'
+                            : '')
+                        : fieldMessage('password')
+                          ? 'auth-password-error'
+                          : null
+                    "
+                  /><button
+                    type="button"
+                    class="icon-button"
+                    (click)="showPassword = !showPassword"
+                    [attr.aria-label]="
+                      showPassword ? 'Hide password' : 'Show password'
+                    "
+                    [attr.aria-pressed]="showPassword"
+                  >
+                    <app-icon name="eye"></app-icon>
+                  </button>
+                </div>
+                <p
+                  *ngIf="fieldMessage('password') as message"
+                  id="auth-password-error"
+                  class="auth-field-error"
+                  aria-live="polite"
+                >
+                  {{ message }}
+                </p>
+                <ul
+                  *ngIf="registerMode"
+                  class="auth-password-rules"
+                  id="auth-password-rules"
+                  aria-label="Password requirements"
+                >
+                  <li
+                    *ngFor="let rule of passwordRules"
+                    [class.met]="rule.met"
+                    [attr.aria-label]="
+                      (rule.met ? 'Met: ' : 'Needed: ') + rule.label
+                    "
+                  >
+                    <span class="password-rule-marker" aria-hidden="true"
+                      ><app-icon *ngIf="rule.met" name="check"></app-icon></span
+                    >{{ rule.label }}
+                  </li>
+                </ul>
+              </div>
+              <div *ngIf="registerMode" class="auth-field">
+                <label for="auth-confirm-password">Confirm password</label>
+                <div
+                  class="input-icon"
+                  [class.auth-invalid]="fieldMessage('confirmPassword')"
+                >
+                  <app-icon name="shield"></app-icon
+                  ><input
+                    id="auth-confirm-password"
+                    name="confirmPassword"
+                    [type]="showConfirmPassword ? 'text' : 'password'"
+                    formControlName="confirmPassword"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Enter your password again"
+                    [attr.aria-invalid]="!!fieldMessage('confirmPassword')"
+                    [attr.aria-describedby]="
+                      fieldMessage('confirmPassword')
+                        ? 'auth-confirm-password-error'
+                        : null
+                    "
+                  />
+                  <button
+                    type="button"
+                    class="icon-button"
+                    (click)="showConfirmPassword = !showConfirmPassword"
+                    [attr.aria-label]="
+                      showConfirmPassword
+                        ? 'Hide confirmation password'
+                        : 'Show confirmation password'
+                    "
+                    [attr.aria-pressed]="showConfirmPassword"
+                  >
+                    <app-icon name="eye"></app-icon>
+                  </button>
+                </div>
+                <p
+                  *ngIf="fieldMessage('confirmPassword') as message"
+                  id="auth-confirm-password-error"
+                  class="auth-field-error"
+                  aria-live="polite"
+                >
+                  {{ message }}
+                </p>
+              </div>
+              <button
+                class="button primary full"
+                type="submit"
+                [disabled]="busy"
+              >
+                {{
+                  busy
+                    ? registerMode
+                      ? "Creating account…"
+                      : "Signing in…"
+                    : registerMode
+                      ? "Create owner account"
+                      : adminPortal
+                        ? "Sign in to admin portal"
+                        : "Sign in as " + portalLabel.toLowerCase()
+                }}<span *ngIf="busy" class="spinner" aria-hidden="true"></span
+                ><app-icon *ngIf="!busy" name="arrow"></app-icon>
+              </button>
+            </fieldset>
+          </form>
+          <p class="auth-switch" *ngIf="!adminPortal">
+            {{ registerMode ? "Already have an account?" : "New to SpotterX?" }}
+            <a
+              class="text-link"
+              routerLink="/login"
+              [queryParams]="{
+                role: role,
+                mode: registerMode ? null : 'register',
+              }"
+              [class.disabled]="busy"
+              >{{
+                registerMode
+                  ? "Sign in"
+                  : role === "owner"
+                    ? "Create an account"
+                    : "Get an account"
+              }}</a
+            >
+          </p>
+        </ng-container>
+        <ng-template #managedRegistration>
+          <div class="managed-registration">
+            <span class="portal-card-icon"
+              ><app-icon [name]="portalIcon"></app-icon
+            ></span>
+            <h3>
+              {{
+                role === "coach"
+                  ? "Coaching starts with your gym."
+                  : "Your next chapter starts with your gym."
+              }}
+            </h3>
+            <p>
+              {{
+                role === "coach"
+                  ? "Ask your gym owner to add you from the Coaches page. They will create your coach account and share your sign-in details."
+                  : "Ask your coach or gym owner to add you from the Members page. They will set up your account, coach and membership plan, then share your sign-in details."
+              }}
+            </p>
+            <a
+              class="button primary full"
+              routerLink="/login"
+              [queryParams]="{ role: role }"
+              >I have my sign-in details<app-icon name="arrow"></app-icon
+            ></a>
+          </div>
+        </ng-template>
+        <div class="auth-security-note" *ngIf="adminPortal || role === 'owner'">
+          <app-icon name="shield"></app-icon>
+          <p>
+            {{
+              adminPortal
+                ? "Administrator accounts are provisioned by the platform operator."
+                : "Each gym and branch is reviewed before its workspace opens. Track approval and subscription status in your owner account."
+            }}
+          </p>
+        </div>
+      </ng-template>
+      <a
+        class="auth-admin-link text-link"
+        [routerLink]="adminPortal ? '/login' : '/admin/login'"
+        >{{
+          adminPortal
+            ? "Choose a gym portal"
+            : "Platform administrator sign-in"
+        }}<app-icon name="arrow"></app-icon
+      ></a>
+    </div>
+    <p class="auth-footer">
+      © {{ year }} SpotterX. Stronger together, every day.
+    </p>
+  </section>
+</div>
