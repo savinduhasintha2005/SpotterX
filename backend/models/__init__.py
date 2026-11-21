@@ -1,0 +1,1 @@
+from Backend.models.MemberModel import MemberProfile
