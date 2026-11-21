@@ -1,5 +1,4 @@
-"""Every person has one account. Extra details live in profile tables."""
-
+# Backend/models/UserModel.py (Relevant fields for Member 8)
 from uuid import uuid4
 from sqlalchemy import (
     Index,
@@ -11,13 +10,8 @@ from sqlalchemy import (
     Integer,
     String,
 )
-
-try:
-    from Backend.database import Base
-    from Backend.time import today
-except ImportError:
-    from backend.database import Base
-    from backend.time import today
+from Backend.database import Base
+from Backend.time import today
 
 
 class User(Base):
@@ -29,10 +23,10 @@ class User(Base):
             name="ck_user_role",
         ),
     )
-
     id = Column(Integer, primary_key=True)
-    # gym_id holds the user's active/selected gym branch workspace
-    gym_id = Column(Integer, ForeignKey("gyms.id"), index=True, nullable=True)
+    gym_id = Column(
+        Integer, ForeignKey("gyms.id"), index=True, nullable=True
+    )  # Selected Active Branch
     avatar_style = Column(String(30), nullable=False, default="notionists")
     avatar_seed = Column(String(40), nullable=False, default=lambda: uuid4().hex)
     name = Column(String(100), nullable=False)
