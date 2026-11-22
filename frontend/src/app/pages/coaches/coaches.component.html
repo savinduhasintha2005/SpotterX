@@ -1,1 +1,69 @@
-<p>coaches works!</p>
+
+<div class="coach-grid">
+
+  <article
+    class="coach-card"
+    *ngFor="let coach of filteredCoaches">
+
+    <!-- Coach profile -->
+    <div class="detail-identity">
+
+      <div class="avatar large">
+        {{ coach.name.charAt(0) }}
+      </div>
+
+      <h2>{{ coach.name }}</h2>
+
+      <span
+        class="badge"
+        [class.green]="coach.is_active"
+        [class.gray]="!coach.is_active">
+
+        {{ coach.is_active ? 'Active coach' : 'Inactive' }}
+
+      </span>
+
+    </div>
+
+    <!-- Coach information -->
+    <div class="detail-list">
+
+      <div>
+        <span>Specialty</span>
+        <strong>{{ coach.specialty }}</strong>
+      </div>
+
+      <div>
+        <span>Assigned members</span>
+        <strong>{{ coach.member_count }}</strong>
+      </div>
+
+    </div>
+
+    <!-- Coach description -->
+    <p class="coach-bio">
+      Helping members build a stronger,
+      healthier everyday life.
+    </p>
+
+    <!-- Edit functionality comes later -->
+    <button
+      type="button"
+      class="button secondary full"
+      disabled>
+
+      Edit coach
+
+    </button>
+
+  </article>
+
+</div>
+
+<p
+  class="no-results"
+  *ngIf="filteredCoaches.length === 0">
+
+  No matching coaches found.
+
+</p>

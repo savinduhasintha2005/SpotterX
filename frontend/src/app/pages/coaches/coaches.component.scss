@@ -1,0 +1,267 @@
+
+.coaches-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: #080e11;
+  color: #f0f3f2;
+}
+
+/* PAGE HEADING */
+
+.page-heading {
+  margin-bottom: 30px;
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #b4f52b;
+  }
+
+  h1 {
+    margin: 10px 0;
+    font-size: 32px;
+    font-weight: 750;
+    color: #f0f3f2;
+  }
+
+  p {
+    color: #8f9ba2;
+    font-size: 12px;
+  }
+}
+
+/* SEARCH BAR */
+
+.search-bar {
+  margin-bottom: 25px;
+
+  input {
+    width: 100%;
+    max-width: 350px;
+    padding: 12px 15px;
+
+    background: #0c1519;
+    color: #f0f3f2;
+
+    border: 1px solid #344249;
+    border-radius: 8px;
+    outline: none;
+
+    &:focus {
+      border-color: #b4f52b;
+    }
+  }
+}
+
+/* COACH CARD GRID */
+
+.coach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* INDIVIDUAL COACH CARD */
+
+.coach-card {
+  display: flex;
+  flex-direction: column;
+
+  padding: 21px;
+  min-width: 0;
+
+  background: linear-gradient(
+    120deg,
+    #121c21,
+    #10181c
+  );
+
+  border: 1px solid #253037;
+  border-radius: 12px;
+
+  transition: 0.2s ease;
+
+  &:hover {
+    border-color: #52683a;
+    transform: translateY(-3px);
+  }
+}
+
+/* COACH IDENTITY */
+
+.detail-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  gap: 10px;
+  padding-bottom: 22px;
+
+  h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #f0f3f2;
+  }
+}
+
+/* AVATAR */
+
+.avatar.large {
+  width: 72px;
+  height: 72px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  border: 3px solid #526053;
+
+  background: linear-gradient(
+    140deg,
+    #43574a,
+    #202e30
+  );
+
+  color: #e0e8d8;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* STATUS BADGES */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 4px 10px;
+  border: 1px solid;
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.green {
+    background: #1b3019;
+    border-color: #2d4b20;
+    color: #b4ec5a;
+  }
+
+  &.gray {
+    background: #222b30;
+    border-color: #3a454b;
+    color: #9ca8ae;
+  }
+}
+
+/* COACH DETAILS */
+
+.detail-list {
+  border-top: 1px solid #253037;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+    padding: 14px 0;
+
+    border-bottom: 1px solid #253037;
+  }
+
+  span {
+    color: #8f9ba2;
+    font-size: 11px;
+  }
+
+  strong {
+    color: #f0f3f2;
+    font-size: 11px;
+    font-weight: 650;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* COACH BIO */
+
+.coach-bio {
+  margin: 16px 0;
+  min-height: 40px;
+
+  color: #8f9ba2;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* EDIT BUTTON */
+
+.button.secondary {
+  width: 100%;
+  margin-top: auto;
+  padding: 12px;
+
+  background: transparent;
+  color: #f0f3f2;
+
+  border: 1px solid #364349;
+  border-radius: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #233138;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* NO SEARCH RESULTS */
+
+.no-results {
+  text-align: center;
+  color: #8f9ba2;
+  padding: 40px;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .coach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .coaches-page {
+    padding: 16px;
+  }
+
+  .coach-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading h1 {
+    font-size: 26px;
+  }
+}
