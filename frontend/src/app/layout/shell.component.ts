@@ -60,8 +60,43 @@ export class ShellComponent implements OnInit, OnDestroy {
     }, 60000);
   }
 
+  // frontend/src/app/layout/shell.component.ts (Role Navigation Generator)
   getNavigation(): NavigationItem[] {
-    return [];
+    if (this.auth.user?.role === "owner") {
+      return [
+        { label: "Overview", path: "/dashboard", icon: "dashboard" },
+        { label: "Branches", path: "/branches", icon: "building" },
+        { label: "Platform subscription", path: "/subscription", icon: "shield" },
+        { label: "Members", path: "/members", icon: "users" },
+        { label: "Coaches", path: "/coaches", icon: "dumbbell" },
+        { label: "Exercise Packs", path: "/exercise-packs", icon: "copy" },
+        { label: "Exercise Library", path: "/exercises", icon: "activity" },
+        { label: "Memberships", path: "/memberships", icon: "card" },
+        { label: "Payments", path: "/payments", icon: "wallet" },
+        { label: "Attendance", path: "/attendance", icon: "calendar" },
+        { label: "Reports", path: "/reports", icon: "chart" },
+      ];
+    }
+    if (this.auth.user?.role === "coach") {
+      return [
+        { label: "Overview", path: "/dashboard", icon: "dashboard" },
+        { label: "My Members", path: "/members", icon: "users" },
+        { label: "Workout Plans", path: "/workouts", icon: "dumbbell" },
+        { label: "Exercise Packs", path: "/exercise-packs", icon: "copy" },
+        { label: "Exercise Library", path: "/exercises", icon: "activity" },
+        { label: "Member Progress", path: "/progress", icon: "chart" },
+        { label: "Attendance", path: "/attendance", icon: "calendar" },
+      ];
+    }
+    return [
+      { label: "My Overview", path: "/dashboard", icon: "dashboard" },
+      { label: "Calendar", path: "/calendar", icon: "calendar" },
+      { label: "My Schedule", path: "/workouts", icon: "dumbbell" },
+      { label: "Exercise Library", path: "/exercises", icon: "activity" },
+      { label: "My Progress", path: "/progress", icon: "chart" },
+      { label: "Membership", path: "/memberships", icon: "card" },
+      { label: "Attendance", path: "/attendance", icon: "activity" },
+    ];
   }
 
   loadGym(): void {
