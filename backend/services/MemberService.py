@@ -1,8 +1,17 @@
 from fastapi import HTTPException
+from sqlalchemy import func
 
 from Backend.dependencies import accessible_member
-from Backend.models import FitnessProgress, Gym, ScheduleRequest,User,MembershipPlan,MemberProfile
-from Backend.repositories.common import save_changes,row_dict
+from Backend.models import (
+    FitnessProgress,
+    Gym,
+    MemberProfile,
+    MembershipPlan,
+    Payment,
+    ScheduleRequest,
+    User,
+)
+from Backend.repositories.common import save_changes, row_dict
 from Backend.repositories import MemberRepository as repository
 from Backend.time import today
 from Backend.services.AuthenticationService import add_account
@@ -108,7 +117,41 @@ def list_members(db, actor, search, limit, offset, status="all"):
     total = query.count()
     accounts = query.order_by(User.name, User.id).offset(offset).limit(limit).all()
     return {"items": member_data_many(db, accounts), "total": total}
-    
+
+
+def member_options(db, actor, limit, offset):
+    # Selectors need names and billing defaults, not eight progress aggregates.
+    last_payment = (
+        db.query(
+            Payment.member_id, func.max(Payment.period_end).label("last_period_end")
+        )
+        .filter(Payment.gym_id == actor.gym_id)
+        .group_by(Payment.member_id)
+        .subquery()
+    )
+    query = repository.directory_query(db, actor)
+    total = query.count()
+    rows = (
+        query.with_entities(
+            User.id,
+            User.name,
+            MemberProfile.fitness_goal,
+            MemberProfile.membership_plan_id,
+            MembershipPlan.name.label("plan_name"),
+            MemberProfile.renewal_date,
+            MembershipPlan.price.label("plan_price"),
+            MembershipPlan.duration_days,
+            last_payment.c.last_period_end,
+        )
+        .join(MembershipPlan, MembershipPlan.id == MemberProfile.membership_plan_id)
+        .outerjoin(last_payment, last_payment.c.member_id == User.id)
+        .order_by(User.name, User.id)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+    return {"items": [dict(row._mapping) for row in rows], "total": total}
+
 
 def create_member(db, actor, form):
     if actor.role not in ("owner", "coach"):
