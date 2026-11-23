@@ -1,5 +1,6 @@
 from Backend.models.MemberModel import MemberProfile
 from Backend.models.UserModel import User
+from Backend.models.CoachModel import CoachProfile
 from Backend.models.MembershipModel import MembershipPlan
 from Backend.models.PlatformModel import (
     PlatformPlan,
