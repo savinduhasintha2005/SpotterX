@@ -1,3 +1,4 @@
+"""Shared login, role and member-access checks for protected endpoints."""
 
 import jwt
 from fastapi import Depends, HTTPException, Request
@@ -63,6 +64,18 @@ def gym_context(request: Request, user: User = Depends(get_current_user)):
     return user
 
 
+def owner_context(user: User = Depends(gym_context)):
+    if user.role != "owner":
+        raise HTTPException(403, "Only the gym owner can do this.")
+    return user
+
+
+def platform_admin(user: User = Depends(get_current_user)):
+    if user.role != "platform_admin" or user.gym_id is not None:
+        raise HTTPException(403, "Only a platform administrator can do this.")
+    return user
+
+
 def gym_user(user: User = Depends(gym_context), db: Session = Depends(get_db)):
     from Backend.models import GymSubscription
     from Backend.services.PlatformService import has_access
@@ -78,6 +91,30 @@ def gym_user(user: User = Depends(gym_context), db: Session = Depends(get_db)):
                 "message": "Your gym subscription needs attention. The gym owner can review its status in Platform subscription.",
             },
         )
+    return user
+
+
+def owner(user: User = Depends(gym_user)):
+    if user.role != "owner":
+        raise HTTPException(403, "Only the gym owner can do this.")
+    return user
+
+
+def staff(user: User = Depends(gym_user)):
+    if user.role not in ("owner", "coach"):
+        raise HTTPException(403, "Only an owner or coach can do this.")
+    return user
+
+
+def coach(user: User = Depends(gym_user)):
+    if user.role != "coach":
+        raise HTTPException(403, "Only a coach can do this.")
+    return user
+
+
+def member(user: User = Depends(gym_user)):
+    if user.role != "member":
+        raise HTTPException(403, "Only a member can do this.")
     return user
 
 
