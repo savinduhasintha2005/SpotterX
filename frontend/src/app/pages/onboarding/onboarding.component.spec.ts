@@ -60,10 +60,24 @@ describe("OnboardingComponent", () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const form = fixture.debugElement.query(By.directive(NgForm)).injector.get(NgForm);
+    const form = fixture.debugElement
+      .query(By.directive(NgForm))
+      .injector.get(NgForm);
     expect(form.invalid).toBe(true);
     form.form.controls["email"].setValue("not-an-email");
     expect(form.form.controls["email"].hasError("email")).toBe(true);
+
+    const phone = form.form.controls["phone"];
+    phone.setValue("call-123");
+    expect(phone.hasError("pattern")).toBe(true);
+    phone.setValue("+94 77 123 4567");
+    expect(phone.valid).toBe(true);
+
+    const website = form.form.controls["website"];
+    website.setValue("http://gym.example");
+    expect(website.hasError("pattern")).toBe(true);
+    website.setValue("HTTPS://gym.example");
+    expect(website.valid).toBe(true);
 
     fixture.nativeElement
       .querySelector("form")

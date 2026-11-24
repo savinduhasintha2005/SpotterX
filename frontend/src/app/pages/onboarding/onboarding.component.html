@@ -72,11 +72,13 @@
               maxlength="254" /></label
           ><label
             >Business phone<input
+              type="tel"
               name="phone"
               [(ngModel)]="gym.contact_phone"
               required
               minlength="7"
               maxlength="25"
+              pattern="[+]?[0-9][0-9 ()-]*[0-9]"
               autocomplete="tel" /></label
           ><label
             >City<input
@@ -109,6 +111,7 @@
               type="url"
               [(ngModel)]="gym.website"
               maxlength="500"
+              pattern="[hH][tT][tT][pP][sS]://.+"
               placeholder="https://your-gym.example" /></label
           ><label class="span-two"
             >About your gym<textarea
