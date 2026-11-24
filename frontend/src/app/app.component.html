@@ -1,0 +1,20 @@
+<!-- frontend/src/app/app.component.html (Global Toast & Connectivity Alerts) -->
+<div *ngIf="!pwa.online" class="connectivity-banner" role="status">
+  <app-icon name="alert"></app-icon>You’re offline. Reconnect before saving records or uploading receipts.
+</div>
+<div *ngIf="pwa.updateReady" class="connectivity-banner" role="status">
+  A SpotterX update is ready. Save any open forms first.
+  <button class="text-button" (click)="pwa.refresh()">Refresh to update</button>
+</div>
+<!-- Primary Viewport -->
+<router-outlet></router-outlet>
+<!-- Toast Notification Container -->
+<div
+  *ngIf="ui.message"
+  class="toast"
+  [class.toast-error]="ui.messageType === 'error'"
+  role="status">
+  <app-icon [name]="ui.messageType === 'error' ? 'alert' : 'check-circle'"></app-icon>
+  <span>{{ ui.message }}</span>
+  <button (click)="ui.message = ''" aria-label="Dismiss notification">×</button>
+</div>
