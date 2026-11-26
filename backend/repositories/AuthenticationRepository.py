@@ -1,6 +1,6 @@
 """Account lookups used by registration and sign in."""
 
-from backend.models import User
+from Backend.models import User
 
 
 def find_by_email(db, email):

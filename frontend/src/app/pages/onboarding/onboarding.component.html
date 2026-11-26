@@ -1,1 +1,205 @@
-<p>onboarding works!</p>
+<div class="registration-page">
+  <div class="registration-top">
+    <img src="assets/brand/logo.svg" alt="SpotterX" /><a
+      *ngIf="newBranch"
+      routerLink="/branches"
+      class="button secondary small"
+      >Back to branches</a
+    ><button class="button secondary small" (click)="auth.logout()">
+      Sign out
+    </button>
+  </div>
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">A HOME FOR YOUR COMMUNITY</span>
+      <h1>
+        {{ newBranch ? "Create a new branch" : "Bring your gym to SpotterX"
+        }}<span class="lime">.</span>
+      </h1>
+      <p>
+        {{
+          newBranch
+            ? "Give your new location its own workspace, coaching team and members. Each branch has its own subscription and registration review."
+            : "Tell us about your business. Our platform team will review your registration before enabling your workspace."
+        }}
+      </p>
+    </div>
+  </div>
+  <div *ngIf="loading" class="loading-state">
+    <span class="spinner"></span>Loading available plans…
+  </div>
+  <form
+    #registration="ngForm"
+    (ngSubmit)="registration.valid && save()"
+    *ngIf="!loading"
+  >
+    <div class="registration-grid">
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3><app-icon name="building"></app-icon>Your gym’s details</h3>
+            <p>Use accurate information the review team can verify.</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <label
+            >Gym / trading name<input
+              name="name"
+              [(ngModel)]="gym.name"
+              required
+              minlength="2"
+              maxlength="100" /></label
+          ><label
+            >Legal business name<input
+              name="legal"
+              [(ngModel)]="gym.legal_name"
+              required
+              minlength="2"
+              maxlength="160" /></label
+          ><label
+            >Business registration number<input
+              name="registration"
+              [(ngModel)]="gym.registration_number"
+              maxlength="80"
+              placeholder="If registered" /></label
+          ><label
+            >Business email<input
+              name="email"
+              type="email"
+              [(ngModel)]="gym.business_email"
+              required
+              email
+              maxlength="254" /></label
+          ><label
+            >Business phone<input
+              type="tel"
+              name="phone"
+              [(ngModel)]="gym.contact_phone"
+              required
+              minlength="7"
+              maxlength="25"
+              pattern="[+]?[0-9][0-9 ()-]*[0-9]"
+              autocomplete="tel" /></label
+          ><label
+            >City<input
+              name="city"
+              [(ngModel)]="gym.city"
+              required
+              minlength="2"
+              maxlength="100" /></label
+          ><label class="span-two"
+            >Street address<textarea
+              name="address"
+              [(ngModel)]="gym.address"
+              required
+              minlength="2"
+              maxlength="250"
+              rows="2"
+            ></textarea></label
+          ><label
+            >Country<select name="country" [(ngModel)]="gym.country">
+              <option value="LK">Sri Lanka</option>
+              <option value="IN">India</option>
+              <option value="MV">Maldives</option>
+              <option value="GB">United Kingdom</option>
+              <option value="US">United States</option>
+              <option value="AU">Australia</option>
+            </select></label
+          ><label
+            >Website (optional, HTTPS)<input
+              name="website"
+              type="url"
+              [(ngModel)]="gym.website"
+              maxlength="500"
+              pattern="[hH][tT][tT][pP][sS]://.+"
+              placeholder="https://your-gym.example" /></label
+          ><label class="span-two"
+            >About your gym<textarea
+              name="description"
+              [(ngModel)]="gym.description"
+              maxlength="1000"
+              rows="3"
+              placeholder="Your facilities, coaching and community"
+            ></textarea></label
+          ><label class="span-two"
+            >Anything the reviewer should know?<textarea
+              name="statement"
+              [(ngModel)]="gym.owner_statement"
+              maxlength="2000"
+              rows="3"
+              placeholder="How to verify your gym, business hours or a preferred contact time"
+            ></textarea>
+          </label>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3><app-icon name="star"></app-icon>Choose your starting plan</h3>
+            <p>You can request a plan change later.</p>
+          </div>
+        </div>
+        <label
+          class="plan-option"
+          *ngFor="let plan of plans"
+          [class.chosen]="gym.platform_plan_id === plan.id"
+          ><input
+            name="plan"
+            type="radio"
+            [(ngModel)]="gym.platform_plan_id"
+            [value]="plan.id"
+            required /><span
+            ><strong>{{ plan.name }}</strong
+            ><small
+              >{{ plan.member_limit | number }} active members ·
+              {{ plan.coach_limit }} coaches</small
+            ><em>{{
+              plan.price > 0
+                ? "LKR " +
+                  (plan.price | number: "1.0-0") +
+                  " / " +
+                  plan.duration_days +
+                  " days"
+                : "Free · No payment required"
+            }}</em></span
+          ><app-icon
+            name="check-circle"
+            *ngIf="gym.platform_plan_id === plan.id"
+          ></app-icon
+        ></label>
+        <div *ngIf="!plans.length" class="empty-state compact">
+          Registration plans are not available yet. Please contact the platform
+          team.
+        </div>
+        <div class="registration-steps">
+          <h4>What happens next?</h4>
+          <p><span>1</span>We review your gym and contact details.</p>
+          <p><span>2</span>For paid plans, we send your payment link.</p>
+          <p><span>3</span>You upload a receipt; we verify the payment.</p>
+          <p><span>4</span>Your approved workspace is ready.</p>
+        </div>
+        <label class="checkbox-label" style="margin-top: 20px"
+          ><input
+            name="consent"
+            type="checkbox"
+            [(ngModel)]="consent"
+            required
+          />I confirm these details are accurate and submit them for manual
+          verification.</label
+        ><button
+          class="button primary full"
+          style="margin-top: 22px"
+          [disabled]="!registration.valid || !consent || busy || !plans.length"
+        >
+          {{
+            busy
+              ? "Submitting…"
+              : newBranch
+                ? "Submit branch registration"
+                : "Submit gym registration"
+          }}<app-icon name="arrow"></app-icon>
+        </button>
+      </section>
+    </div>
+  </form>
+</div>

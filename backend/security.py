@@ -1,11 +1,10 @@
-"""Password hashing and short-lived signed login tokens."""
 
 import os
 import secrets
 from datetime import timedelta
 import bcrypt
 import jwt
-from backend.time import now
+from Backend.time import now
 
 # For real deployment set a permanent random JWT_SECRET in the environment.
 # An unset key intentionally invalidates development sessions on API restart.

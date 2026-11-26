@@ -1,11 +1,11 @@
 """Create accounts, check credentials and issue signed tokens."""
 
 from fastapi import HTTPException
-from backend.models import User
-from backend.repositories import AuthenticationRepository as repository
-from backend.repositories.common import row_dict, save_changes
-from backend.security import hash_password, verify_password, create_token
-from backend.services.PlatformService import account_data
+from Backend.models import User
+from Backend.repositories import AuthenticationRepository as repository
+from Backend.repositories.common import row_dict, save_changes
+from Backend.security import hash_password, verify_password, create_token
+from Backend.services.PlatformService import account_data
 
 # A missing email still performs a password hash check to limit account-enumeration timing differences.
 DUMMY_HASH = hash_password("not-an-account-password-12345")
