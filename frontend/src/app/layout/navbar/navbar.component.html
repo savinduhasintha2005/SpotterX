@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button
+      type="button"
+      class="icon-button menu-button"
+      aria-label="Open navigation"
+      aria-controls="owner-navigation"
+      [attr.aria-expanded]="mobileOpen()"
+      (click)="menuToggle.emit()"
+    >
+      <app-icon name="menu"></app-icon>
+    </button>
+    <span class="muted">Workspace</span><span class="topbar-slash">/</span>
+    <span>Owner portal</span>
+  </div>
+  <div class="topbar-right">
+    <span class="system-status"><i class="live-dot"></i> Let's make progress</span>
+    <span class="topbar-bell" aria-label="Notifications" aria-disabled="true">
+      <app-icon name="bell"></app-icon>
+    </span>
+    <app-avatar [name]="ownerName()"></app-avatar>
+  </div>
+</header>
