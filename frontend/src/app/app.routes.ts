@@ -1,5 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
+import { MembersComponent } from './pages/members/members.component';
 
 declare const authGuard: any;
 
