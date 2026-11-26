@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Monthly", "price": 4900, "duration_days": 30, "is_active": true },
+  { "id": 2, "name": "Quarterly", "price": 12500, "duration_days": 90, "is_active": true },
+  { "id": 3, "name": "Trial week", "price": 1000, "duration_days": 7, "is_active": false }
+]

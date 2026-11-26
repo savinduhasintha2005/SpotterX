@@ -10,9 +10,10 @@ from fastapi.testclient import TestClient
 
 os.environ["SPOTTERX_ENV_FILE"] = "/dev/null"
 os.environ["APP_ENV"] = "testing"
-from Backend.database import Base, get_db
-from Backend.main import app
-from Backend.models import (
+from backend.bootstrap import ensure_plans
+from backend.database import Base, get_db
+from backend.main import app
+from backend.models import (
     Gym,
     User,
     CoachProfile,
@@ -23,56 +24,8 @@ from Backend.models import (
     GymSubscription,
     GymApplication,
 )
-from Backend.security import hash_password, create_token
-from Backend.time import today
-
-DEFAULT_PLANS = [
-    ("free", "Free", 0, 100, 2, "A starting point for a small gym.", 0),
-    ("starter", "Starter", 4900, 250, 5, "Everyday tools for a growing gym.", 1),
-    (
-        "growth",
-        "Growth",
-        9900,
-        1000,
-        15,
-        "More room for your community and coaching team.",
-        2,
-    ),
-    (
-        "pro",
-        "Pro",
-        19900,
-        5000,
-        50,
-        "Higher limits for established fitness communities.",
-        3,
-    ),
-]
-
-
-def ensure_plans(db):
-    for slug, name, price, members, coaches, description, order in DEFAULT_PLANS:
-        if db.query(PlatformPlan).filter(PlatformPlan.slug == slug).first() is None:
-            db.add(
-                PlatformPlan(
-                    slug=slug,
-                    name=name,
-                    price=price,
-                    duration_days=30,
-                    member_limit=members,
-                    coach_limit=coaches,
-                    description=description,
-                    features=[
-                        "Owner, coach and member workspaces",
-                        "Workout and fitness tracking",
-                        "Member billing and attendance",
-                        "Private gym data and reports",
-                    ],
-                    sort_order=order,
-                )
-            )
-    db.flush()
-
+from backend.security import hash_password, create_token
+from backend.time import today
 
 @pytest.fixture(scope="session")
 def password_hash():

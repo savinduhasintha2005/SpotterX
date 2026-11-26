@@ -1,1 +1,24 @@
-<p>subscription works!</p>
+<header class="page-heading">
+  <h1>{{ owner ? 'Platform subscription' : 'Gym access' }}<span class="lime">.</span></h1>
+</header>
+<section class="panel">
+  @if (application().loading) {
+    <p role="status">Loading your subscription…</p>
+  } @else if (application().error) {
+    <p role="alert">{{ application().error }}</p>
+  } @else if (application().detail; as detail) {
+    <h2>{{ detail.gym.name }}</h2>
+    <p>Plan: {{ detail.subscription?.plan?.name || 'Pending' }}</p>
+    <p>Status: {{ detail.subscription?.effective_status || status || 'Pending' | titlecase }}</p>
+    <p>{{ detail.application?.public_note }}</p>
+    <a class="button secondary" routerLink="/branches">View branches</a>
+  } @else {
+    <p>
+      {{
+        access
+          ? 'Your gym access is active.'
+          : 'Your gym subscription needs attention. Contact your gym owner.'
+      }}
+    </p>
+  }
+</section>

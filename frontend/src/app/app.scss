@@ -1,0 +1,67 @@
+.connectivity-banner {
+  padding: 10px 20px;
+  background: #4b3718;
+  color: #ffd58c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 11px;
+  position: sticky;
+  top: 0;
+  z-index: 300;
+}
+.testing-mode .connectivity-banner {
+  top: 24px;
+}
+.connectivity-banner app-icon {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 600px) {
+  .connectivity-banner {
+    font-size: 10px;
+    padding: 9px 14px;
+  }
+}
+.toast {
+  position: fixed;
+  z-index: 200;
+  bottom: 28px;
+  right: 28px;
+  max-width: 490px;
+  background: #1b2a1c;
+  border: 1px solid #58872b;
+  padding: 16px 18px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 50px #0008;
+  font-size: 12px;
+}
+.toast > app-icon {
+  color: var(--lime);
+}
+.toast button {
+  background: none;
+  color: #c3ccbf;
+  font-size: 22px;
+}
+.toast-error {
+  background: #321e22;
+  border-color: #7f3d47;
+}
+.toast-error > app-icon {
+  color: var(--red);
+}
+@media (max-width: 760px) {
+  .toast {
+    bottom: 15px;
+    right: 15px;
+    left: 15px;
+    max-width: none;
+    font-size: 11px;
+    padding: 13px;
+  }
+}

@@ -1,6 +1,6 @@
 # Backend/schemas/GymSchema.py
 from pydantic import Field
-from Backend.schemas.common import FormSchema
+from backend.schemas.common import FormSchema
 
 
 class GymForm(FormSchema):

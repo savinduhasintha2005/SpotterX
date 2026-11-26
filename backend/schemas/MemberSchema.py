@@ -1,6 +1,6 @@
 from datetime import date
 from pydantic import EmailStr, Field
-from Backend.schemas.common import FormSchema, PasswordForm
+from backend.schemas.common import FormSchema, PasswordForm
 
 
 class MemberDetails(FormSchema):

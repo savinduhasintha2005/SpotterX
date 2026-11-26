@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-dashboard',
-  styleUrl: './dashboard.component.scss',
   templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss',
 })
-export class DashboardComponent {}
+export class DashboardComponent {
+  protected readonly user = toSignal(inject(AuthService).userChanges);
+}

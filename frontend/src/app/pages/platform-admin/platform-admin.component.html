@@ -1,1 +1,25 @@
-<p>platform-admin works!</p>
+<main>
+  <header class="page-heading">
+    <div>
+      <h1>Gym applications<span class="lime">.</span></h1>
+      <p>Feature under development · Sample data</p>
+    </div>
+    <button type="button" class="button secondary" (click)="auth.logout()">Sign out</button>
+  </header>
+
+  <div class="applications">
+    @for (gym of applications; track gym.id) {
+      <section class="panel">
+        <h2>{{ gym.name }}</h2>
+        <p>{{ gym.city }} · {{ gym.contact }}</p>
+        <span
+          class="badge"
+          [class.green]="gym.status === 'Verified'"
+          [class.amber]="gym.status === 'Pending review'"
+        >
+          {{ gym.status }}
+        </span>
+      </section>
+    }
+  </div>
+</main>

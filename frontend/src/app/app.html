@@ -1,2 +1,14 @@
+@if (!online()) {
+  <div class="connectivity-banner" role="status">
+    <app-icon name="alert"></app-icon>
+    You’re offline. Reconnect before saving records.
+  </div>
+}
 <router-outlet />
-
+@if (ui.notification(); as notification) {
+  <div class="toast" [class.toast-error]="notification.type === 'error'" role="status">
+    <app-icon [name]="notification.type === 'error' ? 'alert' : 'check-circle'"></app-icon>
+    <span>{{ notification.message }}</span>
+    <button type="button" (click)="ui.dismiss()" aria-label="Dismiss notification">×</button>
+  </div>
+}

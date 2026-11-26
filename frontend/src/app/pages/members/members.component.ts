@@ -1,8 +1,8 @@
 import { AvatarComponent } from "../../shared/avatar.component";
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute } from "@angular/router";
 import { forkJoin, of, Subject, Subscription, debounceTime } from "rxjs";
 import { ApiService } from "../../core/api.service";
 import { AuthService } from "../../core/auth.service";
@@ -17,10 +17,10 @@ import { IconComponent } from "../../shared/icon.component";
     AvatarComponent,
     CommonModule,
     FormsModule,
-    RouterLink,
     IconComponent,
   ],
   templateUrl: "./members.component.html",
+  styleUrl: "./members.component.scss",
 })
 export class MembersComponent implements OnInit, OnDestroy {
   members: Member[] = [];
@@ -43,6 +43,7 @@ export class MembersComponent implements OnInit, OnDestroy {
   private request?: Subscription;
 
   constructor(
+    private changeDetector: ChangeDetectorRef,
     private api: ApiService,
     public auth: AuthService,
     private ui: UiService,
@@ -63,9 +64,10 @@ export class MembersComponent implements OnInit, OnDestroy {
           this.auth.user.role === "owner"
             ? this.api.all<Coach>("/coaches")
             : of([this.auth.user]),
-        plans: this.api.get<MembershipPlan[]>("/memberships"),
+        plans: this.api.get<MembershipPlan[]>("/members/membership-options"),
       }).subscribe({
         next: (data) => {
+          this.changeDetector.markForCheck();
           this.coaches = data.coaches;
           this.plans = data.plans;
           this.optionsLoading = false;
@@ -74,6 +76,7 @@ export class MembersComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
+          this.changeDetector.markForCheck();
           this.optionsLoading = false;
           this.ui.error(error);
         },
@@ -108,6 +111,7 @@ export class MembersComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (result) => {
+          this.changeDetector.markForCheck();
           this.members = result.items;
           this.total = result.total;
           const requestedId = Number(
@@ -123,13 +127,17 @@ export class MembersComponent implements OnInit, OnDestroy {
             !this.members.some((member) => member.id === requestedId)
           ) {
             this.api.get<Member>("/members/" + requestedId).subscribe({
-              next: (member) => (this.selected = member),
+              next: (member) => {
+                this.selected = member;
+                this.changeDetector.markForCheck();
+              },
               error: (error) => this.ui.error(error),
             });
           }
           this.loading = false;
         },
         error: (error) => {
+          this.changeDetector.markForCheck();
           this.loading = false;
           this.ui.error(error);
         },
@@ -228,6 +236,7 @@ export class MembersComponent implements OnInit, OnDestroy {
         });
     request.subscribe({
       next: (member) => {
+        this.changeDetector.markForCheck();
         this.saving = false;
         this.showForm = false;
         this.selected = member;
@@ -239,6 +248,7 @@ export class MembersComponent implements OnInit, OnDestroy {
         this.load();
       },
       error: (error) => {
+        this.changeDetector.markForCheck();
         this.saving = false;
         this.ui.error(error);
       },

@@ -1,5 +1,5 @@
 """Coach directory queries always include the authenticated gym."""
-from Backend.models import User, MemberProfile
+from backend.models import User, MemberProfile
 
 
 def directory_query(db, gym_id):

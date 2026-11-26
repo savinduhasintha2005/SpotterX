@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
@@ -13,6 +13,7 @@ import { IconComponent } from "../../shared/icon.component";
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, IconComponent],
   templateUrl: "./onboarding.component.html",
+  styleUrl: "./onboarding.component.scss",
 })
 export class OnboardingComponent implements OnInit {
   plans: PlatformPlan[] = [];
@@ -35,6 +36,7 @@ export class OnboardingComponent implements OnInit {
     owner_statement: "",
   };
   constructor(
+    private changeDetector: ChangeDetectorRef,
     private api: ApiService,
     public auth: AuthService,
     private router: Router,
@@ -46,11 +48,13 @@ export class OnboardingComponent implements OnInit {
     this.gym.business_email = this.auth.user?.email || "";
     this.api.get<PlatformPlan[]>("/platform/plans").subscribe({
       next: (plans) => {
+        this.changeDetector.markForCheck();
         this.plans = plans;
         this.gym.platform_plan_id = plans[0]?.id || 0;
         this.loading = false;
       },
       error: (error) => {
+        this.changeDetector.markForCheck();
         this.loading = false;
         this.ui.error(error);
       },
@@ -77,11 +81,13 @@ export class OnboardingComponent implements OnInit {
               ]);
             },
             error: (error) => {
+              this.changeDetector.markForCheck();
               this.busy = false;
               this.ui.error(error);
             },
           }),
         error: (error) => {
+          this.changeDetector.markForCheck();
           this.busy = false;
           this.ui.error(error);
         },

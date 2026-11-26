@@ -1,14 +1,17 @@
 <div class="app-shell" (keydown.escape)="mobileOpen.set(false)">
   <app-sidebar
-    [ownerName]="ownerName"
-    [gymName]="gymName"
+    [user]="user()"
+    [unread]="unread"
+    [gymName]="gymName()"
     [mobileOpen]="mobileOpen()"
     (dismissed)="mobileOpen.set(false)"
+    (signOut)="auth.logout()"
   ></app-sidebar>
 
   <div class="workspace">
     <app-navbar
-      [ownerName]="ownerName"
+      [user]="user()"
+      [unread]="unread"
       [mobileOpen]="mobileOpen()"
       (menuToggle)="mobileOpen.set(!mobileOpen())"
     ></app-navbar>

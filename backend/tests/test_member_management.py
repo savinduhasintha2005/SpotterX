@@ -5,8 +5,8 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from Backend.models import Gym, MemberProfile, MembershipPlan, User
-from Backend.time import today
+from backend.models import Gym, MemberProfile, MembershipPlan, User
+from backend.time import today
 
 
 def member_form(sample, email="new@example.com", coach_id=None, plan_id=None):

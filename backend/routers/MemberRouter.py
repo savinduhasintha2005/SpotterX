@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
 from typing import Literal
-from Backend.database import get_db
-from Backend.dependencies import gym_user, owner, staff, accessible_member
-from Backend.models import User
-from Backend.schemas.MemberSchema import MemberCreate, MemberUpdate
-from Backend.services import MemberService as service
+from backend.database import get_db
+from backend.dependencies import gym_user, owner, staff, accessible_member
+from backend.models import User
+from backend.schemas.MemberSchema import MemberCreate, MemberUpdate
+from backend.services import MemberService as service
+from backend.services.MembershipService import list_plans
 
 router = APIRouter(prefix="/members", tags=["Members"])
 
@@ -32,6 +33,12 @@ def options(
     db: Session = Depends(get_db),
 ):
     return service.member_options(db, user, limit, offset)
+
+
+@router.get("/membership-options")
+def membership_options(user: User = Depends(staff), db: Session = Depends(get_db)):
+    """Keep the roster form usable while the membership management screen is a preview."""
+    return list_plans(db, user)
 
 
 @router.get("/me")

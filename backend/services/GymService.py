@@ -1,9 +1,9 @@
 # Backend/services/GymService.py (Member 8 Branch Logic)
 from fastapi import HTTPException
 from sqlalchemy import func
-from Backend.models import Gym, GymApplication, GymSubscription, PlatformPlan, User
-from Backend.repositories.common import row_dict, save_changes
-from Backend.services.PlatformService import (
+from backend.models import Gym, GymApplication, GymSubscription, PlatformPlan, User
+from backend.repositories.common import row_dict, save_changes
+from backend.services.PlatformService import (
     account_data,
     audit,
     effective_status,

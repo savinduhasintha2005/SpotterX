@@ -8,9 +8,7 @@ import { initials } from "../core/ui.service";
   standalone: true,
   imports: [CommonModule],
   templateUrl: "./avatar.component.html",
-  styles: [
-    ":host{display:inline-flex;flex-shrink:0}.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover;display:block}",
-  ],
+  styleUrl: "./avatar.component.scss",
 })
 export class AvatarComponent implements OnChanges {
   @Input() seed = "";

@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -68,6 +69,7 @@ function matchingPasswords(group: AbstractControl): ValidationErrors | null {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, IconComponent],
   templateUrl: "./auth.component.html",
+  styleUrls: ["./auth.component.scss", "./auth-form.scss"],
 })
 export class AuthComponent implements OnInit {
   registerMode = false;
@@ -122,6 +124,7 @@ export class AuthComponent implements OnInit {
   busy = false;
   year = new Date().getFullYear();
   constructor(
+    private changeDetector: ChangeDetectorRef,
     public auth: AuthService,
     private router: Router,
     private route: ActivatedRoute,
@@ -328,6 +331,7 @@ export class AuthComponent implements OnInit {
         );
     request.subscribe({
       next: (result) => {
+        this.changeDetector.markForCheck();
         this.busy = false;
         if (this.registerMode)
           this.ui.success(
@@ -336,6 +340,7 @@ export class AuthComponent implements OnInit {
         this.router.navigate([this.auth.homeFor(result.user)]);
       },
       error: (error) => {
+        this.changeDetector.markForCheck();
         this.busy = false;
         this.showError(error);
       },

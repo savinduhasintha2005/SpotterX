@@ -1,0 +1,118 @@
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/assets/fonts/manrope-regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 650 800;
+  font-display: swap;
+  src: url('/assets/fonts/manrope-bold.ttf') format('truetype');
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #080e11;
+  --surface: #10181c;
+  --surface-raised: #151f24;
+  --line: #253037;
+  --text: #f0f3f2;
+  --muted: #8f9ba2;
+  --lime: #b4f52b;
+  --lime-dark: #243611;
+  --amber: #e5b34e;
+  --red: #ee8383;
+  font-family: 'Manrope', Inter, 'Segoe UI', Arial, sans-serif;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+button {
+  color: inherit;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+h1 {
+  font-size: 32px;
+  font-weight: 750;
+}
+h2 {
+  font-size: 27px;
+  font-weight: 750;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+h4 {
+  font-size: 14px;
+  font-weight: 700;
+}
+p {
+  color: var(--muted);
+}
+em {
+  font-style: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -13,23 +13,27 @@
   </div>
   <div class="workspace-tag">
     <span class="live-dot"></span>{{ gymName() }}
-    <small>OWNER WORKSPACE</small>
+    <small>{{ user()?.role | uppercase }} WORKSPACE</small>
   </div>
 
   <nav class="primary-nav" aria-label="Main navigation">
     <span class="nav-section-label">YOUR WORKSPACE</span>
-    @for (item of navigation; track item.label) {
+    @for (item of navigation(); track item.label) {
       <a
         class="nav-item"
-        [class.active]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
         [routerLink]="item.path ?? null"
-        [attr.aria-current]="item.path ? 'page' : null"
         [attr.aria-disabled]="item.path ? null : 'true'"
         (click)="item.path && dismissed.emit()"
       >
         <app-icon [name]="item.icon"></app-icon>
         {{ item.label }}
-        <span class="nav-active-dot"></span>
+        @if (item.icon === 'bell' && unread()) {
+          <span class="notification-count">{{ unread() }}</span>
+        } @else {
+          <span class="nav-active-dot"></span>
+        }
       </a>
     }
   </nav>
@@ -39,9 +43,15 @@
     <span class="nav-item" aria-disabled="true">
       <app-icon name="help"></app-icon>Help &amp; Support
     </span>
-    <span class="nav-item" aria-disabled="true">
-      <app-icon name="settings"></app-icon>Gym Settings
-    </span>
+    <a
+      class="nav-item"
+      routerLink="/settings"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      (click)="dismissed.emit()"
+    >
+      <app-icon name="settings"></app-icon>My Profile
+    </a>
     <div class="sidebar-motivation">
       <app-icon name="flame"></app-icon>
       <strong>Small steps.<br />Stronger every day.</strong>
@@ -49,13 +59,17 @@
     </div>
     <div class="sidebar-user">
       <div class="user-identity">
-        <app-avatar [name]="ownerName()"></app-avatar>
+        <app-avatar
+          [name]="user()?.name ?? ''"
+          [seed]="user()?.avatar_seed ?? ''"
+          [avatarStyle]="user()?.avatar_style ?? 'notionists'"
+        ></app-avatar>
         <span
-          ><strong>{{ ownerName() }}</strong
-          ><small>Owner</small></span
+          ><strong>{{ user()?.name }}</strong
+          ><small>{{ user()?.role | titlecase }}</small></span
         >
       </div>
-      <button type="button" class="icon-button" aria-label="Sign out" disabled>
+      <button type="button" class="icon-button" aria-label="Sign out" (click)="signOut.emit()">
         <app-icon name="logout"></app-icon>
       </button>
     </div>

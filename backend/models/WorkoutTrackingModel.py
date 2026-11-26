@@ -10,7 +10,7 @@ from sqlalchemy import (
     Integer,
     UniqueConstraint,
 )
-from Backend.database import Base
+from backend.database import Base
 
 
 class WorkoutSession(Base):

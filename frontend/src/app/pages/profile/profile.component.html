@@ -1,1 +1,18 @@
-<p>profile works!</p>
+<header class="page-heading">
+  <h1>My profile<span class="lime">.</span></h1>
+</header>
+<section class="panel">
+  <p>{{ email }}</p>
+  <form #profileForm="ngForm" class="form-stack" (ngSubmit)="profileForm.valid && save()">
+    <label
+      >Name<input name="name" [(ngModel)]="form.name" required minlength="2" maxlength="100"
+    /></label>
+    <label>Phone<input name="phone" type="tel" [(ngModel)]="form.phone" maxlength="25" /></label>
+    @if (error()) {
+      <p class="profile-error" role="alert">{{ error() }}</p>
+    }
+    <button type="submit" class="button primary" [disabled]="!profileForm.valid || saving()">
+      Save profile
+    </button>
+  </form>
+</section>

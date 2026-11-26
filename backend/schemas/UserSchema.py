@@ -1,7 +1,7 @@
 # Backend/schemas/UserSchema.py
 from typing import Literal
 from pydantic import Field
-from Backend.schemas.common import FormSchema
+from backend.schemas.common import FormSchema
 
 
 class ProfileForm(FormSchema):

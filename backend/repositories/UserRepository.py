@@ -1,4 +1,4 @@
-from Backend.models import User
+from backend.models import User
 
 
 def find_by_id(db, user_id):

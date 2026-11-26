@@ -1,7 +1,7 @@
 """Environment-only settings. Secrets are never returned by the API."""
 
 import os
-from Backend.database import DatabaseConfigurationError
+from backend.database import DatabaseConfigurationError
 
 CLOUDINARY_KEYS = (
     "CLOUDINARY_CLOUD_NAME",

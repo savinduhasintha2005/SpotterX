@@ -235,19 +235,7 @@
         <app-icon name="edit"></app-icon>Edit member<app-icon
           name="arrow"
         ></app-icon></button
-      ><a
-        *ngIf="auth.user?.role === 'coach'"
-        routerLink="/workouts"
-        [queryParams]="{ add: 'true', member: selected.id }"
-        class="button primary full"
-        ><app-icon name="plus"></app-icon>Create workout plan</a
-      ><a
-        *ngIf="auth.user?.role === 'coach'"
-        routerLink="/progress"
-        [queryParams]="{ member: selected.id }"
-        class="button secondary full"
-        >View member progress<app-icon name="arrow"></app-icon
-      ></a>
+      >
     </div>
   </section>
   <ng-template #selectPrompt

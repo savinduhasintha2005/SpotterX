@@ -11,13 +11,22 @@
       <app-icon name="menu"></app-icon>
     </button>
     <span class="muted">Workspace</span><span class="topbar-slash">/</span>
-    <span>Owner portal</span>
+    <span>{{ user()?.role | titlecase }} portal</span>
   </div>
   <div class="topbar-right">
     <span class="system-status"><i class="live-dot"></i> Let's make progress</span>
-    <span class="topbar-bell" aria-label="Notifications" aria-disabled="true">
+    <a class="topbar-bell" aria-label="View notifications" routerLink="/notifications">
       <app-icon name="bell"></app-icon>
-    </span>
-    <app-avatar [name]="ownerName()"></app-avatar>
+      @if (unread()) {
+        <i></i>
+      }
+    </a>
+    <a aria-label="My profile" routerLink="/settings">
+      <app-avatar
+        [name]="user()?.name ?? ''"
+        [seed]="user()?.avatar_seed ?? ''"
+        [avatarStyle]="user()?.avatar_style ?? 'notionists'"
+      ></app-avatar>
+    </a>
   </div>
 </header>

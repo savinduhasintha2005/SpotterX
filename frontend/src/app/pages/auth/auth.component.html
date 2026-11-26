@@ -61,10 +61,7 @@
     <div class="auth-mobile-logo">
       <img src="assets/brand/logo.svg" alt="SpotterX" />
     </div>
-    <div
-      class="auth-form-wrap"
-      [class.portal-picker-wrap]="!adminPortal && !role"
-    >
+    <div class="auth-form-wrap">
       <ng-container *ngIf="!adminPortal && !role; else portalForm">
         <span class="eyebrow">WELCOME TO SPOTTERX</span>
         <h2>Your space starts here.</h2>

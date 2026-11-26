@@ -1,7 +1,7 @@
 """A gym groups its owner, coaches, members and membership plans."""
 
 from sqlalchemy import Column, Integer, String
-from Backend.database import Base
+from backend.database import Base
 
 
 class Gym(Base):

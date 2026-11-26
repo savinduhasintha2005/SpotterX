@@ -1,1 +1,26 @@
-<p>progress works!</p>
+<header class="page-heading">
+  <div>
+    <h1>Fitness progress<span class="lime">.</span></h1>
+    <p>Feature under development · Sample data</p>
+  </div>
+</header>
+<section class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Weight (kg)</th>
+        <th scope="col">Height (cm)</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (record of records; track record.id) {
+        <tr>
+          <td>{{ record.date }}</td>
+          <td>{{ record.weight_kg }}</td>
+          <td>{{ record.height_cm }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

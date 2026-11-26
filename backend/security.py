@@ -4,7 +4,7 @@ import secrets
 from datetime import timedelta
 import bcrypt
 import jwt
-from Backend.time import now
+from backend.time import now
 
 # For real deployment set a permanent random JWT_SECRET in the environment.
 # An unset key intentionally invalidates development sessions on API restart.

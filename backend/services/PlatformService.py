@@ -8,7 +8,7 @@ from datetime import timedelta, datetime, time
 from uuid import uuid4
 from fastapi import HTTPException
 from sqlalchemy import func, or_, and_
-from Backend.models import (
+from backend.models import (
     Gym,
     User,
     PlatformPlan,
@@ -18,11 +18,11 @@ from Backend.models import (
     PaymentProof,
     PlatformAudit,
 )
-from Backend.repositories.common import row_dict, save_changes
-from Backend.services.NotificationService import notify
-from Backend.services.SessionService import aware
-from Backend.services import StorageService as storage
-from Backend.time import now, today, GYM_TIMEZONE
+from backend.repositories.common import row_dict, save_changes
+from backend.services.NotificationService import notify
+from backend.services.SessionService import aware
+from backend.services import StorageService as storage
+from backend.time import now, today, GYM_TIMEZONE
 
 
 def audit(db, actor_id, action, reason, gym_id=None, details=None):

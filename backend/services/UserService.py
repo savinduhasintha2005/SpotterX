@@ -1,5 +1,5 @@
 # Backend/services/UserService.py
-from Backend.repositories.common import row_dict, save_changes
+from backend.repositories.common import row_dict, save_changes
 
 
 def update_profile(db, user, form):
@@ -9,6 +9,6 @@ def update_profile(db, user, form):
     if form.avatar_style is not None:
         user.avatar_style = form.avatar_style
     save_changes(db)
-    from Backend.services.PlatformService import account_data
+    from backend.services.PlatformService import account_data
 
     return account_data(db, user)

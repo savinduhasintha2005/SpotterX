@@ -11,8 +11,8 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
-from Backend.database import Base
-from Backend.time import today
+from backend.database import Base
+from backend.time import today
 
 
 class Payment(Base):

@@ -67,7 +67,6 @@ export class CoachesComponent implements OnInit {
   load(openRequestedForm = true): void {
     this.loading.set(true);
     this.loadError.set('');
-    // List integration: GET /api/v1/coaches through the paginated API service.
     const directory = this.preview
       ? of(this.sampleDirectory)
       : this.api.all<DirectoryCoach>('/coaches');
@@ -124,7 +123,7 @@ export class CoachesComponent implements OnInit {
     this.saveError.set('');
     this.notice.set('');
     const { email, password, is_active, ...details } = this.form;
-    // Save integration: POST /api/v1/coaches or PATCH /api/v1/coaches/:id.
+    // The edit form can change status. Email and password belong to account creation.
     const request = this.preview
       ? this.savePreview(this.editingId, email, { ...details, is_active })
       : this.editingId !== null

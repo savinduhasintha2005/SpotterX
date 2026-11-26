@@ -1,0 +1,71 @@
+@media (max-width: 600px) {
+  .page-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .page-heading .button {
+    font-size: 9px;
+    padding: 7px 9px;
+  }
+}
+.branch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 22px;
+}
+.branch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.branch-card.current-branch {
+  border-color: #b4f52b60;
+}
+.branch-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.branch-card h2 {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+.branch-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.branch-address app-icon {
+  width: 16px;
+}
+.branch-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.branch-counts span {
+  display: grid;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.branch-counts strong {
+  font-size: 20px;
+  color: var(--text);
+}
+.branch-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+}
+.branch-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

@@ -1,9 +1,25 @@
 # Backend/tests/test_portals_branches.py (Member 8 Automated Tests)
 import pytest
 from sqlalchemy.orm import Session
-from Backend.models import GymSubscription, MembershipPlan
+from backend.models import GymSubscription, MembershipPlan
 
 
+PASSWORD = "PortalTestPassword123"
+
+
+def branch_form(data):
+    return {
+        "name": "New Branch",
+        "address": "42 Main Street",
+        "contact_phone": "0771234567",
+        "platform_plan_id": data["platform_plan_id"],
+        "legal_name": "New Branch Business",
+        "business_email": "owner_a@example.com",
+        "city": "Kandy",
+    }
+
+
+@pytest.mark.parametrize("role", ["coach", "member"])
 def test_only_owner_can_manage_branches(workspace, role):
     """Ensure coaches and members cannot list, create, or switch branches (HTTP 403)."""
     client, _, data = workspace
