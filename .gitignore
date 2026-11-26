@@ -1,0 +1,12 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python development artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/

@@ -1,1 +1,17 @@
-/* You can add global styles to this file, and also import other style files */
+@font-face {
+  font-family: Manrope;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/assets/fonts/manrope-regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: Manrope;
+  font-weight: 650 800;
+  font-display: swap;
+  src: url('/assets/fonts/manrope-bold.ttf') format('truetype');
+}
+
+body {
+  margin: 0;
+}
