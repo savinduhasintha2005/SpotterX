@@ -1,19 +1,58 @@
 import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 
-const loadCoaches = () =>
-  import('./pages/coaches/coaches.component').then((page) => page.CoachesComponent);
+declare const authGuard: any;
 
+// frontend/src/app/app.routes.ts (Route Protection & Shell Layout Mapping)
 export const routes: Routes = [
+  // Master shell wraps authenticated feature routes
   {
-    // Local preview uses the owner shell and sample data. Add ?api=true to exercise the API.
-    path: 'coaches',
-    canMatch: [
-      (_route, _segments, snapshot) => isDevMode() && snapshot.queryParamMap.get('api') !== 'true',
-    ],
+    path: "",
     loadComponent: () =>
-      import('./layout/shell/shell.component').then((layout) => layout.ShellComponent),
-    children: [{ path: '', loadComponent: loadCoaches, data: { preview: true } }],
+      import("./layout/shell.component").then((page) => page.ShellComponent),
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
+    children: [
+      { path: "", redirectTo: "dashboard", pathMatch: "full" },
+      {
+        path: "dashboard",
+        loadComponent: () =>
+          import("./pages/dashboard/dashboard.component").then((m) => m.DashboardComponent),
+      },
+      {
+        path: "members",
+        loadComponent: () =>
+          import("./pages/members/members.component").then((m) => m.MembersComponent),
+        data: { roles: ["owner", "coach"] }, // Staff only
+      },
+      {
+        path: "coaches",
+        loadComponent: () =>
+          import("./pages/coaches/coaches.component").then((m) => m.CoachesComponent),
+        data: { roles: ["owner"] }, // Owner only
+      },
+      {
+        path: "workouts",
+        loadComponent: () =>
+          import("./pages/workouts/workouts.component").then((m) => m.WorkoutsComponent),
+      },
+      {
+        path: "progress",
+        loadComponent: () =>
+          import("./pages/progress/progress.component").then((m) => m.ProgressComponent),
+      },
+      {
+        path: "calendar",
+        loadComponent: () =>
+          import("./pages/workouts/calendar.component").then((m) => m.CalendarComponent),
+        data: { roles: ["member"] }, // Member only
+      },
+      {
+        path: "reports",
+        loadComponent: () =>
+          import("./pages/reports/reports.component").then((m) => m.ReportsComponent),
+        data: { roles: ["owner"] }, // Owner only
+      },
+    ],
   },
-  { path: 'coaches', loadComponent: loadCoaches },
 ];

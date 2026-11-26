@@ -1,3 +1,4 @@
+// frontend/src/app/shared/icon.component.ts (Reusable SVG Sprite Component)
 import { Component, Input } from "@angular/core";
 
 @Component({
@@ -11,6 +12,7 @@ import { Component, Input } from "@angular/core";
 })
 export class IconComponent {
   @Input() name = "activity";
+
   get iconPath(): string {
     return "assets/icons/icons.svg#" + this.name;
   }
