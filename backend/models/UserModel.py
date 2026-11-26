@@ -1,4 +1,5 @@
-# Backend/models/UserModel.py (Relevant fields for Member 8)
+
+
 from uuid import uuid4
 from sqlalchemy import (
     Index,
@@ -23,10 +24,9 @@ class User(Base):
             name="ck_user_role",
         ),
     )
+
     id = Column(Integer, primary_key=True)
-    gym_id = Column(
-        Integer, ForeignKey("gyms.id"), index=True, nullable=True
-    )  # Selected Active Branch
+    gym_id = Column(Integer, ForeignKey("gyms.id"), index=True, nullable=True)
     avatar_style = Column(String(30), nullable=False, default="notionists")
     avatar_seed = Column(String(40), nullable=False, default=lambda: uuid4().hex)
     name = Column(String(100), nullable=False)
