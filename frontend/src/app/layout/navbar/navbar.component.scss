@@ -1,0 +1,91 @@
+@use '../workspace-controls';
+
+.muted {
+  color: var(--muted);
+}
+
+.topbar {
+  height: 65px;
+  border-bottom: 1px solid #1e292e;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 33px;
+  background: #0b1216;
+}
+
+.topbar-left {
+  display: flex;
+  gap: 14px;
+  font-size: 10px;
+  align-items: center;
+}
+
+.topbar-slash {
+  color: #3b5059;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+}
+
+.system-status {
+  font-size: 9px;
+  color: #9eada4;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.system-status .live-dot {
+  width: 4px;
+  height: 4px;
+}
+
+.topbar-bell {
+  position: relative;
+  color: #a8b7bd;
+  border-left: 1px solid var(--line);
+  padding-left: 22px;
+  display: flex;
+}
+
+.topbar-bell app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.menu-button {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  .topbar {
+    padding: 0 23px;
+  }
+}
+
+@media (max-width: 760px) {
+  .menu-button {
+    display: flex;
+  }
+  .topbar {
+    height: 59px;
+    padding: 0 18px;
+  }
+  .topbar-left {
+    gap: 9px;
+    font-size: 9px;
+  }
+  .topbar-right {
+    gap: 15px;
+  }
+  .topbar-bell {
+    padding-left: 13px;
+  }
+  .system-status {
+    display: none;
+  }
+}
