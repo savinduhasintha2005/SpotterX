@@ -326,7 +326,6 @@ p,
   }
 
   .page-heading {
-    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 20px;
 
@@ -352,4 +351,9 @@ p,
   .spinner {
     animation: none;
   }
+}
+
+:host-context(app-shell) {
+  min-height: 0;
+  padding: 0;
 }

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, isDevMode, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -37,8 +37,7 @@ export class CoachesComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Use the JSON directory during local development. Add ?api=true when the backend is available.
-  private readonly preview = isDevMode() && this.route.snapshot.queryParamMap.get('api') !== 'true';
+  private readonly preview = this.route.snapshot.data['preview'] === true;
   private sampleDirectory: DirectoryCoach[] = previewCoaches;
 
   readonly coaches = signal<DirectoryCoach[]>([]);
