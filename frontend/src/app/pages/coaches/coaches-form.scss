@@ -1,0 +1,213 @@
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  padding: 10px 17px;
+  gap: 9px;
+  border: 1px solid #364349;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: #233138;
+  }
+
+  &.primary {
+    border-color: var(--lime);
+    background: var(--lime);
+    color: #111a05;
+
+    &:hover:not(:disabled) {
+      background: #c5ff53;
+    }
+  }
+
+  &.full {
+    width: 100%;
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 24px;
+  background: #020609d9;
+  backdrop-filter: blur(6px);
+}
+
+.modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 27px;
+  border: 1px solid #354349;
+  border-radius: 15px;
+  background: #121c21;
+  box-shadow: 0 30px 100px #0008;
+}
+
+.modal-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: flex-start;
+  margin-bottom: 22px;
+
+  h2 {
+    font-size: 24px;
+  }
+
+  p {
+    margin-top: 7px;
+    font-size: 11px;
+  }
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+
+  &:hover:not(:disabled) {
+    background: #1a2628;
+    color: var(--lime);
+  }
+
+  app-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #bdc8cc;
+    font-size: 11px;
+    font-weight: 550;
+  }
+
+  input:not([type='checkbox']),
+  textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #334249;
+    border-radius: 6px;
+    outline: 0;
+    background: #0b1418;
+    color: #eef3ef;
+    font-size: 12px;
+
+    &:focus {
+      border-color: #83bc29;
+      box-shadow: 0 0 0 3px #a8ef270b;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .checkbox-label {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  input[type='checkbox'] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--lime);
+  }
+}
+
+.span-two {
+  grid-column: 1 / -1;
+}
+
+.field-hint {
+  font-size: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+form .error {
+  margin: 16px 0 0;
+}
+
+@media (max-width: 760px) {
+  .form-grid {
+    gap: 13px;
+  }
+
+  .modal-backdrop {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .modal {
+    max-height: 92vh;
+    margin: 15px 0;
+    padding: 22px 18px;
+  }
+
+  .modal-heading h2 {
+    font-size: 22px;
+  }
+}

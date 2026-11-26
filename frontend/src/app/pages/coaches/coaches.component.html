@@ -1,69 +1,197 @@
-
-<div class="coach-grid">
-
-  <article
-    class="coach-card"
-    *ngFor="let coach of filteredCoaches">
-
-    <!-- Coach profile -->
-    <div class="detail-identity">
-
-      <div class="avatar large">
-        {{ coach.name.charAt(0) }}
-      </div>
-
-      <h2>{{ coach.name }}</h2>
-
-      <span
-        class="badge"
-        [class.green]="coach.is_active"
-        [class.gray]="!coach.is_active">
-
-        {{ coach.is_active ? 'Active coach' : 'Inactive' }}
-
-      </span>
-
-    </div>
-
-    <!-- Coach information -->
-    <div class="detail-list">
-
-      <div>
-        <span>Specialty</span>
-        <strong>{{ coach.specialty }}</strong>
-      </div>
-
-      <div>
-        <span>Assigned members</span>
-        <strong>{{ coach.member_count }}</strong>
-      </div>
-
-    </div>
-
-    <!-- Coach description -->
-    <p class="coach-bio">
-      Helping members build a stronger,
-      healthier everyday life.
-    </p>
-
-    <!-- Edit functionality comes later -->
-    <button
-      type="button"
-      class="button secondary full"
-      disabled>
-
-      Edit coach
-
+<header class="page-heading">
+  <div>
+    <span class="eyebrow">THE PEOPLE BEHIND THE PROGRESS</span>
+    <h1>Your coaching team<span class="lime">.</span></h1>
+    <p>Good coaches change workouts. Great coaches change lives.</p>
+  </div>
+  @if (!loading() && !loadError()) {
+    <button type="button" class="button primary" (click)="openAdd()">
+      <app-icon name="plus"></app-icon>
+      Add coach
     </button>
+  }
+</header>
 
-  </article>
+@if (notice()) {
+  <p class="notice" role="status">{{ notice() }}</p>
+}
+@if (loading()) {
+  <p class="loading-state" role="status"><span class="spinner"></span>Loading your team…</p>
+} @else if (loadError()) {
+  <section class="panel">
+    <p class="error" role="alert">{{ loadError() }}</p>
+    <button type="button" class="button secondary" (click)="load()">Retry</button>
+  </section>
+} @else {
+  <div class="toolbar">
+    <label class="search-input">
+      <app-icon name="search"></app-icon>
+      <input
+        type="search"
+        [(ngModel)]="search"
+        placeholder="Search your coaches…"
+        aria-label="Search coaches"
+      />
+    </label>
+    <span class="coach-count">
+      {{ coaches().length }} {{ coaches().length === 1 ? 'coach' : 'coaches' }} in your community
+    </span>
+  </div>
 
-</div>
+  <div class="coach-grid">
+    @for (coach of filtered; track coach.id) {
+      <article class="panel">
+        <div class="coach-identity">
+          <app-avatar
+            [seed]="coach.avatar_seed"
+            [name]="coach.name"
+            [avatarStyle]="coach.avatar_style"
+            size="large"
+          ></app-avatar>
+          <div>
+            <h2>{{ coach.name }}</h2>
+            <span class="badge" [class.active]="coach.is_active">
+              {{ coach.is_active ? 'Active coach' : 'Inactive' }}
+            </span>
+          </div>
+        </div>
 
-<p
-  class="no-results"
-  *ngIf="filteredCoaches.length === 0">
+        <dl class="detail-list">
+          <div>
+            <dt><app-icon name="dumbbell"></app-icon>Specialty</dt>
+            <dd>{{ coach.specialty }}</dd>
+          </div>
+          <div>
+            <dt><app-icon name="users"></app-icon>Assigned members</dt>
+            <dd>{{ coach.member_count }}</dd>
+          </div>
+          <div>
+            <dt><app-icon name="phone"></app-icon>Contact</dt>
+            <dd>{{ coach.phone || 'Not added' }}</dd>
+          </div>
+        </dl>
 
-  No matching coaches found.
+        <p class="coach-description">
+          {{ coach.bio || 'Helping members build a stronger, healthier everyday life.' }}
+        </p>
+        <button type="button" class="button secondary full" (click)="edit(coach)">
+          <app-icon name="edit"></app-icon>
+          Edit coach
+        </button>
+      </article>
+    }
+  </div>
+  @if (!filtered.length) {
+    <section class="panel empty-state">
+      <app-icon name="dumbbell"></app-icon>
+      <h3>{{ coaches().length ? 'No matching coaches' : 'Build your coaching team' }}</h3>
+      <p>
+        {{
+          coaches().length
+            ? 'Try a different search.'
+            : 'Add a coach, then start assigning members and workout plans.'
+        }}
+      </p>
+    </section>
+  }
+}
 
-</p>
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="coach-form-title"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closeForm()"
+    >
+      <div class="modal-heading">
+        <div>
+          <h2 id="coach-form-title">
+            {{ editingId !== null ? 'Edit coach' : 'Welcome a new coach' }}
+          </h2>
+          <p>Give your community the guidance it deserves.</p>
+        </div>
+        <button
+          type="button"
+          class="icon-button"
+          (click)="closeForm()"
+          [disabled]="saving()"
+          aria-label="Close coach form"
+        >
+          <app-icon name="close"></app-icon>
+        </button>
+      </div>
+
+      <form #coachForm="ngForm" (ngSubmit)="coachForm.valid && save()">
+        <fieldset class="form-grid" [disabled]="saving()">
+          <label
+            >Name
+            <input name="name" [(ngModel)]="form.name" required minlength="2" maxlength="100" />
+          </label>
+          <label
+            >Phone
+            <input name="phone" type="tel" [(ngModel)]="form.phone" maxlength="25" />
+          </label>
+          @if (editingId === null) {
+            <label
+              >Email
+              <input name="email" type="email" [(ngModel)]="form.email" required email />
+            </label>
+            <label
+              >Initial password
+              <input
+                name="password"
+                type="password"
+                [(ngModel)]="form.password"
+                required
+                minlength="12"
+                maxlength="72"
+                autocomplete="new-password"
+              />
+            </label>
+          }
+          <label class="span-two"
+            >Specialty
+            <input
+              name="specialty"
+              [(ngModel)]="form.specialty"
+              required
+              minlength="2"
+              maxlength="100"
+            />
+          </label>
+          <label class="span-two"
+            >Coach introduction
+            <textarea name="bio" [(ngModel)]="form.bio" rows="3" maxlength="1000"></textarea>
+          </label>
+          @if (editingId !== null) {
+            <label class="checkbox-label span-two">
+              <input name="active" type="checkbox" [(ngModel)]="form.is_active" />
+              Active account
+            </label>
+            <p class="field-hint span-two">Reassign active members before deactivating a coach.</p>
+          }
+        </fieldset>
+        @if (saveError()) {
+          <p class="error" role="alert">{{ saveError() }}</p>
+        }
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="button secondary"
+            (click)="closeForm()"
+            [disabled]="saving()"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="button primary" [disabled]="!coachForm.valid || saving()">
+            {{ saving() ? 'Saving…' : 'Save coach' }}
+            <app-icon name="check"></app-icon>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
