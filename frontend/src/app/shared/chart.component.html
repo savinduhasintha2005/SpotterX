@@ -1,0 +1,39 @@
+<div class="chart" *ngIf="points.length; else empty">
+  <div class="chart-axis">
+    <span>{{ maximum | number: "1.0-1" }}{{ unit }}</span>
+    <span>{{ (maximum + minimum) / 2 | number: "1.0-1" }}</span>
+    <span>{{ minimum | number: "1.0-1" }}</span>
+  </div>
+  <div class="chart-body">
+    <div class="grid-lines"><i></i><i></i><i></i></div>
+    <div class="bars" *ngIf="mode === 'bar'">
+      <div class="bar-column" *ngFor="let point of points">
+        <div
+          class="bar"
+          [style.height.%]="(Number(point.value) / maximum) * 88"
+          [attr.title]="point.label + ': ' + point.value + unit"
+        >
+          <span>{{ point.value | number: "1.0-0" }}{{ unit }}</span>
+        </div>
+        <small>{{ point.label }}</small>
+      </div>
+    </div>
+    <ng-container *ngIf="mode === 'line'">
+      <svg viewBox="0 0 600 160" preserveAspectRatio="none" class="line-svg">
+        <polyline [attr.points]="line" />
+        <circle
+          *ngFor="let point of points; let index = index"
+          [attr.cx]="x(index)"
+          [attr.cy]="y(point.value)"
+          r="4"
+        />
+      </svg>
+      <div class="line-labels">
+        <small *ngFor="let point of points">{{ point.label }}</small>
+      </div>
+    </ng-container>
+  </div>
+</div>
+<ng-template #empty>
+  <div class="empty">Your chart will appear after you add some records.</div>
+</ng-template>
