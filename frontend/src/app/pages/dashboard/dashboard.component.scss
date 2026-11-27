@@ -1,0 +1,13 @@
+.workspace-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 18px;
+}
+
+a:hover {
+  border-color: var(--lime);
+}
+
+p {
+  margin-top: 8px;
+}

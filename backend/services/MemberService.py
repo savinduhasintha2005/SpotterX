@@ -1,8 +1,12 @@
-from fastapi import HTTPException
-from sqlalchemy import func
+from datetime import timedelta
 
-from Backend.dependencies import accessible_member
-from Backend.models import (
+from fastapi import HTTPException
+from sqlalchemy import and_, func
+from sqlalchemy.orm import aliased
+
+from backend.dependencies import accessible_member
+from backend.models import (
+    Attendance,
     FitnessProgress,
     Gym,
     MemberProfile,
@@ -10,12 +14,14 @@ from Backend.models import (
     Payment,
     ScheduleRequest,
     User,
+    WorkoutPlan,
+    WorkoutSession,
 )
-from Backend.repositories.common import save_changes, row_dict
-from Backend.repositories import MemberRepository as repository
-from Backend.time import today
-from Backend.services.AuthenticationService import add_account
-from Backend.services.NotificationService import notify
+from backend.repositories.common import save_changes, row_dict
+from backend.repositories import MemberRepository as repository
+from backend.time import today
+from backend.services.AuthenticationService import add_account
+from backend.services.NotificationService import notify
 
 def check_capacity(db, gym_id):
     # PostgreSQL locks the gym row until this transaction finishes. Two requests
@@ -70,25 +76,129 @@ def validate_assignment(
 
 
 def member_data_many(db, accounts):
+    """Load one page in batches; dictionaries provide constant-time ID lookups."""
     if not accounts:
         return []
-
     member_ids = [account.id for account in accounts]
     current_day = today()
+    recent_start = current_day - timedelta(days=29)
+    paid = (
+        db.query(Payment.member_id)
+        .filter(
+            Payment.member_id.in_(member_ids),
+            Payment.period_start <= current_day,
+            Payment.period_end >= current_day,
+        )
+        .distinct()
+        .subquery()
+    )
+    visits = (
+        db.query(Attendance.member_id, func.count(Attendance.id).label("visits"))
+        .filter(
+            Attendance.member_id.in_(member_ids),
+            Attendance.visit_date >= current_day.replace(day=1),
+            Attendance.visit_date <= current_day,
+        )
+        .group_by(Attendance.member_id)
+        .subquery()
+    )
+    scheduled = (
+        db.query(WorkoutPlan.member_id, func.count(WorkoutPlan.id).label("planned"))
+        .filter(
+            WorkoutPlan.member_id.in_(member_ids),
+            WorkoutPlan.scheduled_date >= recent_start,
+            WorkoutPlan.scheduled_date <= current_day,
+        )
+        .group_by(WorkoutPlan.member_id)
+        .subquery()
+    )
+    completed = (
+        db.query(
+            WorkoutSession.member_id, func.count(WorkoutSession.id).label("finished")
+        )
+        .filter(
+            WorkoutSession.member_id.in_(member_ids),
+            WorkoutSession.session_date >= recent_start,
+            WorkoutSession.session_date <= current_day,
+            WorkoutSession.completed_at.is_not(None),
+        )
+        .group_by(WorkoutSession.member_id)
+        .subquery()
+    )
+    # Only the first and last dated measurements are needed for weight change.
+    # This avoids loading every historical measurement for every member.
+    bounds = (
+        db.query(
+            FitnessProgress.member_id.label("member_id"),
+            func.min(FitnessProgress.recorded_on).label("first_date"),
+            func.max(FitnessProgress.recorded_on).label("last_date"),
+        )
+        .filter(FitnessProgress.member_id.in_(member_ids))
+        .group_by(FitnessProgress.member_id)
+        .subquery()
+    )
+    first = aliased(FitnessProgress)
+    last = aliased(FitnessProgress)
+    weights = (
+        db.query(
+            bounds.c.member_id,
+            first.weight_kg.label("first_weight"),
+            last.weight_kg.label("last_weight"),
+        )
+        .join(
+            first,
+            and_(
+                first.member_id == bounds.c.member_id,
+                first.recorded_on == bounds.c.first_date,
+            ),
+        )
+        .join(
+            last,
+            and_(
+                last.member_id == bounds.c.member_id,
+                last.recorded_on == bounds.c.last_date,
+            ),
+        )
+        .subquery()
+    )
+    # Execute the independent aggregates together. Remote PostgreSQL needs one
+    # round trip for the page's profiles, instead of six serial round trips.
     rows = (
-        db.query(MemberProfile, User.name, MembershipPlan.name, MembershipPlan.price)
-        .select_from(MemberProfile)
+        db.query(
+            MemberProfile,
+            User.name,
+            MembershipPlan.name,
+            MembershipPlan.price,
+            paid.c.member_id,
+            func.coalesce(visits.c.visits, 0),
+            func.coalesce(scheduled.c.planned, 0),
+            func.coalesce(completed.c.finished, 0),
+            func.coalesce(weights.c.last_weight - weights.c.first_weight, 0),
+        )
         .join(User, User.id == MemberProfile.coach_id)
         .join(MembershipPlan, MembershipPlan.id == MemberProfile.membership_plan_id)
+        .outerjoin(paid, paid.c.member_id == MemberProfile.user_id)
+        .outerjoin(visits, visits.c.member_id == MemberProfile.user_id)
+        .outerjoin(scheduled, scheduled.c.member_id == MemberProfile.user_id)
+        .outerjoin(completed, completed.c.member_id == MemberProfile.user_id)
+        .outerjoin(weights, weights.c.member_id == MemberProfile.user_id)
         .filter(MemberProfile.user_id.in_(member_ids))
         .all()
     )
-
     profiles = {row[0].user_id: row for row in rows}
     results = []
-
     for account in accounts:
-        profile, coach_name, plan_name, plan_price = profiles[account.id]
+        (
+            profile,
+            coach_name,
+            plan_name,
+            plan_price,
+            paid_id,
+            visits_count,
+            planned,
+            finished,
+            weight_change,
+        ) = profiles[account.id]
         result = row_dict(account)
         result.update(row_dict(profile))
         result.update(
@@ -100,10 +210,17 @@ def member_data_many(db, accounts):
                 "membership_status": (
                     "active" if profile.renewal_date >= current_day else "expired"
                 ),
+                "payment_status": "paid" if paid_id is not None else "unpaid",
+                "monthly_visits": visits_count,
+                "consistency": (
+                    min(100, round(finished / planned * 100)) if planned else 0
+                ),
+                "completed_workouts": finished,
+                "scheduled_workouts": planned,
+                "weight_change": round(weight_change, 1),
             }
         )
         results.append(result)
-
     return results
 
 

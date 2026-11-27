@@ -1,0 +1,50 @@
+.subscription-workspace {
+  min-height: 100vh;
+  background: radial-gradient(at 100% 0, #1c2c151c, transparent 40%), var(--bg);
+}
+.subscription-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 19px 5%;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+  background: #0b1317;
+}
+.subscription-header > a > img {
+  width: 176px;
+}
+.subscription-header nav {
+  display: flex;
+  gap: 17px;
+  align-items: center;
+}
+.subscription-main {
+  max-width: 1400px;
+  padding: 35px 35px 55px;
+  margin: auto;
+}
+@media (max-width: 1250px) {
+  .subscription-main {
+    padding: 30px;
+  }
+}
+@media (max-width: 600px) {
+  .subscription-header {
+    padding: 15px 18px;
+    gap: 10px;
+  }
+  .subscription-header > a > img {
+    width: 140px;
+  }
+  .subscription-header nav {
+    gap: 10px;
+  }
+  .subscription-header nav > .button {
+    font-size: 9px;
+    padding: 7px;
+  }
+  .subscription-main {
+    padding: 25px 18px 40px;
+  }
+}

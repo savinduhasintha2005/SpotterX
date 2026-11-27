@@ -1,20 +1,13 @@
-# Backend/dependencies.py (Multi-Tenancy & Stale Workspace Safeguards)
-from fastapi import Depends, HTTPException, Request
-from Backend.models import User
-
-
-def gym_context(request: Request, user: User = Depends(get_current_user)):
-    """Validate gym scoping and check for stale browser tab branch mismatches."""
 """Shared login, role and member-access checks for protected endpoints."""
 
 import jwt
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-from Backend.database import get_db
-from Backend.models import User, MemberProfile
-from Backend.security import JWT_SECRET, JWT_ALGORITHM
-from Backend.repositories.UserRepository import find_by_id
+from backend.database import get_db
+from backend.models import User, MemberProfile
+from backend.security import JWT_SECRET, JWT_ALGORITHM
+from backend.repositories.UserRepository import find_by_id
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -28,7 +21,7 @@ def get_current_user(
         401, "Please sign in again.", headers={"WWW-Authenticate": "Bearer"}
     )
     if credentials is None:
-        from Backend.services.SessionService import read_browser_session
+        from backend.services.SessionService import read_browser_session
 
         session, user = read_browser_session(db, request)
         if (
@@ -60,17 +53,13 @@ def gym_context(request: Request, user: User = Depends(get_current_user)):
     if user.gym_id is None:
         raise HTTPException(403, "Set up your gym first.")
 
-    # Stale workspace safeguard: detect if browser tab is operating on an out-of-sync branch
+    # A tab can still show the old branch after the owner switches in another tab.
     selected_gym = request.headers.get("X-SpotterX-Gym")
     if user.role == "owner" and selected_gym and selected_gym != str(user.gym_id):
         raise HTTPException(
             409,
             {
                 "code": "branch_changed",
-                "message": (
-                    "Your selected branch changed in another session. Choose a"
-                    " branch to continue."
-                ),
                 "message": "Your selected branch changed in another session. Choose a branch to continue.",
             },
         )
@@ -84,11 +73,6 @@ def owner_context(user: User = Depends(gym_context)):
     return user
 
 
-def owner(user: User = Depends(gym_user)):
-    """Enforce owner privileges with an active gym subscription."""
-    if user.role != "owner":
-        raise HTTPException(403, "Only the gym owner can do this.")
-    return user
 def platform_admin(user: User = Depends(get_current_user)):
     if user.role != "platform_admin" or user.gym_id is not None:
         raise HTTPException(403, "Only a platform administrator can do this.")
@@ -96,8 +80,8 @@ def platform_admin(user: User = Depends(get_current_user)):
 
 
 def gym_user(user: User = Depends(gym_context), db: Session = Depends(get_db)):
-    from Backend.models import GymSubscription
-    from Backend.services.PlatformService import has_access
+    from backend.models import GymSubscription
+    from backend.services.PlatformService import has_access
 
     subscription = (
         db.query(GymSubscription).filter(GymSubscription.gym_id == user.gym_id).first()

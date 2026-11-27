@@ -1,0 +1,153 @@
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 100vh;
+}
+.auth-story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 35px 48px;
+  background:
+    linear-gradient(180deg, #0c1615bb, #070f13d9 55%, #071113f5),
+    url('/assets/images/gym.jpg') center/cover;
+}
+.auth-logo {
+  width: 195px;
+}
+.auth-story-content {
+  margin: auto 0;
+  padding: 90px 0;
+}
+.auth-story-content h1 {
+  font-size: clamp(35px, 3.5vw, 58px);
+  line-height: 1.2;
+  margin: 22px 0;
+}
+.auth-story-content em {
+  color: var(--lime);
+}
+.auth-story-content p {
+  font-size: 14px;
+  max-width: 390px;
+  line-height: 1.9;
+}
+.auth-proof {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 10px;
+  color: #a0b3a5;
+  margin-top: 35px;
+}
+.avatar-stack {
+  display: flex;
+  padding-left: 8px;
+}
+.avatar-stack span {
+  background: #294331;
+  border: 2px solid #0d1715;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  margin-left: -8px;
+  display: grid;
+  place-items: center;
+  color: #b6d0b9;
+  font-size: 9px;
+}
+.avatar-stack span:nth-child(2) {
+  background: #534737;
+}
+.avatar-stack span:nth-child(3) {
+  background: #33434c;
+}
+.auth-story-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  letter-spacing: 1.6px;
+  color: #87938b;
+}
+.auth-form-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 45px 35px;
+  background: radial-gradient(at 100% 0, #1b271537, transparent 40%), #0b1216;
+}
+.auth-form-wrap {
+  width: 100%;
+  max-width: 365px;
+  margin: auto;
+}
+.auth-form-wrap > h2 {
+  font-size: 28px;
+  margin: 12px 0;
+}
+.auth-form-wrap > .muted {
+  font-size: 12px;
+}
+.auth-form-wrap .form-stack {
+  margin-top: 30px;
+}
+.auth-form-wrap .button.primary {
+  margin-top: 6px;
+  height: 45px;
+}
+.auth-footer {
+  font-size: 9px;
+  text-align: center;
+  margin-top: 40px;
+  color: #556a73;
+}
+.auth-mobile-logo {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .auth-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-story {
+    padding: 30px;
+  }
+  .auth-story-content h1 {
+    font-size: 40px;
+  }
+  .auth-story-bottom > span:last-child {
+    display: none;
+  }
+  .auth-form-side {
+    padding: 35px 25px;
+  }
+}
+@media (max-width: 760px) {
+  .auth-layout {
+    display: block;
+  }
+  .auth-story {
+    display: none;
+  }
+  .auth-form-side {
+    min-height: 100vh;
+    padding: 30px 25px;
+  }
+  .auth-mobile-logo {
+    display: block;
+    width: 185px;
+    margin: 0 auto 35px;
+  }
+  .auth-mobile-logo img {
+    width: 100%;
+  }
+  .auth-form-wrap h2 {
+    font-size: 27px;
+  }
+  .auth-footer {
+    margin-top: 30px;
+  }
+  .auth-form-wrap .form-stack {
+    margin-top: 25px;
+  }
+}

@@ -14,8 +14,8 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from Backend.database import Base
-from Backend.time import now
+from backend.database import Base
+from backend.time import now
 
 
 class PlatformPlan(Base):

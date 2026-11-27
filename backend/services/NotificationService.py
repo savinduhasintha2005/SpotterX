@@ -1,6 +1,6 @@
 """Store in-app notifications inside the caller's transaction."""
 
-from Backend.models import Notification
+from backend.models import Notification
 
 
 def notify(db, user_id, title, message, kind="info"):

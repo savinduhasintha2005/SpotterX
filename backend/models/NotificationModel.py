@@ -1,8 +1,8 @@
 """Notifications, schedule requests and in-app support tickets."""
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Index
-from Backend.database import Base
-from Backend.time import now
+from backend.database import Base
+from backend.time import now
 
 
 class Notification(Base):

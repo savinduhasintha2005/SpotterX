@@ -1,7 +1,7 @@
 """One dated workout contains ordered exercises for one member."""
 
 from sqlalchemy import Index, CheckConstraint, Column, Date, ForeignKey, Integer, String
-from Backend.database import Base
+from backend.database import Base
 
 
 class WorkoutPlan(Base):

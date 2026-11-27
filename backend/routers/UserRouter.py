@@ -1,11 +1,11 @@
 # Backend/routers/UserRouter.py
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from Backend.database import get_db
-from Backend.dependencies import get_current_user
-from Backend.models import User
-from Backend.schemas.UserSchema import ProfileForm
-from Backend.services.UserService import update_profile
+from backend.database import get_db
+from backend.dependencies import get_current_user
+from backend.models import User
+from backend.schemas.UserSchema import ProfileForm
+from backend.services.UserService import update_profile
 
 router = APIRouter(prefix="/users", tags=["Account"])
 

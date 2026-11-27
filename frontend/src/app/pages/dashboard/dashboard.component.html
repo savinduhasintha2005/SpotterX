@@ -1,1 +1,28 @@
-<p>dashboard works!</p>
+<header class="page-heading">
+  <div>
+    <span class="eyebrow">WORKSPACE OVERVIEW</span>
+    <h1>Welcome, {{ user()?.name }}<span class="lime">.</span></h1>
+  </div>
+</header>
+<div class="workspace-links">
+  @if (user()?.role === 'owner' || user()?.role === 'coach') {
+    <a class="panel" routerLink="/members"
+      ><h2>Members</h2>
+      <p>View and manage your roster.</p></a
+    >
+  }
+  @if (user()?.role === 'owner') {
+    <a class="panel" routerLink="/coaches"
+      ><h2>Coaches</h2>
+      <p>Manage your coaching team.</p></a
+    >
+    <a class="panel" routerLink="/branches"
+      ><h2>Branches</h2>
+      <p>Open or switch gym branches.</p></a
+    >
+  }
+  <a class="panel" routerLink="/settings"
+    ><h2>My profile</h2>
+    <p>Update your account details.</p></a
+  >
+</div>

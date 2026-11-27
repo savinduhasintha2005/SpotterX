@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import records from './progress.preview.json';
 
 @Component({
   imports: [],
@@ -6,4 +7,7 @@ import { Component } from '@angular/core';
   styleUrl: './progress.component.scss',
   templateUrl: './progress.component.html',
 })
-export class ProgressComponent {}
+export class ProgressComponent {
+  // TODO: Load the history from /api/v1/progress/:memberId when this feature is enabled.
+  protected readonly records = records;
+}

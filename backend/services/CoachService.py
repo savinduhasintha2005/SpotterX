@@ -1,10 +1,10 @@
 """Manage coach accounts and their roster sizes."""
 from fastapi import HTTPException
 from sqlalchemy import func
-from Backend.models import User, CoachProfile, MemberProfile
-from Backend.repositories import CoachRepository as repository
-from Backend.repositories.common import row_dict, save_changes
-from Backend.services.AuthenticationService import add_account
+from backend.models import User, CoachProfile, MemberProfile
+from backend.repositories import CoachRepository as repository
+from backend.repositories.common import row_dict, save_changes
+from backend.services.AuthenticationService import add_account
 
 
 def coach_data_many(db, users):
@@ -45,8 +45,8 @@ def get_coach(db, actor, coach_id, lock=False):
 
 
 def create_coach(db, actor, form):
-    from Backend.models import GymSubscription
-    from Backend.services.PlatformService import lock_gym
+    from backend.models import GymSubscription
+    from backend.services.PlatformService import lock_gym
 
     lock_gym(db, actor.gym_id)
     subscription = (
@@ -70,8 +70,8 @@ def create_coach(db, actor, form):
 
 
 def update_coach(db, actor, coach_id, form):
-    from Backend.models import GymSubscription
-    from Backend.services.PlatformService import lock_gym
+    from backend.models import GymSubscription
+    from backend.services.PlatformService import lock_gym
 
     lock_gym(db, actor.gym_id)
     user = get_coach(db, actor, coach_id, lock=True)

@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from Backend.database import get_db
-from Backend.dependencies import owner, coach
-from Backend.models import User
-from Backend.schemas.CoachSchema import CoachCreate, CoachUpdate
-from Backend.services import CoachService as service
-from Backend.services.MemberService import list_members
-from Backend.repositories.CoachRepository import directory_query
+from backend.database import get_db
+from backend.dependencies import owner, coach
+from backend.models import User
+from backend.schemas.CoachSchema import CoachCreate, CoachUpdate
+from backend.services import CoachService as service
+from backend.services.MemberService import list_members
+from backend.repositories.CoachRepository import directory_query
 
 router = APIRouter(prefix="/coaches", tags=["Coaches"])
 

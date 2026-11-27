@@ -1,1 +1,17 @@
-<p>memberships works!</p>
+<header class="page-heading">
+  <div>
+    <h1>Membership plans<span class="lime">.</span></h1>
+    <p>Feature under development · Sample data</p>
+  </div>
+</header>
+<div class="plans">
+  @for (plan of plans; track plan.id) {
+    <section class="panel">
+      <h2>{{ plan.name }}</h2>
+      <p>LKR {{ plan.price | number: '1.2-2' }} · {{ plan.duration_days }} days</p>
+      <span class="badge" [class.green]="plan.is_active" [class.gray]="!plan.is_active">
+        {{ plan.is_active ? 'Active' : 'Inactive' }}
+      </span>
+    </section>
+  }
+</div>

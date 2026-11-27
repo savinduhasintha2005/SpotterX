@@ -9,7 +9,7 @@ from sqlalchemy import (
     Numeric,
     String,
 )
-from Backend.database import Base
+from backend.database import Base
 
 
 class MembershipPlan(Base):

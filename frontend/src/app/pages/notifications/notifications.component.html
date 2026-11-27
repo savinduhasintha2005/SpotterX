@@ -1,1 +1,15 @@
-<p>notifications works!</p>
+<header class="page-heading">
+  <div>
+    <h1>Notifications<span class="lime">.</span></h1>
+    <p>Feature under development · Sample data</p>
+  </div>
+</header>
+<div class="stack">
+  @for (item of notifications; track item.id) {
+    <article class="panel">
+      <h2>{{ item.title }}</h2>
+      <p>{{ item.message }}</p>
+      <time [attr.datetime]="item.created_at">{{ item.created_at | date: 'medium' }}</time>
+    </article>
+  }
+</div>

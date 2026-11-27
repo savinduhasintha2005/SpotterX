@@ -252,3 +252,16 @@ a {
     transition: none;
   }
 }
+
+.notification-count {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  background: var(--lime);
+  color: #152205;
+  font-weight: 700;
+  min-width: 17px;
+  height: 17px;
+  font-size: 9px;
+  border-radius: 50%;
+}

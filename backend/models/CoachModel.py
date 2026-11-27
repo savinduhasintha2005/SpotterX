@@ -1,7 +1,7 @@
 """Details which only coach accounts need."""
 
 from sqlalchemy import Column, ForeignKey, Integer, String
-from Backend.database import Base
+from backend.database import Base
 
 
 class CoachProfile(Base):

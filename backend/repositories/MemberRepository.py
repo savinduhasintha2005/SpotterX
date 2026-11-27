@@ -1,8 +1,8 @@
 """Explicit gym and roster filters prevent another gym's data leaking."""
 
 from sqlalchemy import func, select, or_
-from Backend.models import User, MemberProfile, Payment, WorkoutPlan, WorkoutSession
-from Backend.time import today
+from backend.models import User, MemberProfile, Payment, WorkoutPlan, WorkoutSession
+from backend.time import today
 from datetime import timedelta
 
 

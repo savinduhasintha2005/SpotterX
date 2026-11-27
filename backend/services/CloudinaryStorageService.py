@@ -16,7 +16,7 @@ from cloudinary.exceptions import Error as CloudinaryError
 import httpx
 from fastapi import HTTPException
 
-from Backend.config import CLOUDINARY_KEYS
+from backend.config import CLOUDINARY_KEYS
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 

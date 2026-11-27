@@ -1,6 +1,6 @@
 from sqlalchemy import CheckConstraint, Column, Date, Float, ForeignKey, Integer, String
-from Backend.database import Base
-from Backend.time import today
+from backend.database import Base
+from backend.time import today
 
 
 class MemberProfile(Base):

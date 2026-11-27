@@ -11,8 +11,8 @@ from botocore.exceptions import BotoCoreError, ClientError
 from cloudinary.exceptions import Error as CloudinaryError
 from fastapi import HTTPException
 from PIL import Image, ImageOps, UnidentifiedImageError
-from Backend.config import production, storage_configuration_keys
-from Backend.services import CloudinaryStorageService as cloudinary_storage
+from backend.config import production, storage_configuration_keys
+from backend.services import CloudinaryStorageService as cloudinary_storage
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 16_000_000

@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-not-found',
-  styleUrl: './not-found.component.scss',
+  imports: [RouterLink],
   templateUrl: './not-found.component.html',
+  styleUrl: './not-found.component.scss',
 })
-export class NotFoundComponent {}
+export class NotFoundComponent {
+  protected readonly offline = inject(ActivatedRoute).snapshot.data['offline'] === true;
+}

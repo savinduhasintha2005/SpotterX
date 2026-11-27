@@ -5,14 +5,14 @@ import hashlib
 import hmac
 import secrets
 from fastapi import HTTPException
-from Backend.config import (
+from backend.config import (
     allowed_origins,
     production,
     session_cookie_name,
     csrf_cookie_name,
 )
-from Backend.models import LoginSession, LoginThrottle, User
-from Backend.time import now
+from backend.models import LoginSession, LoginThrottle, User
+from backend.time import now
 
 SESSION_HOURS = 8
 IDLE_MINUTES = 60
