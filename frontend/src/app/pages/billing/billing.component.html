@@ -4,31 +4,141 @@
       isPaymentsPage ? 'KEEP EVERY PAYMENT IN VIEW' : 'A PLAN FOR EVERY JOURNEY'
     }}</span>
     <h1>
-      {{ isPaymentsPage ? 'Payments' : 'Membership plans' }}<span class="lime">.</span>
+      {{
+        isPaymentsPage
+          ? 'Payments'
+          : auth.user?.role === 'owner'
+            ? 'Membership plans'
+            : 'Membership'
+      }}<span class="lime">.</span>
     </h1>
     <p>
       {{
         isPaymentsPage
           ? 'Clear records. Confident decisions. A smoother front desk.'
-          : 'Simple memberships that help your people keep showing up.'
+          : auth.user?.role === 'owner'
+            ? 'Simple memberships that help your people keep showing up.'
+            : 'Your plan, payment history and renewal details. All in one place.'
       }}
     </p>
   </div>
+  @if (auth.user?.role === 'owner') {
+    <button
+      class="button primary"
+      (click)="isPaymentsPage ? openPayment() : openPlan()"
+    >
+      <app-icon name="plus"></app-icon>
+      {{ isPaymentsPage ? 'Record payment' : 'Add plan' }}
+    </button>
+  }
 </header>
-@if (!isPaymentsPage) {
-  <div class="plans">
-    @for (plan of plans; track plan.id) {
-      <section class="panel">
-        <h2>{{ plan.name }}</h2>
-        <p>LKR {{ plan.price | number: '1.2-2' }} · {{ plan.duration_days }} days</p>
-        <span class="badge" [class.green]="plan.is_active" [class.gray]="!plan.is_active">
-          {{ plan.is_active ? 'Active' : 'Inactive' }}
-        </span>
-      </section>
-    }
+
+@if (isPaymentsPage) {
+  <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <article class="stat-card">
+      <div class="stat-top">
+        Revenue this month<span class="stat-icon"><app-icon name="wallet"></app-icon></span>
+      </div>
+      @if (paymentsApiPending) {
+        <div class="stat-value">—</div>
+        <p>Live totals unavailable · API pending</p>
+      } @else {
+        <div class="stat-value">
+          <small>LKR</small>{{ monthRevenue | number: '1.0-0' }}
+        </div>
+        <p>Based on recorded receipts</p>
+      }
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Recorded payments<span class="stat-icon"><app-icon name="card"></app-icon></span>
+      </div>
+      @if (paymentsApiPending) {
+        <div class="stat-value">—</div>
+        <p>Live counts unavailable · API pending</p>
+      } @else {
+        <div class="stat-value">{{ paymentSummary.total }}</div>
+        <p>Across all saved receipts</p>
+      }
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Billing method<span class="stat-icon"><app-icon name="shield"></app-icon></span>
+      </div>
+      <div class="stat-value" style="font-size: 23px">Front desk</div>
+      <p>Manually verified by your gym</p>
+    </article>
   </div>
-} @else {
-  <section class="panel">
+
+  <div class="summary-strip">
+    <app-icon name="shield"></app-icon>
+    <span>
+      Record payments received at the gym. Each receipt covers a single, non-overlapping membership period.
+    </span>
+  </div>
+
+  <section class="panel placeholder">
     <p>Payments view · Feature under development</p>
   </section>
+} @else {
+  @if (loading) {
+    <div class="loading-state">
+      <span class="spinner"></span>Getting your membership details…
+    </div>
+  } @else {
+    <div class="three-columns">
+      @for (plan of plans; track plan.id; let index = $index) {
+        <article class="panel plan-card" [class.featured]="index === 1">
+          <span class="eyebrow">
+            <app-icon name="star"></app-icon>
+            {{ index === 1 ? 'A LITTLE EXTRA SUPPORT' : 'BUILT FOR CONSISTENCY' }}
+          </span>
+          <h2>{{ plan.name }}</h2>
+          <div class="plan-price">
+            <small>LKR</small> {{ plan.price | number: '1.0-0' }}
+            <small> / {{ plan.duration_days }} days</small>
+          </div>
+          <p>{{ plan.description }}</p>
+          <ul class="plan-features">
+            <li>
+              <app-icon name="check-circle"></app-icon>Gym access and coach support
+            </li>
+            <li>
+              <app-icon name="check-circle"></app-icon>Personal workout schedules
+            </li>
+            <li>
+              <app-icon name="check-circle"></app-icon>Progress and habit tracking
+            </li>
+          </ul>
+          <div style="margin-bottom: 20px">
+            <span
+              class="badge"
+              [class.green]="plan.is_active"
+              [class.gray]="!plan.is_active"
+            >
+              {{ plan.is_active ? 'Available for members' : 'Retired' }}
+            </span>
+          </div>
+          @if (auth.user?.role === 'owner') {
+            <button class="button secondary full" (click)="openPlan(plan)">
+              <app-icon name="edit"></app-icon>Edit membership plan
+            </button>
+          }
+        </article>
+      }
+      @if (!plans.length) {
+        <article class="panel empty-state">
+          <app-icon name="card"></app-icon>
+          <h3>{{ auth.user?.role === 'owner' ? 'A fresh start' : 'No plans available' }}</h3>
+          <p>
+            {{
+              auth.user?.role === 'owner'
+                ? 'Create your first membership plan.'
+                : 'No membership plans are currently available.'
+            }}
+          </p>
+        </article>
+      }
+    </div>
+  }
 }
