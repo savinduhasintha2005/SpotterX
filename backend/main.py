@@ -81,11 +81,14 @@ def database_error(request, error):
         content={"detail": "Database operation failed. Please try again."},
     )
 
-
-@app.get("/health", tags=["Health"])
+#check backend is live
+@app.get("/", tags=["Health"])
 def health() -> dict[str, str]:
-    """Confirm that the API process is running."""
-    return {"status": "ok"}
+    print ("Hey Hey Api run boi")
+    return {
+        "status": "ok",
+        "message": "Hey Hey API run boi"
+            }
 
 
 @app.get("/health/db", tags=["Health"])
