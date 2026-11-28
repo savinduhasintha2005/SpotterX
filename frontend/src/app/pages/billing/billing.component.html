@@ -1,0 +1,34 @@
+<header class="page-heading">
+  <div>
+    <span class="eyebrow">{{
+      isPaymentsPage ? 'KEEP EVERY PAYMENT IN VIEW' : 'A PLAN FOR EVERY JOURNEY'
+    }}</span>
+    <h1>
+      {{ isPaymentsPage ? 'Payments' : 'Membership plans' }}<span class="lime">.</span>
+    </h1>
+    <p>
+      {{
+        isPaymentsPage
+          ? 'Clear records. Confident decisions. A smoother front desk.'
+          : 'Simple memberships that help your people keep showing up.'
+      }}
+    </p>
+  </div>
+</header>
+@if (!isPaymentsPage) {
+  <div class="plans">
+    @for (plan of plans; track plan.id) {
+      <section class="panel">
+        <h2>{{ plan.name }}</h2>
+        <p>LKR {{ plan.price | number: '1.2-2' }} · {{ plan.duration_days }} days</p>
+        <span class="badge" [class.green]="plan.is_active" [class.gray]="!plan.is_active">
+          {{ plan.is_active ? 'Active' : 'Inactive' }}
+        </span>
+      </section>
+    }
+  </div>
+} @else {
+  <section class="panel">
+    <p>Payments view · Feature under development</p>
+  </section>
+}

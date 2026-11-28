@@ -91,10 +91,18 @@ export const workspaceRoutes: Routes = [
       },
       {
         path: 'memberships',
-        data: { roles: ['owner'] },
+        data: { roles: ['owner', 'member'] },
         loadComponent: () =>
-          import('../pages/memberships/memberships.component').then(
-            (page) => page.MembershipsComponent,
+          import('../pages/billing/billing.component').then(
+            (page) => page.BillingComponent,
+          ),
+      },
+      {
+        path: 'payments',
+        data: { roles: ['owner'], payments: true },
+        loadComponent: () =>
+          import('../pages/billing/billing.component').then(
+            (page) => page.BillingComponent,
           ),
       },
     ],
