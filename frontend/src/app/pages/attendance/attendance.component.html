@@ -1,26 +1,164 @@
-<header class="page-heading">
+<div class="page-heading">
   <div>
-    <h1>Attendance<span class="lime">.</span></h1>
-    <p>Feature under development · Sample data</p>
+    <span class="eyebrow">SHOWING UP IS THE FIRST REP</span>
+    <h1>
+      {{ auth.user?.role === "member" ? "My attendance" : "Gym attendance"
+      }}<span class="lime">.</span>
+    </h1>
+    <p>Every visit is a little commitment to getting stronger.</p>
   </div>
-</header>
-<section class="panel">
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Member</th>
-        <th scope="col">Check-in date</th>
-        <th scope="col">Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (record of records; track record.id) {
-        <tr>
-          <td>{{ record.member }}</td>
-          <td>{{ record.date }}</td>
-          <td>{{ record.time }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</section>
+  <button
+    *ngIf="auth.user?.role === 'member'"
+    class="button primary"
+    [disabled]="checkingIn || !!dashboard?.metrics?.['checked_in']"
+    (click)="checkIn()"
+  >
+    <app-icon name="location"></app-icon
+    >{{
+      dashboard?.metrics?.["checked_in"]
+        ? "Checked in today"
+        : checkingIn
+          ? "Checking in…"
+          : "I’ve arrived at the gym"
+    }}
+  </button>
+</div>
+<div *ngIf="loading" class="loading-state">
+  <span class="spinner"></span>Counting the days you showed up…
+</div>
+<ng-container *ngIf="dashboard"
+  ><div class="two-columns" style="margin-bottom: 22px">
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3><app-icon name="activity"></app-icon>This week, in motion</h3>
+          <p>Gym check-ins over the last 7 days</p>
+        </div>
+      </div>
+      <app-chart [points]="dashboard.weekly_attendance"></app-chart>
+    </section>
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3><app-icon name="calendar"></app-icon>Consistency adds up</h3>
+          <p>A little snapshot of your activity</p>
+        </div>
+      </div>
+      <div class="stack" style="gap: 12px">
+        <div class="metric-mini">
+          <span>Check-ins today</span
+          ><strong>{{ dashboard.metrics["today_visits"] }}</strong>
+        </div>
+        <div class="metric-mini">
+          <span>Visits this month</span
+          ><strong>{{ dashboard.metrics["monthly_visits"] }}</strong>
+        </div>
+        <div class="metric-mini">
+          <span>{{
+            auth.user?.role === "member"
+              ? "Workout day streak"
+              : "Workout consistency"
+          }}</span
+          ><strong>{{
+            auth.user?.role === "member"
+              ? dashboard.metrics["streak"] + " days"
+              : dashboard.metrics["consistency"] + "%"
+          }}</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <h3><app-icon name="calendar"></app-icon>Attendance history</h3>
+        <p>Saved check-ins, one day at a time</p>
+      </div>
+      <button
+        class="button secondary small"
+        (click)="export()"
+        [disabled]="!total || exporting"
+      >
+        <app-icon name="download"></app-icon>Export CSV
+      </button>
+    </div>
+    <div class="toolbar">
+      <div class="search-input" *ngIf="auth.user?.role !== 'member'">
+        <app-icon name="search"></app-icon
+        ><input
+          [(ngModel)]="search"
+          (ngModelChange)="searchChanged()"
+          placeholder="Search members…"
+          aria-label="Search attendance"
+        />
+      </div>
+      <label style="flex-direction: row; align-items: center; gap: 10px"
+        >Filter by date<input
+          type="date"
+          [(ngModel)]="dateFilter"
+          (ngModelChange)="filterChanged()"
+          [max]="today"
+          aria-label="Attendance date filter"
+        /><button *ngIf="dateFilter" class="text-button" (click)="clearDate()">
+          Clear
+        </button></label
+      >
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Visit date</th>
+            <th>Check-in time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let entry of filtered">
+            <td>
+              <div class="person-cell">
+                <app-avatar
+                  [seed]="entry.member_avatar_seed || ''"
+                  [name]="entry.member_name"
+                  [avatarStyle]="'notionists'"
+                  size="small"
+                ></app-avatar
+                ><strong>{{ entry.member_name }}</strong>
+              </div>
+            </td>
+            <td>{{ entry.visit_date | date: "EEE, dd MMM yyyy" }}</td>
+            <td class="muted">
+              {{ entry.checked_in_at | date: "shortTime" : "+0530" }}
+            </td>
+            <td><span class="badge green">Checked in</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-state compact" *ngIf="!filtered.length">
+      No check-ins for this selection. A new day is a new chance.
+    </div>
+    <div class="table-footer">
+      <span>{{ filtered.length }} of {{ total }} visits</span>
+      <div *ngIf="total > pageSize">
+        <button
+          class="text-button"
+          (click)="changePage(-1)"
+          [disabled]="loading || offset === 0"
+        >
+          Previous
+        </button>
+        ·
+        <button
+          class="text-button"
+          (click)="changePage(1)"
+          [disabled]="loading || offset + pageSize >= total"
+        >
+          Next
+        </button>
+      </div>
+      <span>Times shown in Sri Lanka time</span>
+    </div>
+  </section></ng-container
+>
