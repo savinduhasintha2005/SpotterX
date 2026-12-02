@@ -14,6 +14,7 @@ from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
 from backend.routers.GymRouter import router as gym_router
 from backend.routers.MemberRouter import router as member_router
+from backend.routers.PaymentRouter import router as payment_router
 from backend.routers.PlatformRouter import router as platform_router
 from backend.routers.UserRouter import router as user_router
 from backend.config import allowed_origins, validate_production_settings
@@ -48,6 +49,7 @@ feature_routers = (
     user_router,
     member_router,
     coach_router,
+    payment_router,
     platform_router,
 )
 
