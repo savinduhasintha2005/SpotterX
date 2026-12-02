@@ -27,6 +27,7 @@ class Attendance(Base):
             "visit_date", 
             name="uq_daily_attendance"
             ),
+            
     )
     id = Column(Integer, primary_key=True)
 
@@ -35,5 +36,5 @@ class Attendance(Base):
     gym_id = Column(Integer, ForeignKey("gyms.id"), nullable=False, index=True)
 
     visit_date = Column(Date, default=today, nullable=False)
-    
+
     checked_in_at = Column(DateTime(timezone=True), default=now, nullable=False)

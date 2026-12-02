@@ -15,7 +15,7 @@ def history_query(db, actor):
         )
     return query
 
-
+# Task 01 
 def find_visit(db, member_id, visit_date):
     return (
         db.query(Attendance)
