@@ -85,12 +85,18 @@ def database_error(request, error):
 
 #check backend is live
 @app.get("/", tags=["Health"])
-def health() -> dict[str, str]:
+def root() -> dict[str, str]:
     print ("Hey Hey Api run boi")
     return {
         "status": "ok",
         "message": "Hey Hey API run boi"
             }
+
+
+@app.get("/health", tags=["Health"])
+def health() -> dict[str, str]:
+    """Confirm that the API process is running."""
+    return {"status": "ok"}
 
 
 @app.get("/health/db", tags=["Health"])
