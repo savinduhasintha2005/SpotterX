@@ -1,103 +1,20 @@
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Subject, Subscription, debounceTime, forkJoin, of } from 'rxjs';
+import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UiService, localDate } from '../../core/ui.service';
-import { Member, MemberOption, MembershipPlan, Payment } from '../../models/models';
+import {
+  Member,
+  MemberOption,
+  MembershipPlan,
+  PageResult,
+  Payment,
+} from '../../models/models';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { IconComponent } from '../../shared/icon.component';
-import previewPlans from '../memberships/memberships.preview.json';
-
-const SAMPLE_MEMBERS: MemberOption[] = [
-  {
-    id: 1,
-    name: 'Sample Member (Preview)',
-    fitness_goal: 'Strength',
-    membership_plan_id: 1,
-    renewal_date: localDate(),
-    plan_price: 4900,
-    plan_name: 'Monthly',
-    duration_days: 30,
-    last_period_end: null,
-  },
-  {
-    id: 2,
-    name: 'Sample Lifter (Preview)',
-    fitness_goal: 'Hypertrophy',
-    membership_plan_id: 2,
-    renewal_date: localDate(),
-    plan_price: 12500,
-    plan_name: 'Quarterly',
-    duration_days: 90,
-    last_period_end: null,
-  },
-];
-
-const SAMPLE_PAYMENTS: Payment[] = [
-  {
-    id: 1,
-    member_id: 1,
-    member_name: 'Sample Member (Preview)',
-    member_avatar_seed: 'sample-member-1',
-    amount: 4900,
-    paid_on: '2026-11-01',
-    period_start: '2026-11-01',
-    period_end: '2026-11-30',
-    method: 'Cash',
-    reference: 'SAMPLE-001',
-    receipt_number: 'RCP-SAMPLE-001',
-  },
-  {
-    id: 2,
-    member_id: 2,
-    member_name: 'Sample Lifter (Preview)',
-    member_avatar_seed: 'sample-member-2',
-    amount: 12500,
-    paid_on: '2026-10-15',
-    period_start: '2026-10-15',
-    period_end: '2027-01-12',
-    method: 'Bank transfer',
-    reference: 'SAMPLE-002',
-    receipt_number: 'RCP-SAMPLE-002',
-  },
-];
-
-const SAMPLE_MEMBER_PROFILE: Member = {
-  id: 1,
-  gym_id: 1,
-  user_id: 1,
-  avatar_seed: 'sample-member-1',
-  avatar_style: 'notionists',
-  can_access_gym: true,
-  subscription_status: 'active',
-  name: 'Sample Member (Preview)',
-  email: 'sample.member@example.com',
-  role: 'member',
-  phone: '',
-  is_active: true,
-  joined_on: '2026-11-01',
-  coach_id: 1,
-  coach_name: 'Sample Coach (Preview)',
-  membership_plan_id: 1,
-  plan_name: 'Monthly (Sample)',
-  plan_price: 4900,
-  age: 28,
-  height_cm: 175,
-  weight_kg: 74,
-  target_weight_kg: 72,
-  fitness_goal: 'Strength',
-  start_date: '2026-11-01',
-  renewal_date: '2026-12-01',
-  bmi: 24.2,
-  membership_status: 'active',
-  payment_status: 'paid',
-  monthly_visits: 12,
-  consistency: 85,
-  completed_workouts: 10,
-  scheduled_workouts: 12,
-  weight_change: -0.5,
-};
 
 @Component({
   selector: 'app-billing',
@@ -106,21 +23,27 @@ const SAMPLE_MEMBER_PROFILE: Member = {
   templateUrl: './billing.component.html',
   styleUrl: './billing.component.scss',
 })
-export class BillingComponent implements OnInit {
+export class BillingComponent implements OnInit, OnDestroy {
   isPaymentsPage = false;
-  loading = false;
-  saving = false;
-  showPayment = false;
-  plans: MembershipPlan[] = previewPlans as MembershipPlan[];
+  plans: MembershipPlan[] = [];
   payments: Payment[] = [];
   members: MemberOption[] = [];
+  optionsLoading = false;
   profile: Member | null = null;
+  loading = true;
+  saving = false;
+  showPayment = false;
+  showPlan = false;
+  editingPlanId: number | null = null;
   search = '';
   today = localDate();
+  total = 0;
   offset = 0;
   readonly pageSize = 50;
-  paymentsApiPending = true;
   paymentSummary = { total: 0, monthly_revenue: 0 };
+  private request?: Subscription;
+  private searchChanges = new Subject<void>();
+  private searchSubscription?: Subscription;
   paymentForm = {
     member_id: 0,
     amount: 4990,
@@ -130,56 +53,121 @@ export class BillingComponent implements OnInit {
     method: 'Cash',
     reference: '',
   };
+  planForm = {
+    name: '',
+    price: 4990,
+    duration_days: 30,
+    description: '',
+    is_active: true,
+  };
 
   constructor(
+    private api: ApiService,
     public auth: AuthService,
     private ui: UiService,
     private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
+    this.searchSubscription = this.searchChanges
+      .pipe(debounceTime(250))
+      .subscribe(() => {
+        this.offset = 0;
+        this.loadPayments();
+      });
     this.isPaymentsPage = this.route.snapshot.data['payments'] === true;
-    this.loadPreview();
+    this.load();
   }
 
-  private loadPreview(): void {
+  load(): void {
+    this.loadPayments();
+    this.api.get<MembershipPlan[]>('/memberships').subscribe({
+      next: (plans) => {
+        this.plans = plans;
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.ui.error(error);
+        this.cdr.markForCheck();
+      },
+    });
     if (this.auth.user?.role === 'owner' && this.isPaymentsPage) {
-      this.members = SAMPLE_MEMBERS;
-      this.payments = SAMPLE_PAYMENTS;
+      this.optionsLoading = true;
+      this.api.all<MemberOption>('/members/options', 500).subscribe({
+        next: (items) => {
+          this.members = items;
+          this.optionsLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          this.optionsLoading = false;
+          this.ui.error(error);
+          this.cdr.markForCheck();
+        },
+      });
     } else if (this.auth.user?.role === 'member') {
-      this.profile = SAMPLE_MEMBER_PROFILE;
-      this.payments = [SAMPLE_PAYMENTS[0]];
+      this.api.get<Member>('/members/me').subscribe({
+        next: (profile) => {
+          this.profile = profile;
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          this.ui.error(error);
+          this.cdr.markForCheck();
+        },
+      });
     }
+  }
+
+  private get paymentQuery(): string {
+    return '/payments?search=' + encodeURIComponent(this.search);
+  }
+
+  loadPayments(): void {
+    this.request?.unsubscribe();
+    this.loading = true;
+    const history = this.isPaymentsPage || this.auth.user?.role === 'member';
+    this.request = forkJoin({
+      summary: history
+        ? this.api.get<{ total: number; monthly_revenue: number }>('/payments/summary')
+        : of({ total: 0, monthly_revenue: 0 }),
+      payments: history
+        ? this.api.get<PageResult<Payment>>(
+            `${this.paymentQuery}&limit=${this.pageSize}&offset=${this.offset}`,
+          )
+        : of({ items: [], total: 0 }),
+    }).subscribe({
+      next: (result) => {
+        this.paymentSummary = result.summary;
+        this.payments = result.payments.items;
+        this.total = result.payments.total;
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.loading = false;
+        this.ui.error(error);
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   get filteredPayments(): Payment[] {
-    const query = this.search.trim().toLowerCase();
-    const list = query
-      ? this.payments.filter(
-          (payment) =>
-            payment.member_name.toLowerCase().includes(query) ||
-            payment.receipt_number.toLowerCase().includes(query) ||
-            payment.method.toLowerCase().includes(query),
-        )
-      : this.payments;
-    return list.slice(this.offset, this.offset + this.pageSize);
-  }
-
-  get total(): number {
-    const query = this.search.trim().toLowerCase();
-    if (!query) {
-      return this.payments.length;
-    }
-    return this.payments.filter(
-      (payment) =>
-        payment.member_name.toLowerCase().includes(query) ||
-        payment.receipt_number.toLowerCase().includes(query) ||
-        payment.method.toLowerCase().includes(query),
-    ).length;
+    return this.payments;
   }
 
   get monthRevenue(): number {
     return this.paymentSummary.monthly_revenue;
+  }
+
+  searchChanged(): void {
+    this.searchChanges.next();
+  }
+
+  changePage(direction: number): void {
+    this.offset = Math.max(0, this.offset + direction * this.pageSize);
+    this.loadPayments();
   }
 
   get remainingDays(): number {
@@ -195,24 +183,8 @@ export class BillingComponent implements OnInit {
       : 0;
   }
 
-  searchChanged(): void {
-    this.offset = 0;
-  }
-
-  changePage(direction: number): void {
-    this.offset = Math.max(0, this.offset + direction * this.pageSize);
-  }
-
-  openPlan(plan?: MembershipPlan): void {
-    this.ui.show(
-      plan
-        ? `Edit form for '${plan.name}' will be connected with the live API.`
-        : 'Add plan form will be connected with the live API.',
-      'info',
-    );
-  }
-
   openPayment(): void {
+    if (this.optionsLoading) return;
     if (!this.members.length) {
       this.ui.show('Add a member before recording a payment.', 'error');
       return;
@@ -273,5 +245,75 @@ export class BillingComponent implements OnInit {
       end.getDate() + (plan?.duration_days || member?.duration_days || 30) - 1,
     );
     this.paymentForm.period_end = this.dateString(end);
+  }
+
+  savePayment(): void {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
+    this.api.post('/payments', this.paymentForm).subscribe({
+      next: () => {
+        this.saving = false;
+        this.showPayment = false;
+        this.ui.success('Payment recorded and membership dates updated.');
+        this.load();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.saving = false;
+        this.ui.error(error);
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  openPlan(plan?: MembershipPlan): void {
+    this.editingPlanId = plan?.id || null;
+    this.planForm = plan
+      ? {
+          name: plan.name,
+          price: Number(plan.price),
+          duration_days: plan.duration_days,
+          description: plan.description,
+          is_active: plan.is_active,
+        }
+      : {
+          name: '',
+          price: 4990,
+          duration_days: 30,
+          description: '',
+          is_active: true,
+        };
+    this.showPlan = true;
+  }
+
+  savePlan(): void {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
+    const request = this.editingPlanId
+      ? this.api.patch('/memberships/' + this.editingPlanId, this.planForm)
+      : this.api.post('/memberships', this.planForm);
+    request.subscribe({
+      next: () => {
+        this.saving = false;
+        this.showPlan = false;
+        this.ui.success('Membership plan saved.');
+        this.load();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.saving = false;
+        this.ui.error(error);
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.request?.unsubscribe();
+    this.searchSubscription?.unsubscribe();
   }
 }
