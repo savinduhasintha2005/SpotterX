@@ -1,28 +1,202 @@
-<header class="page-heading">
+<!-- 1. Role-specific Page Heading & Quick Actions -->
+<div class="page-heading">
   <div>
-    <span class="eyebrow">WORKSPACE OVERVIEW</span>
-    <h1>Welcome, {{ user()?.name }}<span class="lime">.</span></h1>
+    <span class="eyebrow">{{
+      auth.user?.role === "owner"
+        ? "YOUR GYM, AT A GLANCE"
+        : "YOUR NEXT STEP STARTS HERE"
+    }}</span>
+    <h1>
+      {{
+        auth.user?.role === "owner"
+          ? "Gym overview"
+          : "Welcome back, " + firstName
+      }}<span class="lime">.</span>
+    </h1>
+    <p>{{
+      auth.user?.role === "owner"
+        ? "A little clarity. A stronger community. Here’s how your gym is doing."
+        : auth.user?.role === "coach"
+          ? "Great coaching starts with knowing your people. Let’s get to work."
+          : "Stay consistent. Celebrate the small wins. Get stronger every day."
+    }}</p>
   </div>
-</header>
-<div class="workspace-links">
-  @if (user()?.role === 'owner' || user()?.role === 'coach') {
-    <a class="panel" routerLink="/members"
-      ><h2>Members</h2>
-      <p>View and manage your roster.</p></a
+  <div class="heading-actions">
+    <span class="date-chip">
+      <app-icon name="calendar"></app-icon>{{ today | date: "EEE, dd MMM yyyy" }}
+    </span>
+    <a
+      *ngIf="auth.user?.role === 'owner' || auth.user?.role === 'coach'"
+      class="button primary"
+      routerLink="/members"
+      [queryParams]="{ add: 'true' }"
     >
-  }
-  @if (user()?.role === 'owner') {
-    <a class="panel" routerLink="/coaches"
-      ><h2>Coaches</h2>
-      <p>Manage your coaching team.</p></a
+      <app-icon name="plus"></app-icon>Add member
+    </a>
+    <button
+      *ngIf="auth.user?.role === 'member'"
+      class="button primary"
+      type="button"
+      [disabled]="checkingIn"
+      (click)="checkIn()"
     >
-    <a class="panel" routerLink="/branches"
-      ><h2>Branches</h2>
-      <p>Open or switch gym branches.</p></a
-    >
-  }
-  <a class="panel" routerLink="/settings"
-    ><h2>My profile</h2>
-    <p>Update your account details.</p></a
-  >
+      <app-icon name="check-circle"></app-icon>
+      {{ checkingIn ? "Checking in..." : "Check in today" }}
+    </button>
+  </div>
 </div>
+
+<!-- 2. Loading & Retry Error States -->
+<div *ngIf="loading" class="loading-state">
+  <span class="spinner"></span>Getting your overview ready…
+</div>
+
+<div *ngIf="failed" class="empty-state panel">
+  <app-icon name="alert"></app-icon>
+  <h3>We couldn't load your overview</h3>
+  <p>Check the API connection and try again.</p>
+  <button class="button primary" type="button" (click)="load()">Try again</button>
+</div>
+
+<!-- 3. Role-scoped Stats Grid, Revenue / Attendance Chart & Empty States -->
+<ng-container *ngIf="data && !loading">
+  <section
+    class="panel setup-checklist"
+    *ngIf="auth.user?.role === 'owner' && (data.metrics['total_members'] ?? 0) === 0"
+  >
+    <div>
+      <span class="eyebrow">YOUR WORKSPACE IS READY</span>
+      <h3>Make it your gym.</h3>
+    </div>
+    <nav>
+      <a class="button secondary small" routerLink="/memberships">1 · Set membership prices</a>
+      <a class="button secondary small" routerLink="/coaches">2 · Add a coach</a>
+      <a class="button primary small" routerLink="/members" [queryParams]="{ add: 'true' }">3 · Add your first member</a>
+    </nav>
+  </section>
+
+  <div class="stats-grid">
+    <article class="stat-card" *ngFor="let stat of stats; let index = index">
+      <div class="stat-top">
+        <span>{{ stat.label }}</span>
+        <span class="stat-icon" [class.amber]="index === 3">
+          <app-icon [name]="stat.icon"></app-icon>
+        </span>
+      </div>
+      <div class="stat-value">
+        <small *ngIf="stat.money">LKR</small>{{ stat.value | number: "1.0-0"
+        }}<small *ngIf="stat.label.includes('consistency') || stat.label === 'Consistency'">%</small>
+      </div>
+      <p><i class="live-dot" [class.amber-dot]="index === 3"></i>{{ stat.hint }}</p>
+    </article>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>
+            <app-icon [name]="auth.user?.role === 'owner' ? 'wallet' : 'activity'"></app-icon>
+            {{ auth.user?.role === "owner" ? "Revenue overview" : "Your weekly attendance" }}
+          </h3>
+          <p>{{
+            auth.user?.role === "owner"
+              ? "A clear view of your recorded income"
+              : "Little by little, a stronger habit"
+          }}</p>
+        </div>
+        <span class="subtle-chip">{{ auth.user?.role === "owner" ? "Last 6 months" : "Last 7 days" }}</span>
+      </div>
+      <div class="chart-total" *ngIf="auth.user?.role === 'owner'">
+        <strong><small>LKR</small> {{ (data.metrics["monthly_revenue"] ?? 0) | number: "1.0-0" }}</strong>
+        <span>This month</span>
+      </div>
+      <app-chart
+        [points]="auth.user?.role === 'owner' ? data.revenue_history : data.weekly_attendance"
+      ></app-chart>
+    </section>
+
+    <!-- Right-hand Role Summary Panel -->
+    <section class="panel" *ngIf="auth.user?.role === 'owner'">
+      <div class="panel-heading">
+        <div>
+          <h3><app-icon name="card"></app-icon>Recent payments</h3>
+          <p>Latest recorded member payments</p>
+        </div>
+        <a class="text-link" routerLink="/payments">View all <app-icon name="chevron"></app-icon></a>
+      </div>
+      <div class="list-stack" *ngIf="data.recent_payments.length; else noPayments">
+        <div class="list-row" *ngFor="let payment of data.recent_payments">
+          <div class="row-user">
+            <app-avatar [seed]="payment.member_avatar_seed || ''" [name]="payment.member_name"></app-avatar>
+            <div>
+              <strong>{{ payment.member_name }}</strong>
+              <small>{{ payment.paid_on | date: "dd MMM yyyy" }} · {{ payment.method }}</small>
+            </div>
+          </div>
+          <span class="amount">LKR {{ payment.amount | number: "1.0-0" }}</span>
+        </div>
+      </div>
+      <ng-template #noPayments>
+        <div class="empty-state compact">No payments recorded yet.</div>
+      </ng-template>
+    </section>
+
+    <section class="panel" *ngIf="auth.user?.role === 'coach'">
+      <div class="panel-heading">
+        <div>
+          <h3><app-icon name="users"></app-icon>Recent members</h3>
+          <p>Members on your coaching roster</p>
+        </div>
+        <a class="text-link" routerLink="/members">View all <app-icon name="chevron"></app-icon></a>
+      </div>
+      <div class="list-stack" *ngIf="data.recent_members.length; else noMembers">
+        <div class="list-row" *ngFor="let member of data.recent_members">
+          <div class="row-user">
+            <app-avatar [seed]="member.avatar_seed" [name]="member.name"></app-avatar>
+            <div>
+              <strong>{{ member.name }}</strong>
+              <small>{{ member.fitness_goal || "General fitness" }}</small>
+            </div>
+          </div>
+          <span class="subtle-chip">{{ member.plan_name || "Active" }}</span>
+        </div>
+      </div>
+      <ng-template #noMembers>
+        <div class="empty-state compact">No members assigned to your roster yet.</div>
+      </ng-template>
+    </section>
+
+    <section class="panel" *ngIf="auth.user?.role === 'member'">
+      <div class="panel-heading">
+        <div>
+          <h3><app-icon name="dumbbell"></app-icon>Fitness snapshot</h3>
+          <p>Your membership and upcoming workouts</p>
+        </div>
+        <a class="text-link" routerLink="/workouts">Workouts <app-icon name="chevron"></app-icon></a>
+      </div>
+      <div class="snapshot-meta" *ngIf="profile">
+        <div>
+          <small class="muted">Current plan</small>
+          <strong>{{ profile.plan_name || "Pending" }}</strong>
+        </div>
+        <div>
+          <small class="muted">Renewal date</small>
+          <strong>{{ profile.renewal_date ? (profile.renewal_date | date: "dd MMM yyyy") : "Pending" }}</strong>
+        </div>
+      </div>
+      <div class="list-stack" *ngIf="data.upcoming_workouts.length; else noWorkouts">
+        <div class="list-row" *ngFor="let workout of data.upcoming_workouts">
+          <div>
+            <strong>{{ workout.title }}</strong>
+            <small>{{ workout.scheduled_date | date: "EEE, dd MMM" }} · {{ workout.duration_minutes }} min</small>
+          </div>
+          <span class="subtle-chip">{{ workout.category }}</span>
+        </div>
+      </div>
+      <ng-template #noWorkouts>
+        <div class="empty-state compact">No upcoming workouts scheduled yet.</div>
+      </ng-template>
+    </section>
+  </div>
+</ng-container>

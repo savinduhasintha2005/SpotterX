@@ -1,0 +1,537 @@
+<header class="page-heading">
+  <div>
+    <span class="eyebrow">{{
+      isPaymentsPage ? 'KEEP EVERY PAYMENT IN VIEW' : 'A PLAN FOR EVERY JOURNEY'
+    }}</span>
+    <h1>
+      {{
+        isPaymentsPage
+          ? 'Payments'
+          : auth.user?.role === 'owner'
+            ? 'Membership plans'
+            : 'Membership'
+      }}<span class="lime">.</span>
+    </h1>
+    <p>
+      {{
+        isPaymentsPage
+          ? 'Clear records. Confident decisions. A smoother front desk.'
+          : auth.user?.role === 'owner'
+            ? 'Simple memberships that help your people keep showing up.'
+            : 'Your plan, payment history and renewal details. All in one place.'
+      }}
+    </p>
+  </div>
+  @if (auth.user?.role === 'owner') {
+    <button
+      class="button primary"
+      [disabled]="isPaymentsPage && optionsLoading"
+      (click)="isPaymentsPage ? openPayment() : openPlan()"
+    >
+      <app-icon name="plus"></app-icon>
+      {{ isPaymentsPage ? 'Record payment' : 'Add plan' }}
+    </button>
+  }
+</header>
+
+@if (loading) {
+  <div class="loading-state">
+    <span class="spinner"></span>Getting your membership details…
+  </div>
+} @else {
+  @if (!isPaymentsPage && auth.user?.role === 'member' && profile) {
+    <section class="member-detail-banner membership-summary">
+      <span class="workout-category-icon">
+        <app-icon name="card"></app-icon>
+      </span>
+      <div style="flex: 1">
+        <h3>{{ profile.plan_name }}</h3>
+        <p>
+          Member #SX{{ profile.id.toString().padStart(4, '0') }} ·
+          {{ profile.start_date | date: 'dd MMM yyyy' }}
+        </p>
+      </div>
+      <div class="membership-summary-extra">
+        <div>
+          <small>Renewal Date</small>
+          <strong>{{ profile.renewal_date | date: 'dd MMM yyyy' }}</strong>
+        </div>
+        <div>
+          <small>Next Payment</small>
+          <strong>LKR {{ profile.plan_price | number: '1.0-0' }}</strong>
+        </div>
+      </div>
+      <span
+        class="badge"
+        [class.green]="profile.membership_status === 'active'"
+        [class.red]="profile.membership_status === 'expired'"
+      >
+        {{ profile.membership_status }}
+      </span>
+    </section>
+
+    <div class="two-columns member-plan-layout" style="margin-bottom: 22px">
+      <section class="panel plan-card featured member-featured-plan">
+        <div class="member-plan-photo">
+          <img class="equipment-mark" src="assets/brand/mark.svg" alt="" />
+        </div>
+        <div>
+          <span class="eyebrow">YOUR CURRENT PLAN</span>
+          <h2>{{ profile.plan_name }}</h2>
+          <div class="plan-price">
+            <small>LKR</small> {{ profile.plan_price | number: '1.0-0' }}
+            <small>/ billing period</small>
+          </div>
+          <ul class="plan-features">
+            <li>
+              <app-icon name="check-circle"></app-icon>Full access to gym facilities
+            </li>
+            <li>
+              <app-icon name="check-circle"></app-icon>Coach-designed workout schedules
+            </li>
+            <li>
+              <app-icon name="check-circle"></app-icon>Progress, attendance and workout tracking
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel renewal-panel">
+        <div class="panel-heading">
+          <div>
+            <h3><app-icon name="calendar"></app-icon>Renewal Details</h3>
+            <p>Keep your membership moving</p>
+          </div>
+        </div>
+        <div class="detail-list">
+          <div>
+            <span>Days until renewal</span>
+            <strong class="lime" style="font-size: 27px">{{ remainingDays }}</strong>
+          </div>
+          <div>
+            <span>Renewal date</span>
+            <strong>{{ profile.renewal_date | date: 'dd MMM yyyy' }}</strong>
+          </div>
+          <div>
+            <span>Payment status</span>
+            <span
+              class="badge"
+              [class.green]="profile.payment_status === 'paid'"
+              [class.amber]="profile.payment_status === 'unpaid'"
+            >
+              {{ profile.payment_status }}
+            </span>
+          </div>
+          <div>
+            <span>Coach</span><strong>{{ profile.coach_name }}</strong>
+          </div>
+        </div>
+        <p class="field-hint" style="margin-top: 17px">
+          Make payments at your gym’s front desk. Your owner records the receipt and updates your membership here.
+        </p>
+      </section>
+    </div>
+  }
+
+  @if (!isPaymentsPage && auth.user?.role === 'owner') {
+    <div class="three-columns">
+      @for (plan of plans; track plan.id; let index = $index) {
+        <article class="panel plan-card" [class.featured]="index === 1">
+          <span class="eyebrow">
+            <app-icon name="star"></app-icon>
+            {{ index === 1 ? 'A LITTLE EXTRA SUPPORT' : 'BUILT FOR CONSISTENCY' }}
+          </span>
+          <h2>{{ plan.name }}</h2>
+          <div class="plan-price">
+            <small>LKR</small> {{ plan.price | number: '1.0-0' }}
+            <small> / {{ plan.duration_days }} days</small>
+          </div>
+          <p>{{ plan.description }}</p>
+          <ul class="plan-features">
+            <li>
+              <app-icon name="check-circle"></app-icon>Gym access and coach support
+            </li>
+            <li>
+              <app-icon name="check-circle"></app-icon>Personal workout schedules
+            </li>
+            <li>
+              <app-icon name="check-circle"></app-icon>Progress and habit tracking
+            </li>
+          </ul>
+          <div style="margin-bottom: 20px">
+            <span
+              class="badge"
+              [class.green]="plan.is_active"
+              [class.gray]="!plan.is_active"
+            >
+              {{ plan.is_active ? 'Available for members' : 'Retired' }}
+            </span>
+          </div>
+          <button class="button secondary full" (click)="openPlan(plan)">
+            <app-icon name="edit"></app-icon>Edit membership plan
+          </button>
+        </article>
+      }
+      @if (!plans.length) {
+        <article class="panel empty-state">
+          <app-icon name="card"></app-icon>
+          <h3>A fresh start</h3>
+          <p>Create your first membership plan.</p>
+        </article>
+      }
+    </div>
+  }
+
+  @if (isPaymentsPage && auth.user?.role === 'owner') {
+    <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <article class="stat-card">
+        <div class="stat-top">
+          Revenue this month<span class="stat-icon"><app-icon name="wallet"></app-icon></span>
+        </div>
+        <div class="stat-value">
+          <small>LKR</small>{{ monthRevenue | number: '1.0-0' }}
+        </div>
+        <p>Based on recorded receipts</p>
+      </article>
+      <article class="stat-card">
+        <div class="stat-top">
+          Recorded payments<span class="stat-icon"><app-icon name="card"></app-icon></span>
+        </div>
+        <div class="stat-value">{{ paymentSummary.total }}</div>
+        <p>Across all saved receipts</p>
+      </article>
+      <article class="stat-card">
+        <div class="stat-top">
+          Billing method<span class="stat-icon"><app-icon name="shield"></app-icon></span>
+        </div>
+        <div class="stat-value" style="font-size: 23px">Front desk</div>
+        <p>Manually verified by your gym</p>
+      </article>
+    </div>
+
+    <div class="summary-strip">
+      <app-icon name="shield"></app-icon>
+      <span>
+        Record payments received at the gym. Each receipt covers a single, non-overlapping membership period.
+      </span>
+    </div>
+  }
+
+  @if ((isPaymentsPage && auth.user?.role === 'owner') || auth.user?.role === 'member') {
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3><app-icon name="wallet"></app-icon>Payment history</h3>
+          <p>Your recent membership receipts</p>
+        </div>
+      </div>
+
+      @if (isPaymentsPage) {
+        <div class="toolbar">
+          <div class="search-input">
+            <app-icon name="search"></app-icon>
+            <input
+              [(ngModel)]="search"
+              (ngModelChange)="searchChanged()"
+              placeholder="Search by member, receipt or method…"
+              aria-label="Search payment history"
+            />
+          </div>
+        </div>
+      }
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Receipt / Member</th>
+              <th>Amount</th>
+              <th>Paid on</th>
+              <th>Coverage</th>
+              <th>Method</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payment of filteredPayments; track payment.id) {
+              <tr>
+                <td>
+                  <div class="person-cell">
+                    <app-avatar
+                      [seed]="payment.member_avatar_seed || ''"
+                      [name]="payment.member_name"
+                      [avatarStyle]="'notionists'"
+                      size="small"
+                    ></app-avatar>
+                    <span>
+                      <strong>{{ payment.member_name }}</strong>
+                      <small>{{ payment.receipt_number }}</small>
+                    </span>
+                  </div>
+                </td>
+                <td>LKR {{ payment.amount | number: '1.0-2' }}</td>
+                <td>{{ payment.paid_on | date: 'dd MMM yyyy' }}</td>
+                <td class="muted">
+                  {{ payment.period_start | date: 'dd MMM' }} –
+                  {{ payment.period_end | date: 'dd MMM yyyy' }}
+                </td>
+                <td>{{ payment.method }}</td>
+                <td><span class="badge green">Paid</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (!filteredPayments.length) {
+        <div class="empty-state compact">
+          No receipts to show yet.
+        </div>
+      }
+
+      <div class="table-footer">
+        <span>{{ filteredPayments.length }} of {{ total }} receipts</span>
+        @if (total > pageSize) {
+          <div>
+            <button
+              class="text-button"
+              (click)="changePage(-1)"
+              [disabled]="loading || offset === 0"
+            >
+              Previous
+            </button>
+            ·
+            <button
+              class="text-button"
+              (click)="changePage(1)"
+              [disabled]="loading || offset + pageSize >= total"
+            >
+              Next
+            </button>
+          </div>
+        }
+        <span>Currency: LKR</span>
+      </div>
+    </section>
+  }
+}
+
+@if (showPayment && auth.user?.role === 'owner') {
+  <div
+    class="modal-backdrop"
+    (click)="!saving && (showPayment = false)"
+  >
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payment-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <h2 id="payment-title">Record a payment</h2>
+          <p>Add a receipt for a payment received at your gym.</p>
+        </div>
+        <button
+          class="icon-button"
+          (click)="showPayment = false"
+          [disabled]="saving"
+          aria-label="Close payment form"
+        >
+          <app-icon name="close"></app-icon>
+        </button>
+      </div>
+      <form #payment="ngForm" (ngSubmit)="payment.valid && savePayment()">
+        <div class="form-grid">
+          <label class="span-two">
+            Member
+            <select
+              name="member"
+              aria-label="Member"
+              [(ngModel)]="paymentForm.member_id"
+              (ngModelChange)="paymentMemberChanged()"
+              required
+            >
+              @for (member of members; track member.id) {
+                <option [ngValue]="member.id">
+                  {{ member.name }} · {{ member.plan_name }}
+                </option>
+              }
+            </select>
+          </label>
+          <label>
+            Amount (LKR)
+            <input
+              name="amount"
+              type="number"
+              [(ngModel)]="paymentForm.amount"
+              required
+              min="0.01"
+              max="10000000"
+              step="0.01"
+            />
+          </label>
+          <label>
+            Payment date
+            <input
+              name="paidOn"
+              type="date"
+              [(ngModel)]="paymentForm.paid_on"
+              [max]="today"
+              required
+            />
+          </label>
+          <label>
+            Coverage starts
+            <input
+              name="start"
+              type="date"
+              [(ngModel)]="paymentForm.period_start"
+              (ngModelChange)="updatePeriodEnd()"
+              required
+            />
+          </label>
+          <label>
+            Coverage ends
+            <input
+              name="end"
+              type="date"
+              [(ngModel)]="paymentForm.period_end"
+              [min]="paymentForm.period_start"
+              required
+            />
+          </label>
+          <label>
+            Method
+            <select name="method" [(ngModel)]="paymentForm.method">
+              <option>Cash</option>
+              <option>Bank transfer</option>
+              <option>Card (in person)</option>
+            </select>
+          </label>
+          <label>
+            Reference (optional)
+            <input
+              name="reference"
+              [(ngModel)]="paymentForm.reference"
+              maxlength="100"
+              placeholder="Transfer or receipt reference"
+            />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="button secondary"
+            (click)="showPayment = false"
+            [disabled]="saving"
+          >
+            Cancel
+          </button>
+          <button class="button primary" [disabled]="!payment.valid || saving">
+            {{ saving ? 'Recording…' : 'Save payment' }}<app-icon name="check"></app-icon>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (showPlan && auth.user?.role === 'owner') {
+  <div
+    class="modal-backdrop"
+    (click)="!saving && (showPlan = false)"
+  >
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="plan-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <h2 id="plan-title">
+            {{ editingPlanId ? 'Edit your plan' : 'Create a membership plan' }}
+          </h2>
+          <p>Keep it simple. Help your members find their fit.</p>
+        </div>
+        <button
+          class="icon-button"
+          (click)="showPlan = false"
+          [disabled]="saving"
+          aria-label="Close plan form"
+        >
+          <app-icon name="close"></app-icon>
+        </button>
+      </div>
+      <form #plan="ngForm" (ngSubmit)="plan.valid && savePlan()">
+        <div class="form-grid">
+          <label class="span-two">
+            Plan name
+            <input
+              name="name"
+              [(ngModel)]="planForm.name"
+              required
+              minlength="2"
+              maxlength="80"
+            />
+          </label>
+          <label>
+            Price (LKR)
+            <input
+              name="price"
+              type="number"
+              [(ngModel)]="planForm.price"
+              required
+              min="0.01"
+              max="10000000"
+              step="0.01"
+            />
+          </label>
+          <label>
+            Duration (days)
+            <input
+              name="duration"
+              type="number"
+              [(ngModel)]="planForm.duration_days"
+              required
+              min="1"
+              max="366"
+            />
+          </label>
+          <label class="span-two">
+            Description
+            <textarea
+              name="description"
+              [(ngModel)]="planForm.description"
+              rows="3"
+              maxlength="500"
+            ></textarea>
+          </label>
+          <label class="checkbox-label span-two">
+            <input
+              type="checkbox"
+              name="active"
+              [(ngModel)]="planForm.is_active"
+            />Available for new assignments
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="button secondary"
+            (click)="showPlan = false"
+            [disabled]="saving"
+          >
+            Cancel
+          </button>
+          <button class="button primary" [disabled]="!plan.valid || saving">
+            {{ saving ? 'Saving…' : 'Save plan' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

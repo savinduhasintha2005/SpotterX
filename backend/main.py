@@ -8,11 +8,18 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from backend.database import DatabaseConfigurationError,get_engine
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError
+
+from backend.database import DatabaseConfigurationError, get_engine
+
+from backend.routers.AttendanceRouter import router as attendance_router
 from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
 from backend.routers.GymRouter import router as gym_router
 from backend.routers.MemberRouter import router as member_router
 from backend.routers.MembershipRouter import router as membership_router
+from backend.routers.PaymentRouter import router as payment_router
 from backend.routers.PlatformRouter import router as platform_router
 from backend.routers.UserRouter import router as user_router
 from backend.config import allowed_origins,validate_production_settings
@@ -57,10 +64,12 @@ app.add_middleware(SecurityMiddleware)
 
 feature_routers = (
     authentication_router,
+    attendance_router,
     gym_router,
     user_router,
     member_router,
     coach_router,
+    payment_router,
     platform_router,
     membership_router,
 )
@@ -102,6 +111,15 @@ def database_error(request, error):
         },
     )
 
+#check backend is live
+@app.get("/", tags=["Health"])
+def root() -> dict[str, str]:
+    print ("Hey Hey Api run boi")
+    return {
+        "status": "ok",
+        "message": "Hey Hey API run boi"
+            }
+
 
 @app.get("/health", tags=["Health"])
 def health() -> dict[str, str]:
@@ -130,7 +148,4 @@ def database_health() -> dict[str, str]:
             detail="Database connection failed.",
         ) from None
 
-    return {
-        "status": "ok",
-        "database": "connected",
-    }
+    return {"status": "ok", "database": "connected"}
