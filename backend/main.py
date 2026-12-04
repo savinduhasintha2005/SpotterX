@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 
 from backend.database import DatabaseConfigurationError, get_engine
 
+from backend.routers.AttendanceRouter import router as attendance_router
 from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
 from backend.routers.GymRouter import router as gym_router
@@ -44,6 +45,7 @@ app.add_middleware(SecurityMiddleware)
 
 feature_routers = (
     authentication_router,
+    attendance_router,
     gym_router,
     user_router,
     member_router,
@@ -80,6 +82,15 @@ def database_error(request, error):
         status_code=503,
         content={"detail": "Database operation failed. Please try again."},
     )
+
+#check backend is live
+@app.get("/", tags=["Health"])
+def root() -> dict[str, str]:
+    print ("Hey Hey Api run boi")
+    return {
+        "status": "ok",
+        "message": "Hey Hey API run boi"
+            }
 
 
 @app.get("/health", tags=["Health"])
