@@ -16,6 +16,7 @@ from backend.database import DatabaseConfigurationError, get_engine
 from backend.routers.AttendanceRouter import router as attendance_router
 from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
+from backend.routers.DashboardRouter import router as dashboard_router
 from backend.routers.GymRouter import router as gym_router
 from backend.routers.MemberRouter import router as member_router
 from backend.routers.MembershipRouter import router as membership_router
@@ -69,6 +70,7 @@ feature_routers = (
     user_router,
     member_router,
     coach_router,
+    dashboard_router,
     payment_router,
     platform_router,
     membership_router,
