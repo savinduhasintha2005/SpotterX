@@ -2,6 +2,10 @@
 
 import os
 from backend.database import DatabaseConfigurationError
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 CLOUDINARY_KEYS = (
     "CLOUDINARY_CLOUD_NAME",
@@ -29,11 +33,23 @@ def production():
 
 
 def allowed_origins():
-    value = os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:4200,http://127.0.0.1:4200,http://127.0.0.1:4300",
+    default_origins = (
+        "http://localhost:4200,"
+        "http://127.0.0.1:4200,"
+        "http://localhost:4300,"
+        "http://127.0.0.1:4300,"
+        "http://localhost:8000,"
+        "http://127.0.0.1:8000,"
+        "http://127.0.0.1:8001"
     )
-    return [item.strip().rstrip("/") for item in value.split(",") if item.strip()]
+
+    value = os.getenv("CORS_ORIGINS", default_origins)
+
+    return [
+        item.strip().rstrip("/")
+        for item in value.split(",")
+        if item.strip()
+    ]
 
 
 def session_cookie_name():

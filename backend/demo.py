@@ -97,7 +97,12 @@ def main():
             JWT_SECRET=secrets.token_urlsafe(48),
             STORAGE_DRIVER="local",
             LOCAL_STORAGE_PATH=str(workspace / "storage"),
-            CORS_ORIGINS="http://localhost:4300,http://127.0.0.1:4300",
+            CORS_ORIGINS=(
+    "http://localhost:4300,"
+    "http://127.0.0.1:4300,"
+    "http://localhost:8001,"
+    "http://127.0.0.1:8001"
+),
         )
 
         import uvicorn
