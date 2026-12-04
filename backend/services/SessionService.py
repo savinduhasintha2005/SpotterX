@@ -30,10 +30,23 @@ def digest(value):
 
 def check_origin(request):
     origin = request.headers.get("origin")
+
+    print("\n========== ORIGIN DEBUG ==========")
+    print("Browser Origin:", repr(origin))
+    print("Allowed Origins:", repr(allowed_origins()))
+    print("==================================\n")
+
     if origin and origin.rstrip("/") not in allowed_origins():
-        raise HTTPException(403, "This browser origin is not allowed.")
+        raise HTTPException(
+            status_code=403,
+            detail="This browser origin is not allowed.",
+        )
+
     if request.headers.get("sec-fetch-site") == "cross-site":
-        raise HTTPException(403, "Cross-site account requests are not allowed.")
+        raise HTTPException(
+            status_code=403,
+            detail="Cross-site account requests are not allowed.",
+        )
 
 
 def create_browser_session(db, user, response):

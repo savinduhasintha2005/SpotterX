@@ -1,5 +1,26 @@
 [
-  { "id": 1, "name": "Monthly", "price": 4900, "duration_days": 30, "is_active": true },
-  { "id": 2, "name": "Quarterly", "price": 12500, "duration_days": 90, "is_active": true },
-  { "id": 3, "name": "Trial week", "price": 1000, "duration_days": 7, "is_active": false }
+  {
+    "id": 1,
+    "name": "Monthly",
+    "price": 4900,
+    "duration_days": 30,
+    "description": "Full access to gym facilities and coach guidance.",
+    "is_active": true
+  },
+  {
+    "id": 2,
+    "name": "Quarterly",
+    "price": 12500,
+    "duration_days": 90,
+    "description": "Extended access with regular progress assessments.",
+    "is_active": true
+  },
+  {
+    "id": 3,
+    "name": "Trial week",
+    "price": 1000,
+    "duration_days": 7,
+    "description": "Short introductory membership for new members.",
+    "is_active": false
+  }
 ]

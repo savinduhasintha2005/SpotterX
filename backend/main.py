@@ -1,3 +1,4 @@
+
 """FastAPI entry point for the SpotterX backend."""
 
 from contextlib import asynccontextmanager
@@ -5,19 +6,24 @@ from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+from backend.database import DatabaseConfigurationError,get_engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.exc import IntegrityError
 
 from backend.database import DatabaseConfigurationError, get_engine
 
+from backend.routers.AttendanceRouter import router as attendance_router
 from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
 from backend.routers.DashboardRouter import router as dashboard_router
 from backend.routers.GymRouter import router as gym_router
 from backend.routers.MemberRouter import router as member_router
+from backend.routers.MembershipRouter import router as membership_router
+from backend.routers.PaymentRouter import router as payment_router
 from backend.routers.PlatformRouter import router as platform_router
 from backend.routers.UserRouter import router as user_router
-from backend.config import allowed_origins, validate_production_settings
+from backend.config import allowed_origins,validate_production_settings
 from backend.middleware import SecurityMiddleware
 
 
@@ -33,38 +39,58 @@ app = FastAPI(
     version="2.0.0",
     description="Gym management and fitness tracking",
 )
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins(),
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-XSRF-TOKEN", "X-SpotterX-Gym"],
+    allow_methods=[
+        "GET",
+        "POST",
+        "PATCH",
+        "PUT",
+        "DELETE",
+    ],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "X-XSRF-TOKEN",
+        "X-SpotterX-Gym",
+    ],
 )
 
 app.add_middleware(SecurityMiddleware)
 
+
 feature_routers = (
     authentication_router,
+    attendance_router,
     gym_router,
     user_router,
     member_router,
     coach_router,
     dashboard_router,
+    payment_router,
     platform_router,
+    membership_router,
 )
 
-for feature_router in feature_routers:
-    app.include_router(feature_router, prefix="/api/v1")
 
-# TODO: Mount each preview router once its role and gym-scope checks pass.
-# The member form gets its plan options from the member router in the meantime.
+for feature_router in feature_routers:
+    app.include_router(
+        feature_router,
+        prefix="/api/v1",
+    )
 
 
 @app.exception_handler(DatabaseConfigurationError)
 def configuration_error(request, error):
     return JSONResponse(
         status_code=503,
-        content={"detail": "Database is not configured. Check DATABASE_URL."},
+        content={
+            "detail": "Database is not configured. Check DATABASE_URL."
+        },
     )
 
 
@@ -72,7 +98,9 @@ def configuration_error(request, error):
 def conflicting_record(request, error):
     return JSONResponse(
         status_code=409,
-        content={"detail": "This record conflicts with an existing record."},
+        content={
+            "detail": "This record conflicts with an existing record."
+        },
     )
 
 
@@ -80,27 +108,42 @@ def conflicting_record(request, error):
 def database_error(request, error):
     return JSONResponse(
         status_code=503,
-        content={"detail": "Database operation failed. Please try again."},
+        content={
+            "detail": "Database operation failed. Please try again."
+        },
     )
+
+#check backend is live
+@app.get("/", tags=["Health"])
+def root() -> dict[str, str]:
+    print ("Hey Hey Api run boi")
+    return {
+        "status": "ok",
+        "message": "Hey Hey API run boi"
+            }
 
 
 @app.get("/health", tags=["Health"])
 def health() -> dict[str, str]:
     """Confirm that the API process is running."""
+
     return {"status": "ok"}
 
 
 @app.get("/health/db", tags=["Health"])
 def database_health() -> dict[str, str]:
     """Check PostgreSQL connectivity with a read-only query."""
+
     try:
         with get_engine().connect() as connection:
             connection.execute(text("SELECT 1"))
+
     except DatabaseConfigurationError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database is not configured. Check DATABASE_URL.",
         ) from None
+
     except SQLAlchemyError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

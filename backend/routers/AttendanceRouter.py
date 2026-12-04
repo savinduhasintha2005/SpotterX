@@ -1,13 +1,34 @@
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy.orm import Session
 from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
 from backend.database import get_db
-from backend.dependencies import gym_user, accessible_member
+from backend.dependencies import accessible_member, gym_user, member
 from backend.models import User, Attendance
+from backend.repositories.AttendanceRepository import check_in_today, history_query
 from backend.repositories.common import row_dict
-from backend.repositories.AttendanceRepository import history_query
 
 router = APIRouter(prefix="/attendance", tags=["Attendance"])
+
+
+def attendance_data(visit: Attendance, account: User):
+    return {
+        **row_dict(visit),
+        "member_name": account.name,
+        "member_avatar_seed": account.avatar_seed,
+    }
+
+
+@router.post("/check-in")
+def check_in(user: User = Depends(member), db: Session = Depends(get_db)):
+    """Check in for the current Asia/Colombo date, or return today's existing visit."""
+    visit = check_in_today(db, user)
+    if visit is None:
+        raise HTTPException(
+            401, "Please sign in again.", headers={"WWW-Authenticate": "Bearer"}
+        )
+    return attendance_data(visit, user)
 
 
 @router.get("")
@@ -47,11 +68,5 @@ def history(
         if rows
         else {}
     )
-    items = []
-    for entry in rows:
-        item = row_dict(entry)
-        account = members[entry.member_id]
-        item["member_name"] = account.name
-        item["member_avatar_seed"] = account.avatar_seed
-        items.append(item)
+    items = [attendance_data(entry, members[entry.member_id]) for entry in rows]
     return {"items": items, "total": query.count()}
