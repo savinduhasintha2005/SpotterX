@@ -38,6 +38,7 @@ export class DashboardComponent implements OnInit {
   loading = true;
   failed = false;
   checkingIn = false;
+  checkedInToday = false;
 
   constructor(
     public auth: AuthService,
@@ -58,6 +59,9 @@ export class DashboardComponent implements OnInit {
       next: (data) => {
         this.data = data;
         this.profile = data.member_profile || null;
+        if (data.metrics?.["checked_in"]) {
+          this.checkedInToday = true;
+        }
         this.loading = false;
         this.cdr.markForCheck();
       },
@@ -72,6 +76,29 @@ export class DashboardComponent implements OnInit {
 
   get firstName(): string {
     return this.auth.user?.name.split(" ")[0] || "";
+  }
+
+  get totalMembersCount(): number {
+    const m = this.data?.metrics || {};
+    return m["total_members"] ?? m["active_members"] ?? 0;
+  }
+
+  get paidMembersCount(): number {
+    const m = this.data?.metrics || {};
+    if (m["paid_members"] !== undefined) return m["paid_members"];
+    return Math.max(0, this.totalMembersCount - (m["unpaid_members"] ?? 0));
+  }
+
+  get unpaidMembersCount(): number {
+    return this.data?.metrics?.["unpaid_members"] ?? 0;
+  }
+
+  get expiredMembersCount(): number {
+    return this.data?.metrics?.["expired_members"] ?? 0;
+  }
+
+  get isCheckedIn(): boolean {
+    return !!(this.data?.metrics?.["checked_in"] || this.checkedInToday);
   }
 
   get stats(): StatCard[] {
@@ -162,12 +189,15 @@ export class DashboardComponent implements OnInit {
   }
 
   checkIn(): void {
-    if (this.checkingIn) return;
+    if (this.checkingIn) {
+      return;
+    }
     this.checkingIn = true;
     this.cdr.markForCheck();
     this.api.post("/attendance/check-in", {}).subscribe({
       next: () => {
         this.checkingIn = false;
+        this.checkedInToday = true;
         this.ui.success("You are checked in. Have a great session!");
         this.load();
       },
