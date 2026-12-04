@@ -47,7 +47,7 @@ export class SidebarComponent {
           { label: 'Exercise Packs', icon: 'copy' },
           { label: 'Exercise Library', icon: 'activity' },
           { label: 'Memberships', icon: 'card', path: '/memberships' },
-          { label: 'Payments', icon: 'wallet' },
+          { label: 'Payments', icon: 'wallet', path: '/payments' },
           { label: 'Attendance', icon: 'calendar', path: '/attendance' },
           { label: 'Reports', icon: 'chart' },
           notifications,
@@ -70,7 +70,7 @@ export class SidebarComponent {
           { label: 'My Schedule', icon: 'dumbbell' },
           { label: 'Exercise Library', icon: 'activity' },
           { label: 'My Progress', icon: 'chart', path: '/progress' },
-          { label: 'Membership', icon: 'card' },
+          { label: 'Membership', icon: 'card', path: '/memberships' },
           { label: 'Attendance', icon: 'activity', path: '/attendance' },
           notifications,
         ];
