@@ -23,6 +23,7 @@ from backend.routers.MembershipRouter import router as membership_router
 from backend.routers.PaymentRouter import router as payment_router
 from backend.routers.PlatformRouter import router as platform_router
 from backend.routers.UserRouter import router as user_router
+from backend.routers.WorkoutTrackingRouter import router as workout_tracking_router
 from backend.config import allowed_origins,validate_production_settings
 from backend.middleware import SecurityMiddleware
 
@@ -74,6 +75,7 @@ feature_routers = (
     payment_router,
     platform_router,
     membership_router,
+    workout_tracking_router,
 )
 
 
