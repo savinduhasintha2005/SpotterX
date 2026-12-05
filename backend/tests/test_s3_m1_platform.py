@@ -133,7 +133,7 @@ class PlatformApprovalApiTests(unittest.TestCase):
     def test_pending_branch_gated_and_free_plan_unlocks_on_verify(self):
         owner_headers, detail = self._register_gym(plan_slug="free", email="free@example.com")
         self.assertFalse(detail["subscription"]["has_access"])
-        for path in ("/api/v1/dashboard", "/api/v1/members", "/api/v1/workouts"):
+        for path in ("/api/v1/dashboard", "/api/v1/members", "/api/v1/coaches"):
             res = self.client.get(path, headers=owner_headers)
             self.assertEqual(res.status_code, 403)
             self.assertEqual(res.json()["detail"]["code"], "subscription_required")
@@ -167,7 +167,7 @@ class PlatformApprovalApiTests(unittest.TestCase):
         self.assertFalse(
             self.client.get("/api/v1/platform/access", headers=owner1).json()["has_access"]
         )
-        self.assertEqual(self.client.get("/api/v1/workouts", headers=owner1).status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/dashboard", headers=owner1).status_code, 403)
 
         invoice = self._issue_invoice(detail1)
         quoted_amount = invoice["amount"]
@@ -284,7 +284,7 @@ class PlatformApprovalApiTests(unittest.TestCase):
         self.assertTrue(
             self.client.get("/api/v1/platform/access", headers=owner1).json()["has_access"]
         )
-        self.assertEqual(self.client.get("/api/v1/workouts", headers=owner1).status_code, 200)
+        self.assertEqual(self.client.get("/api/v1/dashboard", headers=owner1).status_code, 200)
 
     def test_storage_failure_rejects_cleanly_without_persisting_proof(self):
         owner1, detail1 = self._register_gym(plan_slug="starter", email="storagefail@example.com")
@@ -476,7 +476,7 @@ class PlatformApprovalApiTests(unittest.TestCase):
         self.assertFalse(
             self.client.get("/api/v1/platform/access", headers=owner).json()["has_access"]
         )
-        self.assertEqual(self.client.get("/api/v1/workouts", headers=owner).status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/dashboard", headers=owner).status_code, 403)
         self.assertEqual(
             self.client.get(up1["proofs"][0]["image_url"], headers=owner).status_code, 404
         )
