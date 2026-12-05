@@ -5,8 +5,8 @@ from decimal import Decimal
 from typing import Literal
 from urllib.parse import urlsplit
 from pydantic import EmailStr, Field, field_validator
-from Backend.schemas.common import FormSchema
-from Backend.schemas.GymSchema import GymForm
+from backend.schemas.common import FormSchema
+from backend.schemas.GymSchema import GymForm
 
 
 def https_url(value):
