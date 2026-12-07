@@ -56,7 +56,7 @@ export class SidebarComponent {
         return [
           overview,
           { label: 'My Members', icon: 'users', path: '/members' },
-          { label: 'Workout Plans', icon: 'dumbbell' },
+          { label: 'Workout Plans', icon: 'dumbbell', path: '/workouts' },
           { label: 'Exercise Packs', icon: 'copy' },
           { label: 'Exercise Library', icon: 'activity' },
           { label: 'Member Progress', icon: 'chart', path: '/progress' },
@@ -67,7 +67,7 @@ export class SidebarComponent {
         return [
           { ...overview, label: 'My Overview' },
           { label: 'Calendar', icon: 'calendar' },
-          { label: 'My Schedule', icon: 'dumbbell' },
+          { label: 'My Schedule', icon: 'dumbbell', path: '/workouts' },
           { label: 'Exercise Library', icon: 'activity' },
           { label: 'My Progress', icon: 'chart', path: '/progress' },
           { label: 'Membership', icon: 'card', path: '/memberships' },
