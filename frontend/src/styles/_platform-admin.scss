@@ -44,6 +44,14 @@
       margin-right: 7px;
     }
 
+    > app-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--lime);
+      margin-right: 7px;
+      vertical-align: -2px;
+    }
+
     small {
       display: block;
       font-size: 7px;
@@ -66,7 +74,8 @@
     padding: 0 13px;
   }
 
-  .nav-item {
+  .primary-nav a,
+  .sidebar-bottom > a {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -84,7 +93,7 @@
       height: 18px;
     }
 
-    &[href]:hover {
+    &:hover {
       background: #162025;
       color: #d5dfdf;
     }
@@ -123,6 +132,37 @@
   .sidebar-bottom {
     padding: 23px 13px 0;
     margin-top: auto;
+  }
+
+  .sidebar-motivation {
+    margin: 18px 7px;
+    padding: 15px 12px;
+    background: linear-gradient(120deg, #1b2a17, #121b17);
+    border: 1px solid #2b3c26;
+    border-radius: 9px;
+    position: relative;
+
+    app-icon {
+      color: var(--lime);
+      position: absolute;
+      right: 12px;
+      top: 16px;
+      width: 20px;
+      height: 20px;
+    }
+
+    strong {
+      font-size: 12px;
+      line-height: 1.6;
+      display: block;
+    }
+
+    span {
+      color: #71816e;
+      font-size: 8px;
+      display: block;
+      margin-top: 7px;
+    }
   }
 
   .sidebar-user {
@@ -285,6 +325,30 @@
 
 .admin-live-status {
   color: #b7c8bc;
+}
+
+.summary-strip {
+  padding: 15px 19px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #c0cacd;
+  font-size: 11px;
+  margin-bottom: 20px;
+  background: #111d21;
+
+  app-icon {
+    color: var(--lime);
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  strong {
+    color: var(--lime);
+  }
 }
 
 .admin-intro {
@@ -1001,7 +1065,8 @@
 
 @media (max-width: 1200px) {
   .admin-shell {
-    .nav-item {
+    .primary-nav a,
+    .sidebar-bottom > a {
       font-size: 10px;
     }
 
@@ -1039,6 +1104,10 @@
     .workspace-tag {
       margin: 6px 16px 24px;
       font-size: 9px;
+    }
+
+    .sidebar-motivation {
+      display: none;
     }
   }
 }
