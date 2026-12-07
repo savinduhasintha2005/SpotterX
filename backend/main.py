@@ -1,31 +1,29 @@
-
 """FastAPI entry point for the SpotterX backend."""
 
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-from backend.database import DatabaseConfigurationError,get_engine
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from backend.config import allowed_origins, validate_production_settings
 from backend.database import DatabaseConfigurationError, get_engine
-
+from backend.middleware import SecurityMiddleware
 from backend.routers.AttendanceRouter import router as attendance_router
 from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
 from backend.routers.DashboardRouter import router as dashboard_router
 from backend.routers.ExercisePackRouter import router as exercise_pack_router
+from backend.routers.FitnessProgressRouter import router as fitness_progress_router
 from backend.routers.GymRouter import router as gym_router
 from backend.routers.MemberRouter import router as member_router
 from backend.routers.MembershipRouter import router as membership_router
+from backend.routers.NotificationRouter import router as notification_router
 from backend.routers.PaymentRouter import router as payment_router
 from backend.routers.PlatformRouter import router as platform_router
 from backend.routers.UserRouter import router as user_router
-from backend.config import allowed_origins,validate_production_settings
-from backend.middleware import SecurityMiddleware
 
 
 @asynccontextmanager
@@ -40,7 +38,6 @@ app = FastAPI(
     version="2.0.0",
     description="Gym management and fitness tracking",
 )
-
 
 app.add_middleware(
     CORSMiddleware,
@@ -63,7 +60,6 @@ app.add_middleware(
 
 app.add_middleware(SecurityMiddleware)
 
-
 feature_routers = (
     authentication_router,
     attendance_router,
@@ -73,11 +69,12 @@ feature_routers = (
     coach_router,
     dashboard_router,
     exercise_pack_router,
+    fitness_progress_router,
+    notification_router,
     payment_router,
     platform_router,
     membership_router,
 )
-
 
 for feature_router in feature_routers:
     app.include_router(
@@ -115,37 +112,32 @@ def database_error(request, error):
         },
     )
 
-#check backend is live
+
 @app.get("/", tags=["Health"])
 def root() -> dict[str, str]:
-    print ("Hey Hey Api run boi")
     return {
         "status": "ok",
-        "message": "Hey Hey API run boi"
-            }
+        "message": "Hey Hey API run boi",
+    }
 
 
 @app.get("/health", tags=["Health"])
 def health() -> dict[str, str]:
     """Confirm that the API process is running."""
-
     return {"status": "ok"}
 
 
 @app.get("/health/db", tags=["Health"])
 def database_health() -> dict[str, str]:
     """Check PostgreSQL connectivity with a read-only query."""
-
     try:
         with get_engine().connect() as connection:
             connection.execute(text("SELECT 1"))
-
     except DatabaseConfigurationError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database is not configured. Check DATABASE_URL.",
         ) from None
-
     except SQLAlchemyError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
