@@ -7,6 +7,11 @@ export const routes: Routes = [
   ...authRoutes,
   ...workspaceRoutes,
   {
+    path: 'offline',
+    loadComponent: () =>
+      import('./pages/subscription/offline.component').then((page) => page.OfflineComponent),
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./pages/not-found/not-found.component').then((page) => page.NotFoundComponent),
