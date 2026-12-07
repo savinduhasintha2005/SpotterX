@@ -66,7 +66,7 @@ export class SidebarComponent {
       case 'member':
         return [
           { ...overview, label: 'My Overview' },
-          { label: 'Calendar', icon: 'calendar' },
+          { label: 'Calendar', icon: 'calendar', path: '/calendar' },
           { label: 'My Schedule', icon: 'dumbbell' },
           { label: 'Exercise Library', icon: 'activity' },
           { label: 'My Progress', icon: 'chart', path: '/progress' },

@@ -90,6 +90,12 @@ export const workspaceRoutes: Routes = [
           import('../pages/progress/progress.component').then((page) => page.ProgressComponent),
       },
       {
+        path: 'calendar',
+        data: { roles: ['owner', 'coach', 'member'] },
+        loadComponent: () =>
+          import('../pages/calendar/calendar.component').then((page) => page.CalendarComponent),
+      },
+      {
         path: 'memberships',
         data: { roles: ['owner', 'member'] },
         loadComponent: () =>
