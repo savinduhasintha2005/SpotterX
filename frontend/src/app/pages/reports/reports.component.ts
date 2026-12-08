@@ -81,30 +81,35 @@ export class ReportsComponent {
     const query = params.toString();
     const path = `/${this.reportKind}${query ? `?${query}` : ''}`;
 
-    this.api.all<Record<string, unknown>>(path, 100).subscribe({
-      next: (rows) => {
-        if (!rows.length) {
-          this.emptyMessage.set('No records found for the selected branch and filters.');
+    this.api
+      .get<Record<string, unknown>[] | { items: Record<string, unknown>[]; total: number }>(
+        `${path}${query ? '&' : '?'}limit=100&offset=0`,
+      )
+      .subscribe({
+        next: (res) => {
+          const rows = Array.isArray(res) ? res : (res?.items ?? []);
+          if (!rows.length) {
+            this.emptyMessage.set('No records found for the selected branch and filters.');
+            this.loading.set(false);
+            return;
+          }
+
+          const csv = serializeCsv(rows, REPORT_COLUMNS[this.reportKind]);
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `spotterx-${this.reportKind}-report.csv`;
+          link.click();
+          URL.revokeObjectURL(url);
+
+          this.exportedCount.set(rows.length);
           this.loading.set(false);
-          return;
-        }
-
-        const csv = serializeCsv(rows, REPORT_COLUMNS[this.reportKind]);
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `spotterx-${this.reportKind}-report.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-
-        this.exportedCount.set(rows.length);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('Could not export report. Please check your connection and try again.');
-        this.loading.set(false);
-      },
-    });
+        },
+        error: () => {
+          this.error.set('Could not export report. Please check your connection and try again.');
+          this.loading.set(false);
+        },
+      });
   }
 }

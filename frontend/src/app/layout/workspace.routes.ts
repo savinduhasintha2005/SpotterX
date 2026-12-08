@@ -78,6 +78,13 @@ export const workspaceRoutes: Routes = [
           ),
       },
       {
+        path: 'reports',
+        loadComponent: () =>
+          import('../pages/reports/reports.component').then(
+            (page) => page.ReportsComponent,
+          ),
+      },
+      {
         path: 'attendance',
         loadComponent: () =>
           import('../pages/attendance/attendance.component').then(
