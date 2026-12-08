@@ -11,7 +11,7 @@ interface ColumnDef {
 
 const REPORT_COLUMNS: Record<ReportKind, ColumnDef[]> = {
   payments: [
-    { key: 'id', label: 'ID' },
+    { key: 'id', label: 'Payment ID' },
     { key: 'member_name', label: 'Member' },
     { key: 'plan_name', label: 'Plan' },
     { key: 'amount_lkr', label: 'Amount (LKR)' },
@@ -19,14 +19,14 @@ const REPORT_COLUMNS: Record<ReportKind, ColumnDef[]> = {
     { key: 'status', label: 'Status' },
   ],
   members: [
-    { key: 'id', label: 'ID' },
+    { key: 'id', label: 'Member ID' },
     { key: 'full_name', label: 'Full Name' },
     { key: 'email', label: 'Email' },
     { key: 'status', label: 'Status' },
     { key: 'joined_at', label: 'Joined At' },
   ],
   attendance: [
-    { key: 'id', label: 'ID' },
+    { key: 'id', label: 'Attendance ID' },
     { key: 'member_name', label: 'Member' },
     { key: 'check_in_date', label: 'Date' },
     { key: 'checked_in_at', label: 'Checked In At' },
@@ -95,7 +95,7 @@ export class ReportsComponent {
           }
 
           const csv = serializeCsv(rows, REPORT_COLUMNS[this.reportKind]);
-          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
