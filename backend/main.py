@@ -6,10 +6,7 @@ from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-from backend.database import DatabaseConfigurationError,get_engine
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from backend.database import DatabaseConfigurationError, get_engine
 
@@ -25,6 +22,7 @@ from backend.routers.MembershipRouter import router as membership_router
 from backend.routers.PaymentRouter import router as payment_router
 from backend.routers.PlatformRouter import router as platform_router
 from backend.routers.UserRouter import router as user_router
+from backend.routers.WorkoutPlanRouter import router as workout_plan_router
 from backend.config import allowed_origins,validate_production_settings
 from backend.middleware import SecurityMiddleware
 
@@ -78,6 +76,7 @@ feature_routers = (
     payment_router,
     platform_router,
     membership_router,
+    workout_plan_router,
 )
 
 
