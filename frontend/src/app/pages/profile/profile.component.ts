@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
+import { AvatarComponent } from '../../shared/avatar.component';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage, UiService } from '../../core/ui.service';
-import { User } from '../../models/models';
+import { LoginResult, User } from '../../models/models';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, AvatarComponent],
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
@@ -15,11 +16,35 @@ export class ProfileComponent {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly ui = inject(UiService);
+  protected readonly seed = this.auth.user?.avatar_seed ?? '';
+  protected readonly styles = ['notionists', 'lorelei', 'adventurer', 'bottts'];
+  protected readonly passwordError = signal('');
+  protected readonly changing = signal(false);
+  protected passwords = { current_password: '', password: '' };
+
+  protected changePassword() {
+    if (this.changing()) return;
+    this.changing.set(true);
+    this.passwordError.set('');
+    this.api.post<LoginResult>('/auth/change-password', this.passwords).subscribe({
+      next: (result) => {
+        this.auth.saveLogin(result);
+        this.passwords = { current_password: '', password: '' };
+        this.changing.set(false);
+        this.ui.success('Password changed. Other sessions have been signed out.');
+      },
+      error: (err) => {
+        this.passwordError.set(errorMessage(err));
+        this.changing.set(false);
+      },
+    });
+  }
   protected readonly email = this.auth.user?.email ?? '';
   protected readonly saving = signal(false);
   protected readonly error = signal('');
   protected readonly form = {
     name: this.auth.user?.name ?? '',
+    avatar_style: this.auth.user?.avatar_style ?? 'notionists',
     phone: this.auth.user?.phone ?? '',
   };
 
