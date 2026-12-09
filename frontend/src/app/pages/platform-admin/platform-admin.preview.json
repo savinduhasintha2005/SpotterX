@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "name": "Sample Strength Studio",
+    "city": "Colombo",
+    "contact": "studio@example.com",
+    "status": "Pending review"
+  },
+  {
+    "id": 2,
+    "name": "Sample Fitness Club",
+    "city": "Kandy",
+    "contact": "club@example.com",
+    "status": "Verified"
+  }
+]

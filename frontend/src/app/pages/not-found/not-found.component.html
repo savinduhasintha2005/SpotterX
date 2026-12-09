@@ -1,1 +1,11 @@
-<p>not-found works!</p>
+<main class="panel">
+  <h1>{{ offline ? 'SpotterX could not be reached' : 'Page not found' }}</h1>
+  <p>
+    {{
+      offline
+        ? 'Check your connection and try signing in again.'
+        : 'Use the sign-in page to return to your workspace.'
+    }}
+  </p>
+  <a class="button primary" routerLink="/login">Go to sign in</a>
+</main>

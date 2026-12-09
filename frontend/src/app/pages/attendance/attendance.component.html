@@ -1,1 +1,26 @@
-<p>attendance works!</p>
+<header class="page-heading">
+  <div>
+    <h1>Attendance<span class="lime">.</span></h1>
+    <p>Feature under development · Sample data</p>
+  </div>
+</header>
+<section class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Member</th>
+        <th scope="col">Check-in date</th>
+        <th scope="col">Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (record of records; track record.id) {
+        <tr>
+          <td>{{ record.member }}</td>
+          <td>{{ record.date }}</td>
+          <td>{{ record.time }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,108 @@
+<div class="app-shell admin-shell">
+  @if (mobileOpen) {
+    <button
+      class="sidebar-backdrop"
+      aria-label="Close navigation"
+      (click)="mobileOpen = false"
+    ></button>
+  }
+  <aside class="sidebar" [class.mobile-open]="mobileOpen">
+    <a class="sidebar-brand" routerLink="/admin">
+      <img src="assets/brand/logo.svg" alt="SpotterX" />
+    </a>
+    <div class="workspace-tag">
+      <app-icon name="shield"></app-icon>Platform control<small>ADMINISTRATOR WORKSPACE</small>
+    </div>
+    <nav class="primary-nav" aria-label="Platform navigation">
+      <span class="nav-section-label">THE BIGGER PICTURE</span>
+      @for (link of links; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: link.exact }"
+          (click)="mobileOpen = false"
+        >
+          <app-icon [name]="link.icon"></app-icon>{{ link.name }}
+          @if (link.icon === 'bell' && unread) {
+            <span class="notification-count">{{ unread }}</span>
+          } @else if (link.icon !== 'bell') {
+            <span class="nav-active-dot"></span>
+          }
+        </a>
+      }
+    </nav>
+    <div class="sidebar-bottom">
+      <a
+        routerLink="/admin/settings"
+        routerLinkActive="active"
+        (click)="mobileOpen = false"
+      >
+        <app-icon name="settings"></app-icon>My account
+      </a>
+      <div class="sidebar-motivation">
+        <app-icon name="shield"></app-icon><strong>Clarity builds trust.</strong>
+        <span>Verify carefully. Record every decision.</span>
+      </div>
+      <div class="sidebar-user">
+        <a routerLink="/admin/settings" class="user-identity">
+          <app-avatar
+            [seed]="auth.user?.avatar_seed || ''"
+            [name]="auth.user?.name || ''"
+            [avatarStyle]="auth.user?.avatar_style || 'notionists'"
+          ></app-avatar>
+          <span>
+            <strong>{{ auth.user?.name }}</strong>
+            <small>Platform administrator</small>
+          </span>
+        </a>
+        <button
+          class="icon-button"
+          (click)="auth.logout()"
+          aria-label="Sign out"
+        >
+          <app-icon name="logout"></app-icon>
+        </button>
+      </div>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          class="icon-button menu-button"
+          (click)="mobileOpen = !mobileOpen"
+          aria-label="Open navigation"
+        >
+          <app-icon name="menu"></app-icon>
+        </button>
+        <span class="muted">SpotterX</span><span class="topbar-slash">/</span>
+        <span>Platform administration</span>
+      </div>
+      <div class="topbar-right">
+        <span class="system-status">
+          <i class="live-dot"></i>Verified access. Stronger communities.
+        </span>
+        <a
+          routerLink="/admin/notifications"
+          class="topbar-bell"
+          aria-label="View notifications"
+        >
+          <app-icon name="bell"></app-icon>
+          @if (unread) {
+            <i></i>
+          }
+        </a>
+        <app-avatar
+          [seed]="auth.user?.avatar_seed || ''"
+          [name]="auth.user?.name || ''"
+          size="small"
+        ></app-avatar>
+      </div>
+    </header>
+    <main class="main-content"><router-outlet></router-outlet></main>
+    <footer class="workspace-footer">
+      <span>SPOTTER<span class="lime">X</span> / PLATFORM CONTROL</span>
+      <span>Every gym’s operational data stays within its own workspace.</span>
+    </footer>
+  </div>
+</div>

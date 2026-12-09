@@ -1,0 +1,31 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--muted);
+}
+
+.history-chart {
+  overflow-x: auto;
+}
+.panel {
+  min-width: 0;
+}
+.button {
+  margin-top: 1rem;
+}
+@media (max-width: 480px) {
+  th,
+  td {
+    padding: 8px 4px;
+  }
+}

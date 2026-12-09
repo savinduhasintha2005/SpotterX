@@ -1,0 +1,7 @@
+.panel {
+  max-width: 660px;
+}
+
+.panel > * + * {
+  margin-top: 12px;
+}

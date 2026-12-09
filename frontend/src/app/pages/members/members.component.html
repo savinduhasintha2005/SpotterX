@@ -1,1 +1,415 @@
-<p>members works!</p>
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">PEOPLE MAKE THE DIFFERENCE</span>
+    <h1>
+      {{ auth.user?.role === "owner" ? "Your members" : "My members"
+      }}<span class="lime">.</span>
+    </h1>
+    <p>
+      {{
+        auth.user?.role === "owner"
+          ? "Welcome them in. Keep them moving. Build a stronger community."
+          : "Know your people. Support their progress. Make every session count."
+      }}
+    </p>
+  </div>
+  <button
+    *ngIf="auth.user?.role === 'owner' || auth.user?.role === 'coach'"
+    class="button primary"
+    [disabled]="optionsLoading"
+    (click)="openAdd()"
+  >
+    <app-icon name="plus"></app-icon>Add member
+  </button>
+</div>
+<div *ngIf="loading" class="loading-state">
+  <span class="spinner"></span>Loading your community…
+</div>
+<div class="two-columns" [attr.aria-busy]="loading">
+  <section class="panel">
+    <div class="toolbar">
+      <div class="search-input">
+        <app-icon name="search"></app-icon
+        ><input
+          [(ngModel)]="search"
+          (ngModelChange)="searchChanged()"
+          placeholder="Search members by name or email…"
+          aria-label="Search members"
+        />
+      </div>
+      <div class="filter-tabs">
+        <button [class.selected]="filter === 'all'" (click)="setFilter('all')">
+          All</button
+        ><button
+          [class.selected]="filter === 'active'"
+          (click)="setFilter('active')"
+        >
+          Active</button
+        ><button
+          [class.selected]="filter === 'review'"
+          (click)="setFilter('review')"
+        >
+          Need review</button
+        ><button
+          *ngIf="auth.user?.role === 'owner'"
+          [class.selected]="filter === 'inactive'"
+          (click)="setFilter('inactive')"
+        >
+          Inactive
+        </button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Fitness goal</th>
+            <th>
+              {{ auth.user?.role === "owner" ? "Membership" : "Consistency" }}
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let member of filteredMembers; let index = index"
+            class="clickable"
+            [class.selected]="selected?.id === member.id"
+            (click)="selected = member"
+            tabindex="0"
+            (keydown.enter)="selected = member"
+            [attr.aria-label]="'View ' + member.name"
+          >
+            <td>
+              <div class="person-cell">
+                <app-avatar
+                  [seed]="member.avatar_seed"
+                  [name]="member.name"
+                  [avatarStyle]="member.avatar_style"
+                  size=""
+                ></app-avatar
+                ><span
+                  ><strong>{{ member.name }}</strong
+                  ><small>{{
+                    member.is_active ? "Active member" : "Inactive account"
+                  }}</small></span
+                >
+              </div>
+            </td>
+            <td>
+              <span class="muted">{{ member.fitness_goal }}</span>
+            </td>
+            <td *ngIf="auth.user?.role === 'owner'">
+              <span
+                class="badge"
+                [class.green]="member.membership_status === 'active'"
+                [class.red]="member.membership_status === 'expired'"
+                >{{ member.membership_status }}</span
+              ><small
+                class="muted"
+                style="display: block; font-size: 9px; margin-top: 5px"
+                >{{ member.payment_status | titlecase }} ·
+                {{ member.plan_name }}</small
+              >
+            </td>
+            <td *ngIf="auth.user?.role === 'coach'" class="consistency-cell">
+              <strong>{{ member.consistency }}%</strong>
+              <div class="progress-track">
+                <span
+                  [style.width.%]="member.consistency"
+                  [style.background]="
+                    member.consistency < 70 ? '#e5b34e' : '#b4f52b'
+                  "
+                ></span>
+              </div>
+              <small
+                >{{ member.completed_workouts }} /
+                {{ member.scheduled_workouts }} sessions</small
+              >
+            </td>
+            <td><app-icon name="chevron" class="muted"></app-icon></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="!filteredMembers.length" class="empty-state">
+      <app-icon name="users"></app-icon>
+      <h3>
+        {{
+          members.length ? "No matching members" : "Your community starts here"
+        }}
+      </h3>
+      <p>
+        {{
+          members.length
+            ? "Try another search or filter."
+            : "Members assigned to your gym will appear here."
+        }}
+      </p>
+    </div>
+    <div class="table-footer">
+      <span>Showing {{ filteredMembers.length }} of {{ total }} members</span>
+      <div *ngIf="total > 100">
+        <button
+          class="text-button"
+          [disabled]="offset === 0"
+          (click)="changePage(-1)"
+        >
+          Previous
+        </button>
+        ·
+        <button
+          class="text-button"
+          [disabled]="offset + 100 >= total"
+          (click)="changePage(1)"
+        >
+          Next
+        </button>
+      </div>
+      <span *ngIf="auth.user?.role === 'owner'"
+        >Platform plan · {{ auth.user?.member_limit }} active members</span
+      >
+    </div>
+  </section>
+  <section class="panel" *ngIf="selected; else selectPrompt">
+    <div class="detail-identity">
+      <app-avatar
+        [seed]="selected.avatar_seed"
+        [name]="selected.name"
+        [avatarStyle]="selected.avatar_style"
+        size="large"
+      ></app-avatar>
+      <div>
+        <h2>{{ selected.name }}</h2>
+        <span
+          class="badge"
+          [class.green]="selected.is_active"
+          [class.gray]="!selected.is_active"
+          >{{ selected.is_active ? "Active member" : "Inactive account" }}</span
+        >
+      </div>
+    </div>
+    <div class="detail-list">
+      <div>
+        <span><app-icon name="card"></app-icon>Current plan</span
+        ><strong>{{ selected.plan_name }}</strong>
+      </div>
+      <div>
+        <span><app-icon name="dumbbell"></app-icon>Coach</span
+        ><strong>{{ selected.coach_name }}</strong>
+      </div>
+      <div>
+        <span><app-icon name="activity"></app-icon>Consistency</span
+        ><strong>{{ selected.consistency }}%</strong>
+      </div>
+      <div>
+        <span><app-icon name="calendar"></app-icon>Monthly visits</span
+        ><strong>{{ selected.monthly_visits }} sessions</strong>
+      </div>
+      <div>
+        <span><app-icon name="target"></app-icon>Weight change</span
+        ><strong class="lime">{{ selected.weight_change }} kg</strong>
+      </div>
+      <div>
+        <span><app-icon name="heart"></app-icon>Weight / BMI</span
+        ><strong>{{ selected.weight_kg }} kg / {{ selected.bmi }}</strong>
+      </div>
+      <div>
+        <span><app-icon name="calendar"></app-icon>Renewal date</span
+        ><strong>{{ selected.renewal_date | date: "dd MMM yyyy" }}</strong>
+      </div>
+      <div>
+        <span><app-icon name="mail"></app-icon>Email</span
+        ><strong style="font-size: 10px; overflow-wrap: anywhere">{{
+          selected.email
+        }}</strong>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <a class="button secondary" routerLink="/progress" [queryParams]="{member: selected.id}">View fitness progress</a>
+      <button
+        *ngIf="auth.user?.role === 'owner'"
+        class="button primary full"
+        (click)="openEdit()"
+      >
+        <app-icon name="edit"></app-icon>Edit member<app-icon
+          name="arrow"
+        ></app-icon></button
+      >
+    </div>
+  </section>
+  <ng-template #selectPrompt
+    ><section class="panel empty-state">
+      <app-icon name="user"></app-icon>
+      <p>Select a member to see their fitness snapshot.</p>
+    </section></ng-template
+  >
+</div>
+<div
+  *ngIf="showForm"
+  class="modal-backdrop"
+  (click)="!saving && (showForm = false)"
+>
+  <section
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="member-form-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-heading">
+      <div>
+        <h2 id="member-form-title">
+          {{ editingId ? "Edit member" : "A new face. A new beginning." }}
+        </h2>
+        <p>
+          {{
+            editingId
+              ? "Update their details and coaching assignment."
+              : "Give your member everything they need to get started."
+          }}
+        </p>
+      </div>
+      <button
+        class="icon-button"
+        [disabled]="saving"
+        (click)="showForm = false"
+        aria-label="Close member form"
+      >
+        <app-icon name="close"></app-icon>
+      </button>
+    </div>
+    <form #memberForm="ngForm" (ngSubmit)="memberForm.valid && save()">
+      <div class="form-grid">
+        <label
+          >Full name<input
+            name="name"
+            [(ngModel)]="form.name"
+            required
+            minlength="2"
+            maxlength="100"
+            autocomplete="name" /></label
+        ><label
+          >Phone number<input
+            name="phone"
+            [(ngModel)]="form.phone"
+            maxlength="25"
+            autocomplete="tel" /></label
+        ><label *ngIf="!editingId"
+          >Email address<input
+            name="email"
+            type="email"
+            [(ngModel)]="form.email"
+            required
+            email
+            autocomplete="off" /></label
+        ><label *ngIf="!editingId"
+          >Initial password<input
+            name="password"
+            type="password"
+            [(ngModel)]="form.password"
+            required
+            minlength="12"
+            maxlength="72"
+            autocomplete="new-password"
+            placeholder="12+ characters, letters & numbers" /></label
+        ><label
+          >Age<input
+            name="age"
+            type="number"
+            [(ngModel)]="form.age"
+            required
+            min="16"
+            max="100" /></label
+        ><label
+          >Height (cm)<input
+            #height="ngModel" name="height"
+            type="number"
+            [(ngModel)]="form.height_cm"
+            required
+            min="80"
+            max="250"
+            step="0.1" /> @if (height.invalid && height.dirty) { <small role="alert">Enter a value between 80 and 250 cm.</small> }</label
+        ><label
+          >Weight (kg)<input
+            #weight="ngModel" name="weight"
+            type="number"
+            [(ngModel)]="form.weight_kg"
+            required
+            min="20"
+            max="400"
+            step="0.1" /> @if (weight.invalid && weight.dirty) { <small role="alert">Enter a value between 20 and 400 kg.</small> }</label
+        ><label
+          >Target weight (kg)<input
+            name="target"
+            type="number"
+            [(ngModel)]="form.target_weight_kg"
+            required
+            min="20"
+            max="400"
+            step="0.1" /></label
+        ><label
+          >Fitness goal<select name="goal" [(ngModel)]="form.fitness_goal">
+            <option>Build muscle</option>
+            <option>Lose weight</option>
+            <option>Improve fitness</option>
+            <option>Tone & strengthen</option>
+          </select></label
+        ><label *ngIf="auth.user?.role === 'owner'"
+          >Assigned coach<select
+            name="coach"
+            [(ngModel)]="form.coach_id"
+            required
+          >
+            <option *ngFor="let coach of availableCoaches" [ngValue]="coach.id">
+              {{ coach.name }}
+            </option>
+          </select></label
+        ><label
+          >Membership plan<select
+            name="plan"
+            [(ngModel)]="form.membership_plan_id"
+            required
+          >
+            <option *ngFor="let plan of availablePlans" [ngValue]="plan.id">
+              {{ plan.name }}
+            </option>
+          </select></label
+        ><label
+          >Renewal date<input
+            name="renewal"
+            type="date"
+            [(ngModel)]="form.renewal_date"
+            required /></label
+        ><label *ngIf="editingId" class="checkbox-label span-two"
+          ><input
+            name="active"
+            type="checkbox"
+            [(ngModel)]="form.is_active"
+          />Active account (deactivating preserves their history)</label
+        >
+      </div>
+      <p class="field-hint" *ngIf="auth.user?.role === 'coach'">
+        This member will join your coaching roster. Share their email and
+        initial password so they can sign in through the Member portal.
+      </p>
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="button secondary"
+          [disabled]="saving"
+          (click)="showForm = false"
+        >
+          Cancel</button
+        ><button
+          class="button primary"
+          [disabled]="!memberForm.valid || saving"
+        >
+          {{ saving ? "Saving…" : editingId ? "Save changes" : "Add member"
+          }}<app-icon name="check"></app-icon>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,1 +1,209 @@
-<p>branches works!</p>
+<div class="branches-wrapper">
+  <div class="ambient-glow glow-top-right"></div>
+  <div class="ambient-glow glow-bottom-left"></div>
+
+  <div class="page-heading">
+    <div class="heading-text">
+      <span class="eyebrow">MORE PLACES. ONE COMMUNITY.</span>
+      <h1>Your branches.</h1>
+      <p>
+        Choose a location to manage its members, coaches and subscription.
+      </p>
+    </div>
+    <a
+      routerLink="/branches/new"
+      class="create-branch-btn"
+      [class.disabled]="selecting !== null"
+    >
+      <svg
+        class="btn-plus-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Create branch</span>
+    </a>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    <span class="spinner"></span>Loading your branches…
+  </div>
+
+  <div class="panel empty-state" *ngIf="failed">
+    <app-icon name="alert"></app-icon>
+    <h3>We couldn’t load your branches.</h3>
+    <button class="button secondary" (click)="load()">Try again</button>
+  </div>
+
+  <div class="branch-grid" *ngIf="!loading && !failed">
+    <section
+      class="branch-card"
+      *ngFor="let branch of branches"
+      [class.current-branch]="branch.is_current"
+    >
+      <div class="branch-card-top">
+        <div class="branch-icon-box">
+          <svg
+            class="branch-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 6h10" />
+            <path d="M4 9h16" />
+            <path d="M6 9v11" />
+            <path d="M18 9v11" />
+            <rect x="10" y="14" width="4" height="6" />
+            <line x1="8" y1="12" x2="8.01" y2="12" />
+            <line x1="16" y1="12" x2="16.01" y2="12" />
+            <line x1="4" y1="20" x2="20" y2="20" />
+          </svg>
+        </div>
+
+        <span
+          class="branch-badge"
+          [class.active]="branch.can_access_gym"
+          [class.pending]="!branch.can_access_gym"
+        >
+          <span class="badge-dot"></span>
+          {{
+            branch.can_access_gym
+              ? "Active"
+              : branch.application_status !== "verified"
+                ? (branch.application_status.replaceAll("_", " ") | titlecase)
+                : (branch.subscription_status.replaceAll("_", " ") | titlecase)
+          }}
+        </span>
+      </div>
+
+      <div class="branch-identity">
+        <span class="current-label" *ngIf="branch.is_current">CURRENT BRANCH</span>
+        <h2 class="branch-name">{{ branch.name }}</h2>
+        <p class="branch-address">
+          <svg
+            class="location-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          <span>{{ branch.address }}{{ branch.city ? ' - ' + branch.city : '' }}</span>
+        </p>
+      </div>
+
+      <div class="branch-counts">
+        <div class="count-item">
+          <span class="count-value">{{ branch.member_count }}</span>
+          <span class="count-label">Active members</span>
+        </div>
+        <div class="count-item">
+          <span class="count-value">{{ branch.coach_count }}</span>
+          <span class="count-label">Coaches</span>
+        </div>
+        <div class="count-item">
+          <span class="count-value">{{ branch.platform_plan_name }}</span>
+          <span class="count-label">Platform plan</span>
+        </div>
+      </div>
+
+      <div class="branch-actions">
+        <button
+          class="action-button primary"
+          [disabled]="selecting !== null"
+          (click)="open(branch, '/dashboard')"
+        >
+          <span>{{
+            selecting === branch.id
+              ? "Opening…"
+              : branch.can_access_gym
+                ? "Open branch"
+                : "View registration & subscription"
+          }}</span>
+          <svg
+            class="action-arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+
+        <div class="quick-actions" *ngIf="branch.can_access_gym">
+          <button
+            class="action-button secondary"
+            [disabled]="selecting !== null"
+            (click)="open(branch, '/members?add=true')"
+          >
+            <app-icon name="users"></app-icon>Add member
+          </button>
+          <button
+            class="action-button secondary"
+            [disabled]="selecting !== null"
+            (click)="open(branch, '/coaches?add=true')"
+          >
+            <app-icon name="dumbbell"></app-icon>Add coach
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="branch-card empty-card" *ngIf="!branches.length">
+      <div class="branch-icon-box empty-icon-box">
+        <svg
+          class="branch-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 6h10" />
+          <path d="M4 9h16" />
+          <path d="M6 9v11" />
+          <path d="M18 9v11" />
+          <rect x="10" y="14" width="4" height="6" />
+          <line x1="8" y1="12" x2="8.01" y2="12" />
+          <line x1="16" y1="12" x2="16.01" y2="12" />
+          <line x1="4" y1="20" x2="20" y2="20" />
+        </svg>
+      </div>
+      <h3 class="empty-title">Your next location starts here.</h3>
+      <p class="empty-desc">Create a branch to set up its workspace.</p>
+      <a class="create-branch-btn" routerLink="/branches/new">
+        <svg
+          class="btn-plus-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Create branch</span>
+      </a>
+    </section>
+  </div>
+</div>

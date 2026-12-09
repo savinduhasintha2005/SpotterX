@@ -1,0 +1,104 @@
+:host {
+  --bg: #080e11;
+  --line: #253037;
+  --text: #f0f3f2;
+  --muted: #8f9ba2;
+  --lime: #b4f52b;
+  --sidebar-width: 226px;
+  display: block;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    13px/1.6 Manrope,
+    Inter,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.lime {
+  color: var(--lime);
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.workspace {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  min-width: 0;
+}
+
+.main-content {
+  padding: 29px 33px 35px;
+  max-width: 1600px;
+  margin: auto;
+  min-height: calc(100vh - 126px);
+}
+
+.workspace-footer {
+  padding: 18px 33px;
+  border-top: 1px solid #1d282d;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: #4f636c;
+  font-size: 8px;
+}
+
+.workspace-footer > span:first-child {
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  font-weight: 650;
+}
+
+.workspace-footer i {
+  font-style: normal;
+  color: #374a52;
+  padding: 0 10px;
+}
+
+@media (min-width: 1600px) {
+  .main-content {
+    padding-top: 35px;
+  }
+  :host {
+    --sidebar-width: 245px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .main-content {
+    padding: 25px 23px;
+  }
+}
+
+@media (max-width: 1000px) {
+  :host {
+    --sidebar-width: 200px;
+  }
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    margin-left: 0;
+  }
+  .main-content {
+    padding: 24px 18px 30px;
+  }
+  .workspace-footer {
+    padding: 16px 18px;
+    font-size: 7px;
+  }
+  .workspace-footer > span:last-child {
+    display: none;
+  }
+}

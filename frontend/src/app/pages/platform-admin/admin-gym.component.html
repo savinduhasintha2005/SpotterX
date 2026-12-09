@@ -1,0 +1,593 @@
+<a routerLink="/admin/gyms" class="text-link" style="margin-bottom: 20px"
+  ><app-icon name="chevron-left"></app-icon>Back to gyms & applications</a
+>
+<div class="loading-state" *ngIf="loading">
+  <span class="spinner"></span>Loading gym registration and payment history…
+</div>
+<ng-container *ngIf="data && !loading">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ONE COMMUNITY. A CLEAR REVIEW.</span>
+      <h1>{{ data.gym.name }}<span class="lime">.</span></h1>
+      <p>
+        {{ data.application.legal_name }} · {{ data.application.city }},
+        {{ data.application.country }}
+      </p>
+    </div>
+    <div class="heading-actions">
+      <app-status [status]="data.application.status"></app-status>
+      <app-status [status]="data.subscription.effective_status"></app-status>
+      <button
+        class="button secondary small"
+        (click)="load()"
+        [disabled]="!!busy"
+      >
+        Refresh
+      </button>
+    </div>
+  </div>
+  <div class="two-columns">
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3><app-icon name="building"></app-icon>Business registration</h3>
+            <p>Check these details independently before verifying the gym.</p>
+          </div>
+        </div>
+        <div class="detail-list">
+          <div>
+            <span>Trading name</span><strong>{{ data.gym.name }}</strong>
+          </div>
+          <div>
+            <span>Legal name</span>
+            <strong>{{ data.application.legal_name }}</strong>
+          </div>
+          <div>
+            <span>Business registration number</span>
+            <strong>{{
+              data.application.registration_number || 'Not supplied'
+            }}</strong>
+          </div>
+          <div>
+            <span>Business email</span>
+            <a
+              class="lime"
+              [href]="'mailto:' + data.application.business_email"
+              >{{ data.application.business_email }}</a
+            >
+          </div>
+          <div>
+            <span>Business phone</span>
+            <a class="lime" [href]="'tel:' + data.gym.contact_phone">{{
+              data.gym.contact_phone
+            }}</a>
+          </div>
+          <div>
+            <span>Address</span><strong>{{ data.gym.address }}</strong>
+          </div>
+          <div>
+            <span>City / country</span>
+            <strong
+              >{{ data.application.city }} /
+              {{ data.application.country }}</strong
+            >
+          </div>
+          <div *ngIf="data.application.website">
+            <span>Website</span>
+            <a
+              class="text-link"
+              [href]="data.application.website"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Visit website<app-icon name="arrow"></app-icon
+            ></a>
+          </div>
+          <div>
+            <span>Submitted</span>
+            <strong>{{
+              data.application.submitted_at
+                | date: 'dd MMM yyyy, h:mm a' : '+0530'
+            }}</strong>
+          </div>
+          <div>
+            <span>Requested platform plan</span>
+            <strong>{{ data.application.requested_plan.name }}</strong>
+          </div>
+        </div>
+        <div class="review-note" *ngIf="data.gym.description">
+          <strong>About the gym</strong>
+          <p>{{ data.gym.description }}</p>
+        </div>
+        <div class="review-note" *ngIf="data.application.owner_statement">
+          <strong>Owner’s statement</strong>
+          <p style="white-space: pre-wrap">
+            {{ data.application.owner_statement }}
+          </p>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3><app-icon name="shield"></app-icon>Registration decision</h3>
+            <p>
+              The owner sees your review note. Internal notes stay in this
+              portal.
+            </p>
+          </div>
+        </div>
+        <form
+          #reviewForm="ngForm"
+          (ngSubmit)="reviewForm.valid && reviewApplication()"
+          class="form-stack"
+        >
+          <label
+            >Decision<select name="decision" [(ngModel)]="review.decision">
+              <option value="verify">
+                Verify registration{{
+                  data.application.requested_plan.price === 0
+                    ? ' & activate free plan'
+                    : ''
+                }}
+              </option>
+              <option value="request_changes">Request corrected details</option>
+              <option value="reject">Reject registration & pause access</option>
+            </select></label
+          >
+          <label class="checkbox-label" *ngIf="review.decision === 'verify'"
+            ><input
+              name="checked"
+              type="checkbox"
+              [(ngModel)]="review.fact_checked"
+              required
+            />I independently checked the business and contact
+            information.</label
+          >
+          <label
+            >Note to the gym owner<textarea
+              name="public"
+              [(ngModel)]="review.public_note"
+              required
+              minlength="5"
+              maxlength="2000"
+              rows="3"
+              placeholder="Explain the decision and any next steps clearly."
+            ></textarea>
+          </label>
+          <label
+            >Internal reviewer notes<textarea
+              name="internal"
+              [(ngModel)]="review.internal_note"
+              maxlength="3000"
+              rows="3"
+              placeholder="Verification references and private operational notes"
+            ></textarea>
+          </label>
+          <div class="review-note" *ngIf="data.application.public_note">
+            <strong>Previous owner note</strong>
+            <p>{{ data.application.public_note }}</p>
+          </div>
+          <button
+            class="button primary"
+            [disabled]="!reviewForm.valid || !!busy"
+          >
+            {{
+              busy === 'application'
+                ? 'Saving decision…'
+                : 'Save registration decision'
+            }}<app-icon name="check"></app-icon>
+          </button>
+        </form>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel">
+        <div class="detail-identity">
+          <app-avatar
+            [seed]="data.owner.avatar_seed"
+            [name]="data.owner.name"
+            size="large"
+          ></app-avatar>
+          <div>
+            <h2>{{ data.owner.name }}</h2>
+            <span class="badge blue">Gym owner</span>
+          </div>
+        </div>
+        <div class="detail-list">
+          <div>
+            <span>Account email</span><strong>{{ data.owner.email }}</strong>
+          </div>
+          <div>
+            <span>Account phone</span>
+            <strong>{{ data.owner.phone || 'Not provided' }}</strong>
+          </div>
+          <div>
+            <span>Joined</span>
+            <strong>{{ data.owner.joined_on | date: 'dd MMM yyyy' }}</strong>
+          </div>
+        </div>
+        <p class="field-hint" style="margin-top: 17px">
+          Platform administration does not grant access to this gym’s private
+          member measurements or coaching records.
+        </p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3><app-icon name="card"></app-icon>Subscription controls</h3>
+            <p>Every change requires a reason and is audited.</p>
+          </div>
+        </div>
+        <div class="summary-strip">
+          <span
+            >Current plan: <strong>{{ data.subscription.plan.name }}</strong
+            ><br />{{ data.subscription.member_limit | number }} members ·
+            {{ data.subscription.coach_limit }} coaches</span
+          >
+        </div>
+        <form
+          #subscription="ngForm"
+          (ngSubmit)="subscription.valid && changeSubscription()"
+          class="form-stack"
+        >
+          <label
+            >Plan<select name="plan" [(ngModel)]="subscriptionForm.plan_id">
+              <option *ngFor="let plan of plans" [ngValue]="plan.id">
+                {{ plan.name }}{{ plan.is_active ? '' : ' (retired)' }}
+              </option>
+            </select></label
+          >
+          <label
+            >Access status<select
+              name="status"
+              [(ngModel)]="subscriptionForm.status"
+            >
+              <option value="pending">Pending approval</option>
+              <option value="active">Active</option>
+              <option value="past_due">Past due</option>
+              <option value="suspended">Suspended</option>
+              <option value="cancelled">Cancelled</option>
+            </select></label
+          >
+          <label
+            >Access until (paid plans)<input
+              name="end"
+              type="datetime-local"
+              [(ngModel)]="subscriptionForm.period_end"
+              [required]="
+                subscriptionForm.status === 'active' &&
+                (selectedPlan?.price || 0) > 0
+              "
+          /></label>
+          <label
+            >Reason for the change<textarea
+              name="reason"
+              [(ngModel)]="subscriptionForm.reason"
+              required
+              minlength="5"
+              maxlength="2000"
+              rows="3"
+              placeholder="Required for the permanent decision history"
+            ></textarea>
+          </label>
+          <label
+            >Owner-facing note<textarea
+              name="ownerNote"
+              [(ngModel)]="subscriptionForm.public_note"
+              maxlength="2000"
+              rows="2"
+              placeholder="Optional; the reason is used if empty"
+            ></textarea>
+          </label>
+          <p class="field-hint">
+            Manual activation of a paid plan is an explicit access override. It
+            does not create a paid receipt or add subscription revenue.
+          </p>
+          <button
+            class="button secondary full"
+            [disabled]="!subscription.valid || !!busy"
+          >
+            {{ busy === 'subscription' ? 'Updating…' : 'Update subscription' }}
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+  <section class="panel" style="margin-top: 24px">
+    <div class="panel-heading">
+      <div>
+        <h3>
+          <app-icon name="wallet"></app-icon>Send a subscription payment link
+        </h3>
+        <p>
+          Paste a payment URL from your provider. The owner will see Ready for
+          payment in their profile.
+        </p>
+      </div>
+    </div>
+    <div
+      class="review-note warning-note"
+      *ngIf="data.application.status !== 'verified'"
+    >
+      <p>Verify the registration before issuing a payment request.</p>
+    </div>
+    <form #invoice="ngForm" (ngSubmit)="invoice.valid && sendPaymentLink()">
+      <div class="form-grid">
+        <label
+          >Paid subscription plan<select
+            name="plan"
+            [(ngModel)]="invoiceForm.plan_id"
+            required
+          >
+            <option *ngFor="let plan of paidPlans" [ngValue]="plan.id">
+              {{ plan.name }} · LKR {{ plan.price | number: '1.0-0' }} /
+              {{ plan.duration_days }} days
+            </option>
+          </select></label
+        >
+        <label
+          >Payment deadline<input
+            name="due"
+            type="datetime-local"
+            [(ngModel)]="invoiceForm.due_at"
+            required
+        /></label>
+        <label class="span-two"
+          >Payment link (HTTPS)<input
+            name="link"
+            type="url"
+            [(ngModel)]="invoiceForm.payment_url"
+            required
+            maxlength="2000"
+            placeholder="Paste the secure link copied from your payment provider"
+        /></label>
+        <label
+          >Instructions for the owner<textarea
+            name="instructions"
+            [(ngModel)]="invoiceForm.instructions"
+            maxlength="2000"
+            rows="3"
+            placeholder="Payment instructions, amount reference or provider details"
+          ></textarea>
+        </label>
+        <label
+          >Reason for sending this request<textarea
+            name="reason"
+            [(ngModel)]="invoiceForm.reason"
+            required
+            minlength="5"
+            maxlength="2000"
+            rows="3"
+          ></textarea>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button
+          class="button primary"
+          [disabled]="
+            !invoice.valid ||
+            !!busy ||
+            data.application.status !== 'verified' ||
+            !paidPlans.length
+          "
+        >
+          {{ busy === 'invoice' ? 'Sending…' : 'Send payment link to owner' }}
+          <app-icon name="arrow"></app-icon>
+        </button>
+      </div>
+    </form>
+  </section>
+  <section class="panel" style="margin-top: 24px" id="payments">
+    <div class="panel-heading">
+      <div>
+        <h3><app-icon name="eye"></app-icon>Payment evidence & decisions</h3>
+        <p>
+          Check the actual payment with your provider before approving a
+          receipt.
+        </p>
+      </div>
+    </div>
+    <div class="stack">
+      <article
+        class="invoice-review-card"
+        *ngFor="let invoice of data.invoices"
+      >
+        <div class="invoice-review-heading">
+          <div>
+            <h3>{{ invoice.invoice_number }}</h3>
+            <p>
+              {{ invoice.plan_name }} · {{ invoice.currency }}
+              {{ invoice.amount | number: '1.0-2' }} ·
+              {{ invoice.duration_days }} days
+            </p>
+          </div>
+          <app-status [status]="invoice.status"></app-status>
+        </div>
+        <div class="invoice-quote">
+          <span
+            >Quoted limits: {{ invoice.member_limit | number }} members /
+            {{ invoice.coach_limit }} coaches</span
+          >
+          <span
+            >Due
+            {{ invoice.due_at | date: 'dd MMM yyyy, h:mm a' : '+0530' }}</span
+          >
+        </div>
+        <div class="review-note" *ngIf="invoice.decision_note">
+          <strong>Decision note</strong>
+          <p>{{ invoice.decision_note }}</p>
+        </div>
+        <div class="proof-review" *ngFor="let proof of invoice.proofs">
+          <button
+            class="receipt-thumbnail"
+            (click)="openReceipt(proof)"
+            aria-label="Open private receipt"
+          >
+            <img
+              [src]="proof.image_url"
+              alt="Private uploaded receipt"
+              loading="lazy"
+            />
+            <span><app-icon name="eye"></app-icon>Review image</span>
+          </button>
+          <div class="proof-review-content">
+            <div class="section-heading">
+              <div>
+                <h4>Receipt #{{ proof.id }}</h4>
+                <p>
+                  {{
+                    proof.uploaded_at | date: 'dd MMM yyyy, h:mm a' : '+0530'
+                  }}
+                  · {{ proof.size_bytes / 1024 | number: '1.0-0' }} KB
+                </p>
+              </div>
+              <app-status [status]="proof.status"></app-status>
+            </div>
+            <p *ngIf="proof.reference" class="field-hint">
+              Payment reference: <strong>{{ proof.reference }}</strong>
+            </p>
+            <div
+              *ngIf="
+                proof.status === 'pending' &&
+                invoice.status === 'proof_submitted'
+              "
+              class="form-stack"
+              style="margin-top: 17px"
+            >
+              <label class="checkbox-label"
+                ><input
+                  type="checkbox"
+                  [(ngModel)]="proofVerified[proof.id]"
+                />I verified this payment with the bank or payment
+                provider.</label
+              >
+              <label
+                >Payment decision reason<textarea
+                  [(ngModel)]="proofReasons[proof.id]"
+                  minlength="5"
+                  maxlength="2000"
+                  rows="2"
+                  placeholder="Record what you verified, or what the owner needs to correct."
+                ></textarea>
+              </label>
+              <div class="heading-actions">
+                <button
+                  class="button primary small"
+                  [disabled]="!!busy || !proofVerified[proof.id]"
+                  (click)="reviewProof(proof, invoice, 'approve')"
+                >
+                  Approve payment & activate
+                </button>
+                <button
+                  class="button danger small"
+                  [disabled]="!!busy"
+                  (click)="reviewProof(proof, invoice, 'reject')"
+                >
+                  Reject evidence
+                </button>
+              </div>
+            </div>
+            <p *ngIf="proof.review_note" class="proof-decision-note">
+              {{ proof.review_note }}
+            </p>
+          </div>
+        </div>
+        <p
+          *ngIf="!invoice.proofs.length"
+          class="field-hint"
+          style="margin: 17px 0"
+        >
+          The owner has not submitted payment evidence yet.
+        </p>
+        <details
+          *ngIf="!['approved', 'cancelled'].includes(invoice.status)"
+          class="invoice-cancel"
+        >
+          <summary>Cancel this payment request</summary>
+          <label
+            >Cancellation reason<textarea
+              [(ngModel)]="cancelReasons[invoice.id]"
+              maxlength="2000"
+              rows="2"
+            ></textarea>
+          </label>
+          <button
+            class="button danger small"
+            [disabled]="!!busy"
+            (click)="cancelInvoice(invoice)"
+          >
+            Cancel payment request
+          </button>
+        </details>
+      </article>
+      <div *ngIf="!data.invoices.length" class="empty-state compact">
+        No payment requests. Free subscriptions can be approved without a
+        payment.
+      </div>
+    </div>
+  </section>
+  <section class="panel" style="margin-top: 24px">
+    <div class="panel-heading">
+      <div>
+        <h3><app-icon name="shield"></app-icon>Recent decision history</h3>
+        <p>Changes to this gym, recorded with their reason and operator.</p>
+      </div>
+      <a routerLink="/admin/audit" class="text-link"
+        >All platform history<app-icon name="arrow"></app-icon
+      ></a>
+    </div>
+    <div class="audit-event" *ngFor="let event of events">
+      <span class="audit-marker"><app-icon name="shield"></app-icon></span>
+      <div>
+        <div class="audit-event-top">
+          <strong>{{ actionLabel(event.action) | titlecase }}</strong>
+          <small>{{
+            event.created_at | date: 'dd MMM yyyy, h:mm a' : '+0530'
+          }}</small>
+        </div>
+        <p>{{ event.reason }}</p>
+        <span class="field-hint">{{ event.actor_name }}</span>
+      </div>
+    </div>
+  </section>
+</ng-container>
+<section *ngIf="!data && !loading" class="panel empty-state">
+  <h3>Gym registration unavailable.</h3>
+  <p>Check the link and try again.</p>
+  <a routerLink="/admin/gyms" class="button primary">View gym registrations</a>
+</section>
+<div class="modal-backdrop" *ngIf="showReceipt" (click)="showReceipt = ''">
+  <section
+    class="modal receipt-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Private payment receipt review"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-heading">
+      <div>
+        <h2>Private payment evidence</h2>
+        <p>
+          Validate the transaction with your payment provider before approval.
+        </p>
+      </div>
+      <button
+        class="icon-button"
+        (click)="showReceipt = ''"
+        aria-label="Close receipt"
+      >
+        <app-icon name="close"></app-icon>
+      </button>
+    </div>
+    <img
+      *ngIf="!receiptFailed"
+      [src]="showReceipt"
+      alt="Receipt submitted by the gym owner"
+      (error)="receiptFailed = true"
+    />
+    <p *ngIf="receiptFailed" class="empty-state compact">
+      The private receipt could not be loaded. Check the storage connection
+      before making a decision.
+    </p>
+  </section>
+</div>

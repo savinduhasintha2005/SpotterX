@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button
+      type="button"
+      class="icon-button menu-button"
+      aria-label="Open navigation"
+      aria-controls="owner-navigation"
+      [attr.aria-expanded]="mobileOpen()"
+      (click)="menuToggle.emit()"
+    >
+      <app-icon name="menu"></app-icon>
+    </button>
+    <span class="muted">Workspace</span><span class="topbar-slash">/</span>
+    <span>{{ user()?.role | titlecase }} portal</span>
+  </div>
+  <div class="topbar-right">
+    <span class="system-status"><i class="live-dot"></i> Let's make progress</span>
+    <a class="topbar-bell" aria-label="View notifications" routerLink="/notifications">
+      <app-icon name="bell"></app-icon>
+      @if (unread()) {
+        <i></i>
+      }
+    </a>
+    <a aria-label="My profile" routerLink="/settings">
+      <app-avatar
+        [name]="user()?.name ?? ''"
+        [seed]="user()?.avatar_seed ?? ''"
+        [avatarStyle]="user()?.avatar_style ?? 'notionists'"
+      ></app-avatar>
+    </a>
+  </div>
+</header>

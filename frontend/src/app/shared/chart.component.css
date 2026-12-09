@@ -1,0 +1,116 @@
+.chart {
+  display: flex;
+  height: 205px;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.chart-axis {
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #758087;
+  font-size: 10px;
+  padding: 0 0 29px;
+}
+
+.chart-body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.grid-lines {
+  position: absolute;
+  inset: 0 0 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.grid-lines i {
+  border-top: 1px dashed #293238;
+  width: 100%;
+}
+
+.bars {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  height: 100%;
+  gap: 12px;
+}
+
+.bar-column {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: column;
+  position: relative;
+  flex: 1;
+  padding-bottom: 30px;
+}
+
+.bar {
+  width: 42%;
+  max-width: 52px;
+  min-width: 8px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#b6f54a, #6eaa15);
+  min-height: 2px;
+  position: relative;
+}
+
+.bar span {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  background: #1d2b11;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.bar:hover span {
+  display: block;
+}
+
+.bar-column small {
+  position: absolute;
+  bottom: 4px;
+  color: #8d989e;
+  font-size: 11px;
+}
+
+.line-chart {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.line-chart svg {
+  width: 100%;
+  height: 170px;
+  overflow: visible;
+}
+
+.line-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #8d989e;
+}
+
+.line-labels small:nth-child(even) {
+  visibility: hidden;
+}
+
+.empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: #859198;
+}

@@ -1,1 +1,58 @@
-<p>progress works!</p>
+<header class="page-heading">
+  <h1>Fitness progress<span class="lime">.</span></h1>
+</header>
+<section class="panel">
+  @if (user.role !== 'member' && members().length) {
+    <label
+      >Member
+      <select #picker [value]="selected()" (change)="select(picker.value)">
+        @if (!selected()) {
+          <option value="0">Select a member</option>
+        }
+        @for (m of members(); track m.id) {
+          <option [value]="m.id" [selected]="m.id === selected()">{{ m.name }}</option>
+        }
+      </select>
+    </label>
+  }
+  @if (loading()) {
+    <p role="status">Loading measurements…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button class="button" (click)="retry()">Retry</button>
+  } @else if (!selected()) {
+    <p>No members available.</p>
+  } @else {
+    @if (latest(); as current) {
+      <h2>Latest BMI · {{ current.bmi }}</h2>
+      <p>{{ current.recorded_on }} · {{ current.weight_kg }} kg · {{ current.height_cm }} cm</p>
+      <h2>Weight history</h2>
+      <div class="history-chart"><app-chart [points]="points()" mode="line" unit=" kg" /></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Weight (kg)</th>
+            <th>Height (cm)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of records(); track r.id) {
+            <tr>
+              <td>{{ r.recorded_on }}</td>
+              <td>{{ r.weight_kg }}</td>
+              <td>{{ r.height_cm }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p>No measurements recorded.</p>
+    }
+    @if (user.role === 'owner') {
+      <a class="button" routerLink="/members" [queryParams]="{ member: selected() }"
+        >Edit today’s measurements in member profile</a
+      >
+    }
+  }
+</section>

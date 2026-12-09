@@ -1,0 +1,142 @@
+.registration-page {
+  max-width: 1280px;
+  padding: 30px 35px 55px;
+  margin: auto;
+}
+.registration-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+}
+.registration-top img {
+  width: 190px;
+}
+.registration-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 25px;
+  align-items: start;
+}
+.registration-grid .panel {
+  padding: 27px;
+}
+.plan-option {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  background: #0d171b;
+  cursor: pointer;
+}
+.plan-option.chosen {
+  border-color: #7aab32;
+  background: #21331b;
+}
+.plan-option input {
+  width: 16px;
+  accent-color: var(--lime);
+}
+.plan-option > span {
+  flex: 1;
+}
+.plan-option strong {
+  display: block;
+  font-size: 14px;
+}
+.plan-option small {
+  display: block;
+  font-size: 10px;
+  color: #8da38f;
+  margin: 5px 0;
+}
+.plan-option em {
+  font-size: 11px;
+  color: #c4dbb5;
+}
+.plan-option app-icon {
+  color: var(--lime);
+}
+.registration-steps {
+  border-top: 1px solid var(--line);
+  margin-top: 23px;
+  padding-top: 20px;
+}
+.registration-steps h4 {
+  margin-bottom: 15px;
+}
+.registration-steps p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  padding: 5px 0;
+}
+.registration-steps p > span {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #405333;
+  color: #b4cc9e;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  flex-shrink: 0;
+}
+.registration-grid .checkbox-label {
+  font-size: 10px;
+  line-height: 1.8;
+}
+@media (max-width: 1250px) {
+  .registration-grid {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .registration-grid .panel {
+    padding: 22px;
+  }
+}
+@media (max-width: 900px) {
+  .registration-grid {
+    grid-template-columns: 1fr;
+  }
+  .registration-page {
+    padding: 25px;
+  }
+}
+@media (max-width: 600px) {
+  .registration-page {
+    padding: 23px 18px 35px;
+  }
+  .registration-top {
+    margin-bottom: 30px;
+  }
+  .registration-top img {
+    width: 170px;
+  }
+  .registration-page h1 {
+    font-size: 28px;
+  }
+  .registration-grid {
+    gap: 18px;
+  }
+  .registration-grid .panel {
+    padding: 19px;
+  }
+  .plan-option {
+    padding: 13px;
+  }
+  .registration-grid .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .registration-grid .span-two {
+    grid-column: auto;
+  }
+}
+.calendar-day.chosen {
+  box-shadow: inset 0 0 0 2px var(--lime);
+  background: #1b291e;
+}
