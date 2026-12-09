@@ -194,20 +194,36 @@ def _owner_dashboard(
         for payment, member_name, avatar_seed in recent_payment_rows
     ]
 
+    recent_owner_accounts = (
+        db.query(User)
+        .join(MemberProfile, MemberProfile.user_id == User.id)
+        .filter(User.gym_id == actor.gym_id, User.role == "member")
+        .order_by(User.joined_on.desc(), User.id.desc())
+        .limit(5)
+        .all()
+    )
+    recent_members = member_data_many(db, recent_owner_accounts)
+
+    total_m = int(user_counts.total_members or 0)
+    active_m = int(user_counts.active_members or 0)
+    unpaid_m = int(billing_counts.unpaid_members or 0)
+    expired_m = int(billing_counts.expired_members or 0)
+
     return DashboardResponse(
         member_profile=None,
         metrics={
-            "total_members": int(user_counts.total_members or 0),
-            "active_members": int(user_counts.active_members or 0),
+            "total_members": total_m,
+            "active_members": active_m,
+            "paid_members": max(0, active_m - unpaid_m),
             "monthly_revenue": float(monthly_rev),
             "today_visits": int(today_visits or 0),
-            "unpaid_members": int(billing_counts.unpaid_members or 0),
-            "expired_members": int(billing_counts.expired_members or 0),
+            "unpaid_members": unpaid_m,
+            "expired_members": expired_m,
         },
         weekly_attendance=[],
         revenue_history=revenue_history,
         recent_payments=recent_payments,
-        recent_members=[],
+        recent_members=recent_members,
         upcoming_workouts=[],
     )
 
@@ -319,10 +335,71 @@ def _coach_dashboard(
     )
     recent_members = member_data_many(db, recent_accounts)
 
+    coach_paid_subquery = (
+        select(Payment.member_id)
+        .where(
+            Payment.gym_id == actor.gym_id,
+            Payment.period_start <= current_day,
+            Payment.period_end >= current_day,
+        )
+        .distinct()
+        .subquery()
+    )
+    coach_billing = db.execute(
+        select(
+            func.count(
+                case((MemberProfile.renewal_date < current_day, 1))
+            ).label("expired_members"),
+            func.count(case((coach_paid_subquery.c.member_id.is_(None), 1))).label(
+                "unpaid_members"
+            ),
+        )
+        .select_from(User)
+        .join(MemberProfile, MemberProfile.user_id == User.id)
+        .outerjoin(coach_paid_subquery, coach_paid_subquery.c.member_id == User.id)
+        .where(*roster_filter)
+    ).one()
+
+    coach_upcoming_rows = db.execute(
+        select(WorkoutPlan, User.name, User.avatar_seed)
+        .join(User, User.id == WorkoutPlan.member_id)
+        .join(MemberProfile, MemberProfile.user_id == User.id)
+        .where(
+            *roster_filter,
+            WorkoutPlan.gym_id == actor.gym_id,
+            WorkoutPlan.scheduled_date >= current_day,
+        )
+        .order_by(WorkoutPlan.scheduled_date.asc(), WorkoutPlan.id.asc())
+        .limit(5)
+    ).all()
+    coach_upcoming_workouts = [
+        UpcomingWorkoutItem(
+            id=plan.id,
+            member_id=plan.member_id,
+            member_name=member_name,
+            member_avatar_seed=avatar_seed or "",
+            coach_name=actor.name,
+            title=plan.title,
+            category=plan.category,
+            scheduled_date=plan.scheduled_date,
+            duration_minutes=plan.duration_minutes,
+            notes=plan.notes or "",
+        )
+        for plan, member_name, avatar_seed in coach_upcoming_rows
+    ]
+
+    coach_total = int(active_members or 0)
+    coach_unpaid = int(coach_billing.unpaid_members or 0)
+    coach_expired = int(coach_billing.expired_members or 0)
+
     return DashboardResponse(
         member_profile=None,
         metrics={
-            "active_members": int(active_members or 0),
+            "active_members": coach_total,
+            "total_members": coach_total,
+            "paid_members": max(0, coach_total - coach_unpaid),
+            "unpaid_members": coach_unpaid,
+            "expired_members": coach_expired,
             "completed_workouts": int(workout_stats.completed_month or 0),
             "consistency": int(consistency),
             "pending_requests": int(pending_requests or 0),
@@ -331,7 +408,7 @@ def _coach_dashboard(
         revenue_history=[],
         recent_payments=[],
         recent_members=recent_members,
-        upcoming_workouts=[],
+        upcoming_workouts=coach_upcoming_workouts,
     )
 
 
@@ -466,6 +543,17 @@ def _member_dashboard(
         for plan, coach_name in upcoming_rows
     ]
 
+    checked_in_today = (
+        db.execute(
+            select(Attendance.id).where(
+                Attendance.gym_id == actor.gym_id,
+                Attendance.member_id == actor.id,
+                Attendance.visit_date == current_day,
+            )
+        ).scalar_one_or_none()
+        is not None
+    )
+
     return DashboardResponse(
         member_profile=member_profile,
         metrics={
@@ -473,6 +561,7 @@ def _member_dashboard(
             "completed_workouts": int(workout_stats.completed_month or 0),
             "streak": int(streak),
             "consistency": int(consistency),
+            "checked_in": 1 if checked_in_today else 0,
         },
         weekly_attendance=weekly_attendance,
         revenue_history=[],
