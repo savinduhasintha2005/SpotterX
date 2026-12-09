@@ -17,6 +17,7 @@ from backend.routers.AttendanceRouter import router as attendance_router
 from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
 from backend.routers.DashboardRouter import router as dashboard_router
+from backend.routers.FitnessProgressRouter import router as progress_router
 from backend.routers.ExercisePackRouter import router as exercise_pack_router
 from backend.routers.GymRouter import router as gym_router
 from backend.routers.MemberRouter import router as member_router
@@ -67,6 +68,7 @@ app.add_middleware(SecurityMiddleware)
 feature_routers = (
     authentication_router,
     attendance_router,
+    progress_router,
     gym_router,
     user_router,
     member_router,
@@ -149,7 +151,7 @@ def database_health() -> dict[str, str]:
     except SQLAlchemyError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Database connection failed.",
+            detail="Database connection failed. Check database availability and the server connection settings.",
         ) from None
 
     return {"status": "ok", "database": "connected"}

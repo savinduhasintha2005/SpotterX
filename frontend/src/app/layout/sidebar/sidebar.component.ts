@@ -50,6 +50,8 @@ export class SidebarComponent {
           { label: 'Payments', icon: 'wallet', path: '/payments' },
           { label: 'Attendance', icon: 'calendar', path: '/attendance' },
           { label: 'Reports', icon: 'chart', path: '/reports' },
+          { label: 'Member Progress', icon: 'chart', path: '/progress' },
+          { label: 'Reports', icon: 'chart' },
           notifications,
         ];
       case 'coach':
