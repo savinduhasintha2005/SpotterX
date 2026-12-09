@@ -149,7 +149,7 @@ def database_health() -> dict[str, str]:
     except SQLAlchemyError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Database connection failed.",
+            detail="Database connection failed. Check database availability and the server connection settings.",
         ) from None
 
     return {"status": "ok", "database": "connected"}

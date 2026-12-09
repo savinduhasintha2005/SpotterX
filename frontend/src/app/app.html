@@ -1,3 +1,8 @@
+@if (config.error()) {
+  <div class="connectivity-banner" role="alert">
+    {{ config.error() }} <button type="button" (click)="config.load()">Retry configuration</button>
+  </div>
+}
 @if (!online()) {
   <div class="connectivity-banner" role="status">
     <app-icon name="alert"></app-icon>

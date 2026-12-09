@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { AvatarComponent } from '../../shared/avatar.component';
+import { InstallService } from '../../core/install.service';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -16,6 +17,7 @@ export class ProfileComponent {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly ui = inject(UiService);
+  protected readonly install = inject(InstallService);
   protected readonly seed = this.auth.user?.avatar_seed ?? '';
   protected readonly styles = ['notionists', 'lorelei', 'adventurer', 'bottts'];
   protected readonly passwordError = signal('');

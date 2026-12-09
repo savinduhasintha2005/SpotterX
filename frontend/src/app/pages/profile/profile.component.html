@@ -58,3 +58,17 @@
     </button>
   </form>
 </section>
+<section class="panel">
+  <h2>Install and updates</h2>
+  @if (install.installed()) {
+    <p>Running as an installed app.</p>
+  } @else if (install.offer()) {
+    <button class="button" (click)="install.prompt()">Install SpotterX</button>
+  } @else {
+    <p>Check your browser menu for an install or Add to Home Screen option.</p>
+  }
+  <p>
+    Reload while online to get the latest version. Viewing and saving gym records requires a
+    connection.
+  </p>
+</section>
