@@ -1,1 +1,145 @@
-<p>exercise-packs works!</p>
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">A STARTING POINT FOR EVERY SESSION</span>
+    <h1>Exercise packs<span class="lime">.</span></h1>
+    <p>
+      {{
+        auth.user?.role === "owner"
+          ? "Pick a category, customize a lineup and share it with your coaches."
+          : "Choose a gym or starter pack, then tailor it to your member."
+      }}
+    </p>
+  </div>
+  <button
+    *ngIf="auth.user?.role === 'owner'"
+    class="button primary"
+    (click)="openEditor()"
+  >
+    <app-icon name="plus"></app-icon>Create pack
+  </button>
+</div>
+<div *ngIf="loading" class="loading-state">
+  <span class="spinner"></span>Loading exercise packs…
+</div>
+<section *ngIf="failed" class="panel empty-state">
+  <app-icon name="alert"></app-icon>
+  <h3>Exercise packs unavailable</h3>
+  <button type="button" class="button primary" (click)="load()">
+    Try again
+  </button>
+</section>
+<app-exercise-pack-picker
+  *ngIf="!loading && !failed"
+  [packs]="packs"
+  [manage]="auth.user?.role === 'owner'"
+  [actionLabel]="auth.user?.role === 'owner' ? 'Customize copy' : 'Use pack'"
+  (chosen)="choose($event)"
+  (edited)="openEditor($event, true)"
+></app-exercise-pack-picker>
+<div
+  *ngIf="showEditor"
+  class="modal-backdrop"
+  (click)="!saving && (showEditor = false)"
+>
+  <section
+    class="modal wide"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pack-editor-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">MAKE IT YOUR GYM'S</span>
+        <h2 id="pack-editor-title" style="margin-top: 8px">
+          {{ editingId ? "Edit exercise pack" : "Customize exercise pack" }}
+        </h2>
+        <p>
+          Save a reusable lineup. Coaches personalize it before assigning a
+          workout.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Close pack editor"
+        (click)="showEditor = false"
+        [disabled]="saving"
+      >
+        <app-icon name="close"></app-icon>
+      </button>
+    </div>
+    <form #packEditor="ngForm" (ngSubmit)="packEditor.valid && save()">
+      <fieldset [disabled]="saving" class="workout-fields">
+        <div class="form-grid" style="margin-bottom: 22px">
+          <label
+            >Pack title<input
+              name="title"
+              [(ngModel)]="form.title"
+              required
+              minlength="2"
+              maxlength="100"
+              placeholder="e.g. Strength foundations"
+          /></label>
+          <label
+            >Category<input
+              aria-label="Category"
+              name="category"
+              [(ngModel)]="form.category"
+              list="pack-categories"
+              required
+              minlength="2"
+              maxlength="30" /><datalist id="pack-categories">
+              <option
+                *ngFor="let category of categories"
+                [value]="category"
+              ></option></datalist
+          ></label>
+          <label
+            >Estimated duration (minutes)<input
+              name="duration"
+              type="number"
+              [(ngModel)]="form.duration_minutes"
+              required
+              min="5"
+              max="240"
+          /></label>
+          <label
+            >Pack notes<textarea
+              name="notes"
+              [(ngModel)]="form.notes"
+              rows="2"
+              maxlength="2000"
+              placeholder="Equipment, focus and coaching notes…"
+            ></textarea>
+          </label>
+        </div>
+        <app-exercise-editor
+          [exercises]="form.exercises"
+          [disabled]="saving"
+        ></app-exercise-editor>
+      </fieldset>
+      <p class="field-hint" style="margin-top: 18px">
+        Saving a pack makes it available to coaches in this branch. Assigned
+        workouts keep their own exercise details.
+      </p>
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="button secondary"
+          (click)="showEditor = false"
+          [disabled]="saving"
+        >
+          Cancel</button
+        ><button
+          type="submit"
+          class="button primary"
+          [disabled]="!packEditor.valid || saving"
+        >
+          {{ saving ? "Saving…" : "Save pack"
+          }}<app-icon name="check"></app-icon>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
