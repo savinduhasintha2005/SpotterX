@@ -1,6 +1,8 @@
 from datetime import date
 from pydantic import Field
+
 from backend.schemas.common import FormSchema
+
 
 class ExerciseForm(FormSchema):
     name: str = Field(min_length=2, max_length=100)
@@ -9,6 +11,7 @@ class ExerciseForm(FormSchema):
     reps: str = Field(min_length=1, max_length=30)
     rest_seconds: int = Field(default=60, ge=0, le=600)
     instructions: str = Field(default="", max_length=1000)
+
 
 class ExercisePackForm(FormSchema):
     title: str = Field(min_length=2, max_length=100)
