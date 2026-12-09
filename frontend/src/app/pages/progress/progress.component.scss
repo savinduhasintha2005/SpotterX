@@ -13,3 +13,19 @@ td {
 th {
   color: var(--muted);
 }
+
+.history-chart {
+  overflow-x: auto;
+}
+.panel {
+  min-width: 0;
+}
+.button {
+  margin-top: 1rem;
+}
+@media (max-width: 480px) {
+  th,
+  td {
+    padding: 8px 4px;
+  }
+}
