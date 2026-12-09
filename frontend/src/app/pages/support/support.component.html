@@ -1,1 +1,94 @@
-<p>support works!</p>
+<header class="page-heading">
+  <div>
+    <h1>Help &amp; Support<span class="lime">.</span></h1>
+    <p>Send a support request and track replies</p>
+  </div>
+</header>
+
+<article class="panel">
+  <h2>New Support Request</h2>
+  <form (ngSubmit)="submitTicket()" class="stack">
+    <label>
+      <span>Subject</span>
+      <input
+        type="text"
+        name="subject"
+        [(ngModel)]="subject"
+        placeholder="Brief summary of your issue"
+        [disabled]="busy()"
+      />
+    </label>
+    <label>
+      <span>Message</span>
+      <textarea
+        name="message"
+        rows="3"
+        [(ngModel)]="message"
+        placeholder="Describe what you need help with..."
+        [disabled]="busy()"
+      ></textarea>
+    </label>
+    @if (submitError()) {
+      <p class="error-text">{{ submitError() }}</p>
+    }
+    <div>
+      <button type="submit" class="btn-primary" [disabled]="busy()">
+        {{ busy() ? 'Sending...' : 'Send request' }}
+      </button>
+    </div>
+  </form>
+</article>
+
+@if (loading()) {
+  <article class="panel">
+    <p>Loading support conversations...</p>
+  </article>
+} @else if (error()) {
+  <article class="panel">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn-secondary" (click)="loadTickets()">Try again</button>
+  </article>
+} @else if (tickets().length === 0) {
+  <article class="panel">
+    <h2>No support requests yet</h2>
+    <p>Your support conversations and replies will appear here.</p>
+  </article>
+} @else {
+  <div class="stack">
+    @for (ticket of tickets(); track ticket.id) {
+      <article class="panel">
+        <div class="panel-row">
+          <h2>{{ ticket.subject }}</h2>
+          <span class="badge">{{ ticket.status }}</span>
+        </div>
+        <p>{{ ticket.message }}</p>
+        <time [attr.datetime]="ticket.created_at">{{ ticket.created_at | date: 'medium' }}</time>
+
+        @if (ticket.replies?.length) {
+          <div class="stack" style="margin-top: 1rem;">
+            @for (reply of ticket.replies; track reply.id) {
+              <div class="reply-item">
+                <strong>{{ reply.sender_name || 'Support' }}</strong>
+                <p>{{ reply.message }}</p>
+                <time [attr.datetime]="reply.created_at">{{ reply.created_at | date: 'medium' }}</time>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="panel-row" style="margin-top: 1rem;">
+          <input
+            type="text"
+            [(ngModel)]="replyDrafts[ticket.id]"
+            [name]="'reply-' + ticket.id"
+            placeholder="Write a reply..."
+            [disabled]="busy()"
+          />
+          <button type="button" class="btn-secondary" [disabled]="busy()" (click)="sendReply(ticket)">
+            Reply
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+}
