@@ -49,6 +49,7 @@ export class SidebarComponent {
           { label: 'Memberships', icon: 'card', path: '/memberships' },
           { label: 'Payments', icon: 'wallet', path: '/payments' },
           { label: 'Attendance', icon: 'calendar', path: '/attendance' },
+          { label: 'Member Progress', icon: 'chart', path: '/progress' },
           { label: 'Reports', icon: 'chart' },
           notifications,
         ];
