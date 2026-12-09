@@ -105,6 +105,14 @@ export const workspaceRoutes: Routes = [
             (page) => page.BillingComponent,
           ),
       },
+      {
+        path: 'workouts',
+        data: { roles: ['coach', 'member'] },
+        loadComponent: () =>
+          import('../pages/workouts/workouts.component').then(
+            (page) => page.WorkoutsComponent,
+          ),
+      },
     ],
   },
 ];
