@@ -16,6 +16,7 @@ from backend.routers.CoachRouter import router as coach_router
 from backend.routers.DashboardRouter import router as dashboard_router
 from backend.routers.FitnessProgressRouter import router as progress_router
 from backend.routers.ExercisePackRouter import router as exercise_pack_router
+from backend.routers.FitnessProgressRouter import router as fitness_progress_router
 from backend.routers.GymRouter import router as gym_router
 from backend.routers.MemberRouter import router as member_router
 from backend.routers.MembershipRouter import router as membership_router
@@ -74,6 +75,7 @@ feature_routers = (
     coach_router,
     dashboard_router,
     exercise_pack_router,
+    fitness_progress_router,
     payment_router,
     platform_router,
     membership_router,
