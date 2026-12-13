@@ -162,6 +162,18 @@ export const workspaceRoutes: Routes = [
           import('../pages/progress/progress.component').then((page) => page.ProgressComponent),
       },
       {
+        path: 'workouts',
+        data: { roles: ['owner', 'coach', 'member'] },
+        loadComponent: () =>
+          import('../pages/workouts/workouts.component').then((page) => page.WorkoutsComponent),
+      },
+      {
+        path: 'workouts/:id',
+        data: { roles: ['owner', 'coach', 'member'] },
+        loadComponent: () =>
+          import('../pages/workouts/workouts.component').then((page) => page.WorkoutsComponent),
+      },
+      {
         path: 'memberships',
         data: { roles: ['owner', 'member'] },
         loadComponent: () =>
