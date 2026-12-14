@@ -189,6 +189,22 @@ export const workspaceRoutes: Routes = [
             (page) => page.BillingComponent,
           ),
       },
+      {
+        path: 'exercise-packs',
+        data: { roles: ['owner', 'coach'] },
+        loadComponent: () =>
+          import('../pages/exercise-packs/exercise-packs.component').then(
+            (page) => page.ExercisePacksComponent,
+          ),
+      },
+      {
+        path: 'exercises',
+        data: { roles: ['owner', 'coach', 'member'] },
+        loadComponent: () =>
+          import('../pages/exercises/exercises.component').then(
+            (page) => page.ExercisesComponent,
+          ),
+      },
     ],
   },
 ];
