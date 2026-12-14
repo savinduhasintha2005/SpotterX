@@ -4,12 +4,12 @@
   [class.large]="size === 'large'"
 >
   <img
-    *ngIf="seed && !failed; else letters"
+    *ngIf="seed && !failed(); else letters"
     [src]="avatars.url(seed, avatarStyle)"
     [alt]="name + ' avatar'"
-    loading="lazy"
+    (load)="finished()"
     referrerpolicy="no-referrer"
-    (error)="failed = true"
+    (error)="finished(); failed.set(true)"
   />
   <ng-template #letters>{{ initials(name) }}</ng-template>
 </span>

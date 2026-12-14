@@ -1,0 +1,60 @@
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.workouts-layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
+.workout-list-panel,.workout-detail-panel,.exercise-stack,.sets-list,.exercise-card{display:flex;flex-direction:column}
+.workout-list-panel{gap:14px}
+.workout-detail-panel{gap:18px}
+.exercise-stack{gap:16px}
+.sets-list{gap:10px}
+.filter-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.compact-loading{padding:36px 0}
+.workout-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.workout-list-item{width:100%;text-align:left;background:#0d1519;border:1px solid var(--line);border-radius:10px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,background .15s}
+.workout-list-item:hover{border-color:#3f5058;background:#131e24}
+.workout-list-item.active{border-color:var(--lime);background:#14221b}
+.list-item-top,.list-item-meta,.list-item-sub,.detail-header,.progress-summary,.exercise-head{display:flex;justify-content:space-between;gap:10px}
+.list-item-top,.progress-summary{align-items:center}
+.list-item-meta,.list-item-sub,.progress-summary,.exercise-instructions{font-size:11px;color:var(--muted)}
+.detail-header,.exercise-head{align-items:flex-start;flex-wrap:wrap;gap:16px}
+.detail-badges,.exercise-targets{display:flex;flex-wrap:wrap;gap:8px}
+.detail-badges{align-items:center;margin-bottom:10px}
+.detail-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12px;color:var(--muted)}
+.detail-meta span,.notice-banner,.set-error-text{display:inline-flex;align-items:center;gap:8px}
+.detail-meta app-icon{width:15px;height:15px;color:var(--lime)}
+.completion-box{min-width:240px;background:#0c1418;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.progress-summary strong{color:var(--lime);font-size:13px}
+.progress-track{height:6px;border-radius:999px;background:#1d2930;overflow:hidden}
+.progress-fill{height:100%;background:var(--lime);transition:width .2s ease}
+.workout-notes{background:#0d161b;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:12px;color:#cfd8dc}
+.notice-banner{display:flex;padding:11px 14px;border-radius:8px;font-size:12px;border:1px solid var(--line)}
+.notice-banner app-icon{width:18px;height:18px;flex-shrink:0}
+.notice-banner.success{background:#182b18;border-color:#2f5425;color:#b4ec5a}
+.notice-banner.warn{background:#2e2412;border-color:#5a441b;color:#e6b958}
+.notice-banner.muted-banner{background:#121c21;color:var(--muted)}
+.exercise-card{background:#0d1519;border:1px solid var(--line);border-radius:11px;padding:18px;gap:12px}
+.exercise-head h3{margin-top:4px}
+.target-pill{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid #303d44;background:#131e24;color:#d6e0e4}
+.saved-pill{border-color:#2f5425;color:#b4ec5a}
+.set-row{display:grid;grid-template-columns:minmax(110px,140px) repeat(2,minmax(110px,1fr)) auto;gap:12px;align-items:end;padding:12px;border-radius:8px;border:1px solid #222e35;background:#091014}
+.set-row.set-saved{border-color:#2a4923}
+.set-row.set-error{border-color:#7c3539;background:#1a1114}
+.set-label{display:flex;flex-direction:column;gap:3px;padding-bottom:6px}
+.set-label span,.set-error-text{font-size:11px}
+.set-field input{min-height:44px;font-size:1rem}
+.set-field input:user-invalid{border-color:var(--red)}
+.set-actions,.set-readonly-status{display:flex;align-items:center}
+.set-readonly-status{padding-bottom:8px}
+.set-error-text{grid-column:1 / -1;color:var(--red)}
+.set-error-text app-icon{width:15px;height:15px;flex-shrink:0}
+@media(max-width:960px){.workouts-layout{grid-template-columns:1fr}}
+@media(max-width:680px){.set-row{grid-template-columns:repeat(2,minmax(0,1fr))}.set-label,.set-actions,.set-readonly-status{grid-column:1 / -1}.completion-box{width:100%}}

@@ -185,6 +185,86 @@
         All plans</button
       ><button
         [class.selected]="filter === 'completed'"
+    <span class="eyebrow">CONSISTENCY BUILDS STRENGTH</span>
+    <h1>
+      {{ isMember ? 'My workout schedule' : 'Workout sessions' }}<span class="lime">.</span>
+    </h1>
+    <p>
+      {{
+        isMember
+          ? 'Review planned targets, log each set as you train, and complete your session.'
+          : 'Inspect member workout plans, logged sets, and completed training history.'
+      }}
+    </p>
+  </div>
+  <div class="heading-actions">
+    <a class="button secondary" routerLink="/calendar">
+      <app-icon name="calendar"></app-icon>Calendar
+    </a>
+    <a class="button secondary" routerLink="/progress">
+      <app-icon name="chart"></app-icon>Progress
+    </a>
+  </div>
+</div>
+
+<div class="visually-hidden" role="status" aria-live="polite">
+  {{ statusAnnouncement }}
+</div>
+
+<section class="panel access-error-panel" *ngIf="accessError" role="alert">
+  <div class="empty-state compact">
+    <app-icon name="alert"></app-icon>
+    <h3>We couldn’t open this workout</h3>
+    <p>{{ accessError }}</p>
+    <a class="button secondary small" routerLink="/workouts">Back to workouts</a>
+  </div>
+</section>
+
+<div class="workouts-layout" *ngIf="!accessError">
+  <!-- Left column: Workout list & history filters -->
+  <aside class="panel workout-list-panel" aria-label="Workout schedule list">
+    <search class="workout-search">
+      <label class="visually-hidden" for="workout-search-input">Search workouts</label>
+      <div class="input-icon">
+        <app-icon name="search"></app-icon>
+        <input
+          id="workout-search-input"
+          name="workout_search"
+          type="search"
+          [(ngModel)]="search"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Search workouts…"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+      </div>
+    </search>
+
+    <div class="filter-tabs" role="group" aria-label="Workout status filter">
+      <button
+        type="button"
+        class="button small"
+        [class.primary]="filter === 'all'"
+        [class.secondary]="filter !== 'all'"
+        (click)="setFilter('all')"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="button small"
+        [class.primary]="filter === 'upcoming'"
+        [class.secondary]="filter !== 'upcoming'"
+        (click)="setFilter('upcoming')"
+      >
+        Upcoming
+      </button>
+      <button
+        type="button"
+        class="button small"
+        [class.primary]="filter === 'completed'"
+        [class.secondary]="filter !== 'completed'"
         (click)="setFilter('completed')"
       >
         Completed
@@ -536,3 +616,262 @@
     (chosen)="applyPack($event)"
   ></app-exercise-pack-picker>
 </dialog>
+
+    <div *ngIf="loading" class="loading-state compact-loading">
+      <span class="spinner"></span>Loading workouts…
+    </div>
+
+    <div *ngIf="!loading && !workouts.length" class="empty-state compact">
+      No workouts match this view yet.
+    </div>
+
+    <ul class="workout-list" *ngIf="!loading && workouts.length">
+      <li *ngFor="let item of workouts">
+        <button
+          type="button"
+          class="workout-list-item"
+          [class.active]="selected?.id === item.id"
+          [attr.aria-current]="selected?.id === item.id ? 'true' : null"
+          (click)="selectWorkout(item)"
+        >
+          <div class="list-item-top">
+            <strong>{{ item.title }}</strong>
+            <span
+              class="badge"
+              [class.green]="item.completed"
+              [class.amber]="!item.completed && item.started"
+              [class.gray]="!item.completed && !item.started"
+            >
+              {{ item.completed ? 'Completed' : item.started ? 'In progress' : 'Planned' }}
+            </span>
+          </div>
+          <div class="list-item-meta">
+            <span>{{ item.scheduled_date | date: 'EEE, dd MMM yyyy' }}</span>
+            <span>{{ item.completed_sets.length }}/{{ item.total_sets }} sets</span>
+          </div>
+          <div class="list-item-sub" *ngIf="!isMember">
+            <span>{{ item.member_name }}</span>
+          </div>
+        </button>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Right column: Selected workout detail & set logger -->
+  <section class="panel workout-detail-panel" aria-label="Workout session details">
+    <div *ngIf="detailLoading" class="loading-state">
+      <span class="spinner"></span>Loading workout details…
+    </div>
+
+    <div *ngIf="!detailLoading && !selected" class="empty-state">
+      <app-icon name="dumbbell"></app-icon>
+      <h3>Select a workout</h3>
+      <p>Choose a scheduled or completed workout from the list to view targets and logged sets.</p>
+    </div>
+
+    <ng-container *ngIf="!detailLoading && selected as workout">
+      <div class="detail-header">
+        <div>
+          <div class="detail-badges">
+            <span class="badge blue">{{ workout.category }}</span>
+            <app-status [status]="selectedStatusBadge"></app-status>
+          </div>
+          <h2>{{ workout.title }}</h2>
+          <p class="detail-meta">
+            <span><app-icon name="calendar"></app-icon>{{ workout.scheduled_date | date: 'EEE, dd MMM yyyy' }}</span>
+            <span><app-icon name="clock"></app-icon>{{ workout.duration_minutes }} min</span>
+            <span><app-icon name="user"></app-icon>Coach {{ workout.coach_name }}</span>
+          </p>
+        </div>
+
+        <div class="completion-box" *ngIf="isMember">
+          <div class="progress-summary">
+            <span>{{ savedSetsCount }} of {{ requiredSets }} sets logged</span>
+            <strong>{{ completionPercent }}%</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" [style.width.%]="completionPercent"></div>
+          </div>
+          <button
+            type="button"
+            class="button primary"
+            [disabled]="!canComplete"
+            (click)="completeWorkout()"
+          >
+            <app-icon name="check-circle"></app-icon>
+            {{
+              workout.completed
+                ? 'Workout completed'
+                : completing
+                  ? 'Completing…'
+                  : 'Complete workout'
+            }}
+          </button>
+        </div>
+      </div>
+
+      <p class="workout-notes" *ngIf="workout.notes">
+        {{ workout.notes }}
+      </p>
+
+      <!-- State notices for read-only / future / past workouts -->
+      <div class="notice-banner success" *ngIf="workout.completed" role="status">
+        <app-icon name="check-circle"></app-icon>
+        <span>
+          This workout is complete. Saved sets below are preserved in your training history.
+        </span>
+      </div>
+
+      <div class="notice-banner warn" *ngIf="isMember && isFutureSelected" role="status">
+        <app-icon name="alert"></app-icon>
+        <span>
+          Scheduled for {{ workout.scheduled_date | date: 'dd MMM yyyy' }}. Set logging opens on the scheduled day.
+        </span>
+      </div>
+
+      <div class="notice-banner muted-banner" *ngIf="isMember && isPastUnfinished" role="status">
+        <app-icon name="clock"></app-icon>
+        <span>
+          Past scheduled session ({{ workout.scheduled_date | date: 'dd MMM yyyy' }}) — read-only view.
+        </span>
+      </div>
+
+      <div class="notice-banner muted-banner" *ngIf="!isMember" role="status">
+        <app-icon name="eye"></app-icon>
+        <span>Viewing {{ workout.member_name }}’s session in read-only mode.</span>
+      </div>
+
+      <div class="empty-state compact" *ngIf="!workout.exercises.length">
+        No exercises have been assigned to this workout plan yet.
+      </div>
+
+      <!-- Exercise cards with planned targets & per-set logging forms -->
+      <div class="exercise-stack" *ngIf="workout.exercises.length">
+        <article class="exercise-card" *ngFor="let exercise of workout.exercises; let exIdx = index">
+          <div class="exercise-head">
+            <div>
+              <span class="eyebrow">EXERCISE {{ exIdx + 1 }}</span>
+              <h3>{{ exercise.name }}</h3>
+            </div>
+            <div class="exercise-targets">
+              <span class="target-pill">
+                Target: {{ exercise.sets }} × {{ exercise.reps }}
+              </span>
+              <span class="target-pill">
+                Rest: {{ exercise.rest_seconds }}s
+              </span>
+              <span class="target-pill saved-pill">
+                {{ savedCountForExercise(exercise) }}/{{ exercise.sets }} saved
+              </span>
+            </div>
+          </div>
+
+          <p class="exercise-instructions" *ngIf="exercise.instructions">
+            {{ exercise.instructions }}
+          </p>
+
+          <div class="sets-list">
+            <form
+              *ngFor="let setNum of setNumbers(exercise.sets)"
+              class="set-row"
+              [class.set-saved]="draftFor(exercise.id, setNum).saved"
+              [class.set-error]="draftFor(exercise.id, setNum).error"
+              [attr.aria-label]="exercise.name + ' set ' + setNum"
+              (ngSubmit)="saveSet(exercise, setNum)"
+            >
+              <div class="set-label">
+                <strong>Set {{ setNum }}</strong>
+                <span class="muted">Goal: {{ exercise.reps }}</span>
+              </div>
+
+              <div class="set-field">
+                <label [for]="'reps-' + (exercise.id || exIdx) + '-' + setNum">
+                  Actual reps
+                </label>
+                <input
+                  [id]="'reps-' + (exercise.id || exIdx) + '-' + setNum"
+                  [name]="'reps_' + (exercise.id || exIdx) + '_' + setNum"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="200"
+                  required
+                  [disabled]="!canLogSelected || draftFor(exercise.id, setNum).saving"
+                  [attr.aria-invalid]="draftFor(exercise.id, setNum).error ? 'true' : 'false'"
+                  [attr.aria-describedby]="
+                    draftFor(exercise.id, setNum).error
+                      ? 'err-' + (exercise.id || exIdx) + '-' + setNum
+                      : null
+                  "
+                  [(ngModel)]="draftFor(exercise.id, setNum).reps"
+                  (ngModelChange)="clearSetError(exercise.id, setNum)"
+                />
+              </div>
+
+              <div class="set-field">
+                <label [for]="'weight-' + (exercise.id || exIdx) + '-' + setNum">
+                  Weight (kg)
+                </label>
+                <input
+                  [id]="'weight-' + (exercise.id || exIdx) + '-' + setNum"
+                  [name]="'weight_' + (exercise.id || exIdx) + '_' + setNum"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  max="600"
+                  step="0.5"
+                  [disabled]="!canLogSelected || draftFor(exercise.id, setNum).saving"
+                  [(ngModel)]="draftFor(exercise.id, setNum).weight"
+                  (ngModelChange)="clearSetError(exercise.id, setNum)"
+                />
+              </div>
+
+              <div class="set-actions" *ngIf="canLogSelected">
+                <button
+                  type="submit"
+                  class="button small"
+                  [class.primary]="!draftFor(exercise.id, setNum).saved"
+                  [class.secondary]="draftFor(exercise.id, setNum).saved"
+                  [disabled]="draftFor(exercise.id, setNum).saving"
+                >
+                  <app-icon
+                    [name]="draftFor(exercise.id, setNum).saved ? 'check' : 'check-circle'"
+                  ></app-icon>
+                  {{
+                    draftFor(exercise.id, setNum).saving
+                      ? 'Saving…'
+                      : draftFor(exercise.id, setNum).error
+                        ? 'Retry save'
+                        : draftFor(exercise.id, setNum).saved
+                          ? 'Update set'
+                          : 'Save set'
+                  }}
+                </button>
+              </div>
+
+              <div class="set-readonly-status" *ngIf="!canLogSelected">
+                <span
+                  class="badge"
+                  [class.green]="draftFor(exercise.id, setNum).saved"
+                  [class.gray]="!draftFor(exercise.id, setNum).saved"
+                >
+                  {{ draftFor(exercise.id, setNum).saved ? 'Saved' : 'Not logged' }}
+                </span>
+              </div>
+
+              <div
+                *ngIf="draftFor(exercise.id, setNum).error"
+                [id]="'err-' + (exercise.id || exIdx) + '-' + setNum"
+                class="set-error-text"
+                role="alert"
+              >
+                <app-icon name="alert"></app-icon>
+                <span>{{ draftFor(exercise.id, setNum).error }}</span>
+              </div>
+            </form>
+          </div>
+        </article>
+      </div>
+    </ng-container>
+  </section>
+</div>

@@ -2,12 +2,20 @@
   <h1>My profile<span class="lime">.</span></h1>
 </header>
 <section class="panel">
+  <app-avatar [seed]="seed" [avatarStyle]="form.avatar_style" [name]="form.name" size="large" />
   <p>{{ email }}</p>
   <form #profileForm="ngForm" class="form-stack" (ngSubmit)="profileForm.valid && save()">
     <label
       >Name<input name="name" [(ngModel)]="form.name" required minlength="2" maxlength="100"
     /></label>
     <label>Phone<input name="phone" type="tel" [(ngModel)]="form.phone" maxlength="25" /></label>
+    <label
+      >Avatar style<select name="avatarStyle" [(ngModel)]="form.avatar_style">
+        @for (style of styles; track style) {
+          <option [value]="style">{{ style }}</option>
+        }
+      </select></label
+    >
     @if (error()) {
       <p class="profile-error" role="alert">{{ error() }}</p>
     }
@@ -15,4 +23,52 @@
       Save profile
     </button>
   </form>
+</section>
+<section class="panel">
+  <h2>Change password</h2>
+  <form
+    #passwordForm="ngForm"
+    class="form-stack"
+    (ngSubmit)="passwordForm.valid && changePassword()"
+  >
+    <label
+      >Current password<input
+        type="password"
+        name="current"
+        autocomplete="current-password"
+        required
+        [(ngModel)]="passwords.current_password"
+    /></label>
+    <label
+      >New password<input
+        type="password"
+        name="next"
+        autocomplete="new-password"
+        required
+        minlength="12"
+        maxlength="72"
+        [(ngModel)]="passwords.password"
+    /></label>
+    <small>Use at least 12 characters, including a letter and a number, up to 72 bytes.</small>
+    @if (passwordError()) {
+      <p role="alert">{{ passwordError() }}</p>
+    }
+    <button class="button primary" [disabled]="passwordForm.invalid || changing()">
+      Change password
+    </button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Install and updates</h2>
+  @if (install.installed()) {
+    <p>Running as an installed app.</p>
+  } @else if (install.offer()) {
+    <button class="button" (click)="install.prompt()">Install SpotterX</button>
+  } @else {
+    <p>Check your browser menu for an install or Add to Home Screen option.</p>
+  }
+  <p>
+    Reload while online to get the latest version. Viewing and saving gym records requires a
+    connection.
+  </p>
 </section>
