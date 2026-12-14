@@ -19,3 +19,11 @@ class ExercisePackForm(FormSchema):
     duration_minutes: int = Field(default=50, ge=5, le=240)
     notes: str = Field(default="", max_length=2000)
     exercises: list[ExerciseForm] = Field(min_length=1, max_length=30)
+
+class WorkoutForm(ExercisePackForm):
+    member_id: int = Field(gt=0)
+    scheduled_date: date
+
+class CopyWorkoutForm(FormSchema):
+    member_id: int = Field(gt=0)
+    scheduled_date: date

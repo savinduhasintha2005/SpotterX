@@ -1,1 +1,47 @@
-<p>reports works!</p>
+<header class="page-heading">
+  <div>
+    <h1>Reports<span class="lime">.</span></h1>
+    <p>Export branch-scoped records as CSV</p>
+  </div>
+</header>
+
+<article class="panel">
+  <h2>Export Settings</h2>
+  <form (ngSubmit)="exportCsv()" class="stack">
+    <label>
+      <span>Report Type</span>
+      <select name="reportKind" [(ngModel)]="reportKind" [disabled]="loading()">
+        <option value="payments">Payments</option>
+        <option value="members">Members</option>
+        <option value="attendance">Attendance</option>
+      </select>
+    </label>
+
+    <div class="panel-row">
+      <label>
+        <span>From Date</span>
+        <input type="date" name="fromDate" [(ngModel)]="fromDate" [disabled]="loading()" />
+      </label>
+      <label>
+        <span>To Date</span>
+        <input type="date" name="toDate" [(ngModel)]="toDate" [disabled]="loading()" />
+      </label>
+    </div>
+
+    @if (error()) {
+      <p class="error-text">{{ error() }}</p>
+    }
+    @if (emptyMessage()) {
+      <p>{{ emptyMessage() }}</p>
+    }
+    @if (exportedCount() !== null) {
+      <p>Exported {{ exportedCount() }} record{{ exportedCount() === 1 ? '' : 's' }} to CSV.</p>
+    }
+
+    <div>
+      <button type="submit" class="btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Exporting...' : 'Export CSV' }}
+      </button>
+    </div>
+  </form>
+</article>

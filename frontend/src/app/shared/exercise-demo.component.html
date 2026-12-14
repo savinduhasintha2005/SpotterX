@@ -1,0 +1,275 @@
+<figure class="movement-demo" *ngIf="demo; else unavailable">
+  <div class="demo-heading">
+    <span class="demo-label">{{
+      demo.animation
+        ? "MOVEMENT DEMO"
+        : demo.motionId
+          ? "3D MOVEMENT"
+          : "EXERCISE GUIDE"
+    }}</span
+    ><span>{{ demo.equipment }}</span>
+  </div>
+  <button
+    *ngIf="demo.animation || demo.motionId"
+    class="demo-stage"
+    type="button"
+    (click)="open()"
+    [attr.aria-label]="
+      'View ' + demo.name + (demo.animation ? ' animation' : ' 3D animation')
+    "
+  >
+    <img
+      *ngIf="demo.poster && !imageFailed"
+      [src]="demo.poster"
+      width="480"
+      height="400"
+      loading="lazy"
+      decoding="async"
+      [alt]="demo.name + ': primary muscles ' + demo.primary"
+      (error)="imageFailed = true"
+    />
+    <span *ngIf="!demo.poster || imageFailed" class="poster-fallback"
+      ><app-icon name="dumbbell"></app-icon>{{ demo.name }}</span
+    >
+    <span class="demo-enlarge"
+      ><app-icon name="play"></app-icon>View
+      {{ demo.animation ? "animation" : "movement" }}</span
+    >
+  </button>
+  <figcaption>
+    <strong>{{ demo.name }}</strong>
+    <div class="muscle-summary">
+      <span class="muscle-title"
+        ><i class="primary-dot"></i>PRIMARY MUSCLES</span
+      ><b>{{ demo.primary | titlecase }}</b>
+    </div>
+    <div class="muscle-summary" *ngIf="demo.secondary.length">
+      <span class="muscle-title"
+        ><i class="secondary-dot"></i>SUPPORTING MUSCLES</span
+      ><span>{{ demo.secondary.join(" · ") | titlecase }}</span>
+    </div>
+    <button
+      *ngIf="!compact && demo.animation && demo.motionId"
+      type="button"
+      class="button secondary small alternate-preview"
+      [attr.aria-label]="'View ' + demo.name + ' 3D animation'"
+      (click)="open('3d')"
+    >
+      View 3D movement
+    </button>
+    <p class="animation-note" *ngIf="!demo.animation && !demo.motionId">
+      Animation not available for this variation.
+    </p>
+    <details *ngIf="!compact && demo.instructions.length">
+      <summary>How to perform</summary>
+      <ol>
+        <li *ngFor="let step of demo.instructions">{{ step }}</li>
+      </ol>
+      <a [href]="demo.sourceUrl" target="_blank" rel="noopener">{{
+        demo.source
+      }}</a>
+    </details>
+  </figcaption>
+</figure>
+<ng-template #unavailable>
+  <div class="demo-unavailable">
+    <span *ngIf="loading" class="spinner"></span>
+    <app-icon *ngIf="!loading" name="dumbbell"></app-icon>
+    <strong>{{
+      loading
+        ? "Loading exercise guide…"
+        : loadFailed
+          ? "Exercise library unavailable"
+          : "Coach-led exercise"
+    }}</strong>
+    <span *ngIf="!loading">{{
+      loadFailed
+        ? "Check your connection and try again."
+        : "Follow your coach’s exercise guidance."
+    }}</span>
+    <button
+      *ngIf="loadFailed"
+      type="button"
+      class="button secondary small"
+      (click)="load()"
+    >
+      Try again
+    </button>
+  </div>
+</ng-template>
+
+<dialog
+  #viewer
+  class="demo-dialog"
+  [attr.aria-label]="(demo?.name || 'Exercise') + ' movement demonstration'"
+  (click)="closeFromBackdrop($event)"
+  (close)="onClosed()"
+>
+  <div class="demo-dialog-content">
+    <div class="demo-dialog-heading">
+      <div>
+        <span class="demo-label">LEARN THE MOVEMENT</span>
+        <h2>{{ demo?.name }}</h2>
+        <p>{{ demo?.equipment }}</p>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        autofocus
+        (click)="close()"
+        aria-label="Close movement demo"
+      >
+        <app-icon name="close"></app-icon>
+      </button>
+    </div>
+    <div class="stage-wrap">
+      <div
+        #stage
+        class="live-stage"
+        [hidden]="previewKind !== '3d'"
+        [class.hidden]="renderFailed"
+      ></div>
+      <div class="animation-stage" *ngIf="previewKind === 'animation'">
+        <img
+          *ngIf="
+            expanded && animationPlaying && demo?.animation && !animationFailed
+          "
+          [src]="demo!.animation!"
+          width="180"
+          height="180"
+          [alt]="demo!.name + ' movement demonstration'"
+          (error)="animationFailed = true"
+        />
+        <div
+          class="animation-status"
+          *ngIf="!animationPlaying || animationFailed"
+        >
+          <app-icon [name]="animationFailed ? 'alert' : 'play'"></app-icon>
+          <strong>{{
+            animationFailed ? "Animation unavailable" : "Ready to play"
+          }}</strong>
+          <span>{{
+            animationFailed
+              ? "Read the exercise guidance below."
+              : "Select Play animation to view the movement."
+          }}</span>
+        </div>
+      </div>
+      <div *ngIf="preparing" class="stage-status">
+        <span class="spinner"></span>Preparing your 3D preview…
+      </div>
+      <div *ngIf="renderFailed" class="stage-status">
+        <app-icon name="alert"></app-icon><strong>3D preview unavailable</strong
+        ><span
+          >This browser could not start WebGL. Your muscle targets and guidance
+          are shown below.</span
+        >
+      </div>
+      <span
+        *ngIf="previewKind === '3d' && !preparing && !renderFailed"
+        class="orbit-hint"
+        >Drag to rotate</span
+      >
+    </div>
+    <div
+      class="demo-dialog-controls"
+      *ngIf="previewKind === 'animation' && !animationFailed"
+    >
+      <button
+        type="button"
+        class="button secondary small"
+        [attr.aria-pressed]="animationPlaying"
+        (click)="animationPlaying = !animationPlaying"
+      >
+        {{ animationPlaying ? "Stop animation" : "Play animation" }}
+      </button>
+    </div>
+    <div
+      class="demo-dialog-controls"
+      *ngIf="previewKind === '3d' && !preparing && !renderFailed"
+    >
+      <button
+        type="button"
+        class="button secondary small"
+        (click)="toggle()"
+        [disabled]="recording"
+        [attr.aria-pressed]="playing"
+      >
+        {{ playing ? "Ⅱ Pause" : "▶ Play" }}
+      </button>
+      <label
+        >View<select
+          [(ngModel)]="view"
+          (ngModelChange)="changeView()"
+          [disabled]="recording"
+        >
+          <option value="angle">Angle</option>
+          <option value="front">Front</option>
+          <option value="side">Side</option>
+          <option value="back">Back</option>
+        </select></label
+      >
+      <label
+        >Speed<select
+          [(ngModel)]="speed"
+          (ngModelChange)="changeSpeed()"
+          [disabled]="recording"
+        >
+          <option [ngValue]="0.5">0.5×</option>
+          <option [ngValue]="1">1×</option>
+          <option [ngValue]="1.5">1.5×</option>
+        </select></label
+      >
+      <button
+        *ngIf="canRecord"
+        type="button"
+        class="button primary small save-clip"
+        [disabled]="recording"
+        (click)="saveClip()"
+      >
+        <app-icon name="download"></app-icon
+        >{{ recording ? "Saving clip…" : "Save animation" }}
+      </button>
+    </div>
+    <div class="target-panel" *ngIf="demo">
+      <div>
+        <span class="muscle-title"
+          ><i class="primary-dot"></i>PRIMARY MUSCLES</span
+        ><strong>{{ demo.primary | titlecase }}</strong>
+      </div>
+      <div *ngIf="demo.secondary.length">
+        <span class="muscle-title"
+          ><i class="secondary-dot"></i>SUPPORTING MUSCLES</span
+        ><span>{{ demo.secondary.join(" · ") | titlecase }}</span>
+      </div>
+    </div>
+    <div class="movement-instructions" *ngIf="demo && demo.instructions.length">
+      <h3>How to perform</h3>
+      <ol>
+        <li *ngFor="let step of demo.instructions">{{ step }}</li>
+      </ol>
+    </div>
+    <p
+      class="demo-credits"
+      *ngIf="previewKind === 'animation' && demo?.mediaAttribution"
+    >
+      <a href="https://gymvisual.com/" target="_blank" rel="noopener">{{
+        demo!.mediaAttribution
+      }}</a>
+    </p>
+    <p class="demo-credits" *ngIf="previewKind === '3d'">
+      3D motion:
+      <a
+        href="https://github.com/hamedafzali/PixelWizardsGymMotion"
+        target="_blank"
+        rel="noopener"
+        >PixelWizardsGymMotion · MIT</a
+      ><span *ngIf="demo && demo.instructions.length">
+        · Guidance:
+        <a [href]="demo.sourceUrl" target="_blank" rel="noopener">{{
+          demo.source
+        }}</a></span
+      >
+    </p>
+  </div>
+</dialog>

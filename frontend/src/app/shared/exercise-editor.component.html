@@ -1,0 +1,180 @@
+<div class="lineup-heading">
+  <h3>
+    Exercise lineup
+    <span class="lineup-count">/ {{ exercises.length }}</span>
+  </h3>
+  <span class="lineup-hint">Order matters. Build a good flow.</span>
+</div>
+<div
+  class="exercise-editor"
+  *ngFor="let exercise of exercises; let index = index"
+>
+  <div class="exercise-editor-title">
+    <span class="exercise-title-label">
+      <i class="exercise-number">{{ index + 1 }}</i> Exercise {{ index + 1 }}
+    </span>
+    <div class="exercise-actions">
+      <button
+        type="button"
+        class="action-btn"
+        [disabled]="disabled || index === 0"
+        (click)="moveExercise(index, -1)"
+        aria-label="Move exercise up"
+      >
+        <app-icon name="up"></app-icon>
+      </button>
+      <button
+        type="button"
+        class="action-btn"
+        [disabled]="disabled || index === exercises.length - 1"
+        (click)="moveExercise(index, 1)"
+        aria-label="Move exercise down"
+        style="transform: rotate(180deg)"
+      >
+        <app-icon name="up"></app-icon>
+      </button>
+      <button
+        type="button"
+        class="action-btn"
+        [disabled]="disabled || exercises.length === 1"
+        (click)="removeExercise(index)"
+        aria-label="Remove exercise"
+      >
+        <app-icon name="close"></app-icon>
+      </button>
+    </div>
+  </div>
+  <div class="exercise-form-fields">
+    <label>
+      Exercise name
+      <input
+        [name]="controlName(exercise, 'name')"
+        [(ngModel)]="exercise.name"
+        (ngModelChange)="nameChanged(exercise)"
+        required
+        minlength="2"
+        maxlength="100"
+        list="exercise-demo-names"
+        placeholder="e.g. Barbell back squat"
+      />
+    </label>
+    <label>
+      Sets
+      <input
+        [name]="controlName(exercise, 'sets')"
+        type="number"
+        [(ngModel)]="exercise.sets"
+        required
+        min="1"
+        max="10"
+      />
+    </label>
+    <label>
+      Target reps
+      <input
+        [name]="controlName(exercise, 'reps')"
+        [(ngModel)]="exercise.reps"
+        required
+        maxlength="30"
+        placeholder="10–12"
+      />
+    </label>
+    <label>
+      Rest (seconds)
+      <input
+        [name]="controlName(exercise, 'rest')"
+        type="number"
+        [(ngModel)]="exercise.rest_seconds"
+        required
+        min="0"
+        max="600"
+      />
+    </label>
+  </div>
+  <div class="exercise-demo-picker">
+    <div class="exercise-picker-left">
+      <button
+        type="button"
+        class="btn-choose-library"
+        (click)="openLibrary(index)"
+      >
+        <app-icon name="search"></app-icon>Choose from exercise library
+      </button>
+      <p class="library-subtext">
+        Search by muscle or equipment and preview the movement before choosing.
+      </p>
+      <p
+        class="field-hint"
+        *ngIf="exercise.name && !exercise.demo_key && !findDemo(exercise.name)"
+      >
+        Choose a matching exercise from the library, or add your own guidance
+        below.
+      </p>
+      <details class="guidance-toggle" [open]="!!exercise.instructions">
+        <summary>+ Add coaching guidance</summary>
+        <textarea
+          [name]="controlName(exercise, 'instructions')"
+          [(ngModel)]="exercise.instructions"
+          rows="2"
+          maxlength="1000"
+          placeholder="What should your member focus on?"
+        ></textarea>
+      </details>
+    </div>
+    <app-exercise-demo
+      *ngIf="findDemo(exercise.name, exercise.demo_key || '')"
+      [exerciseName]="exercise.name"
+      [demoKey]="exercise.demo_key || ''"
+      [compact]="true"
+    ></app-exercise-demo>
+  </div>
+</div>
+<datalist id="exercise-demo-names">
+  <option *ngFor="let demo of exerciseDemos" [value]="demo.name"></option>
+</datalist>
+<button
+  type="button"
+  class="button secondary"
+  (click)="addExercise()"
+  [disabled]="disabled || exercises.length >= 30"
+>
+  <app-icon name="plus"></app-icon>Add exercise
+</button>
+<button
+  type="button"
+  class="button secondary"
+  style="margin-left: 8px"
+  (click)="openLibrary()"
+  [disabled]="disabled || exercises.length >= 30"
+>
+  <app-icon name="dumbbell"></app-icon>Browse library
+</button>
+<dialog
+  #libraryDialog
+  class="exercise-library-dialog"
+  aria-label="Choose an exercise"
+  (close)="showLibrary = false"
+  (click)="$event.target === libraryDialog && closeLibrary()"
+>
+  <div class="exercise-library-dialog-heading">
+    <div>
+      <span class="eyebrow">BUILD WITH PURPOSE</span>
+      <h2>Choose an exercise</h2>
+      <p>See how it moves and which muscles it trains.</p>
+    </div>
+    <button
+      type="button"
+      class="icon-button"
+      autofocus
+      (click)="closeLibrary()"
+      aria-label="Close exercise library"
+    >
+      <app-icon name="close"></app-icon>
+    </button>
+  </div>
+  <app-exercise-library
+    *ngIf="showLibrary"
+    [selectable]="true"
+    (selected)="chooseExercise($event)"
+  ></app-exercise-library>
+</dialog>
