@@ -1,0 +1,229 @@
+<div class="library-container">
+  <div class="library-heading" *ngIf="!selectable">
+    <span class="eyebrow">EVERY MOVEMENT, IN ONE PLACE.</span>
+    <h1>Exercise library<span class="lime">.</span></h1>
+    <p>
+      Explore exercises, watch demonstrations, and assign to your members. Cover all variations to match their movement and fitness needs.
+    </p>
+  </div>
+
+  <div class="library-overview" *ngIf="!loading && !failed">
+    <div class="overview-stats">
+      <span class="stat-unit"><strong>1,400</strong> <small>exercises</small></span>
+      <span class="stat-unit"><strong>1,324</strong> <small>variations</small></span>
+      <span class="stat-unit"><strong>114</strong> <small>muscle groups</small></span>
+    </div>
+    <div class="target-legend">
+      <span class="legend-item"><i class="dot red"></i> Primary muscle</span>
+      <span class="legend-item"><i class="dot orange"></i> Supporting muscle</span>
+    </div>
+  </div>
+
+  <section class="library-filters panel">
+    <div class="search-input">
+      <app-icon name="search"></app-icon>
+      <input
+        [(ngModel)]="search"
+        (ngModelChange)="applyFilters()"
+        placeholder="Search exercises by name or muscle group..."
+        aria-label="Search exercise library"
+      />
+    </div>
+
+    <div class="library-filter-row">
+      <label>
+        Muscle group
+        <select [(ngModel)]="muscle" (ngModelChange)="applyFilters()">
+          <option value="">All muscles</option>
+          <option *ngFor="let option of muscles" [value]="option">
+            {{ option | titlecase }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Equipment
+        <select [(ngModel)]="equipment" (ngModelChange)="applyFilters()">
+          <option value="">All equipment</option>
+          <option *ngFor="let option of equipmentOptions" [value]="option">
+            {{ option }}
+          </option>
+        </select>
+      </label>
+
+      <label>
+        Movement pattern
+        <select [(ngModel)]="category" (ngModelChange)="applyFilters()">
+          <option value="">All patterns</option>
+          <option *ngFor="let option of categories" [value]="option">
+            {{ option }}
+          </option>
+        </select>
+      </label>
+
+      <button class="button secondary clear-btn" type="button" (click)="clear()">
+        Clear filters
+      </button>
+    </div>
+
+    <div class="library-actions-row">
+      <button class="button primary add-exercise-btn" type="button" (click)="ui.show('Exercise creation wizard ready', 'success')">
+        <app-icon name="plus"></app-icon> Add exercise
+      </button>
+      <button
+        class="button secondary view-list-btn"
+        type="button"
+        [class.active]="onlyStarred"
+        (click)="toggleMyList()"
+      >
+        <app-icon name="copy"></app-icon>
+        <span>{{ onlyStarred ? "View all exercises" : "View my list" }}</span>
+        <app-icon name="chevron"></app-icon>
+      </button>
+    </div>
+  </section>
+
+  <div *ngIf="loading" class="loading-state">
+    <span class="spinner"></span>Getting the exercise database ready…
+  </div>
+
+  <div *ngIf="failed" class="panel empty-state">
+    <app-icon name="alert"></app-icon>
+    <h3>Exercise library unavailable</h3>
+    <p>Check your connection and try again.</p>
+    <button type="button" class="button primary" (click)="load()">
+      Try again
+    </button>
+  </div>
+
+  <ng-container *ngIf="!loading && !failed">
+    <div #results class="library-results-bar">
+      {{ filtered.length | number }} exercises found - Browse and add to your exercise database
+    </div>
+
+    <div class="exercise-library-grid">
+      <article
+        class="exercise-card"
+        *ngFor="let row of visible; trackBy: track"
+        [attr.data-exercise-id]="row.id"
+      >
+        <div class="card-head">
+          <button
+            type="button"
+            class="star-btn"
+            [class.active]="isStarred(row)"
+            (click)="toggleStar(row, $event)"
+            title="Star exercise"
+          >
+            <app-icon name="star"></app-icon>
+          </button>
+
+          <span class="movement-pill">
+            <i class="dot lime"></i> {{ getMovementTag(row) }}
+          </span>
+
+          <div class="card-head-right">
+            <span class="level-pill">Starter</span>
+            <button
+              type="button"
+              class="add-round-btn"
+              (click)="addToLibrary(row, $event)"
+              title="Add exercise"
+            >
+              <app-icon name="plus"></app-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-stage" (click)="openDemo(row)" title="Click to view demonstration">
+          <img
+            *ngIf="row.poster"
+            [src]="row.poster"
+            [alt]="row.name"
+            loading="lazy"
+          />
+          <div *ngIf="!row.poster" class="stage-placeholder">
+            <app-icon name="dumbbell"></app-icon>
+            <span>{{ row.name }}</span>
+          </div>
+          <button type="button" class="view-anim-pill" (click)="$event.stopPropagation(); openDemo(row)">
+            <app-icon name="play"></app-icon> View animation
+          </button>
+        </div>
+
+        <div class="card-info">
+          <h3 class="exercise-name" [title]="row.name">{{ row.name }}</h3>
+
+          <div class="muscle-row">
+            <span class="muscle-label">PRIMARY MUSCLES</span>
+            <div class="muscle-val">
+              <i class="dot red"></i>
+              <strong>{{ row.primary | titlecase }}</strong>
+            </div>
+          </div>
+
+          <div class="muscle-row">
+            <span class="muscle-label">SUPPORTING MUSCLES</span>
+            <div class="muscle-val">
+              <i class="dot orange"></i>
+              <span [title]="row.secondary.join(' · ')">{{ (row.secondary.length ? row.secondary.join(' · ') : 'None') | titlecase }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-action">
+          <button
+            type="button"
+            class="btn-add-lib"
+            (click)="addToLibrary(row, $event)"
+          >
+            <app-icon name="plus"></app-icon> Add to library
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <div *ngIf="!filtered.length" class="panel empty-state">
+      <app-icon name="search"></app-icon>
+      <h3>No matching exercises</h3>
+      <p>Try another muscle or equipment type, or search all exercises.</p>
+      <button type="button" class="button secondary" (click)="clear()">
+        Clear filters
+      </button>
+    </div>
+
+    <nav
+      *ngIf="filtered.length"
+      class="library-pagination"
+      aria-label="Exercise library pages"
+    >
+      <span class="pagination-info">
+        Showing {{ page * pageSize + 1 }}-{{ Math.min((page + 1) * pageSize, filtered.length) }} of {{ filtered.length | number }} exercises
+      </span>
+      <span class="pagination-current">
+        Page {{ page + 1 }} of {{ pages }}
+      </span>
+      <div class="pagination-controls">
+        <button
+          type="button"
+          class="button secondary small"
+          [disabled]="page === 0"
+          (click)="turn(-1)"
+        >
+          <app-icon name="chevron-left"></app-icon> Prev
+        </button>
+        <button
+          type="button"
+          class="button secondary small"
+          [disabled]="page + 1 >= pages"
+          (click)="turn(1)"
+        >
+          Next <app-icon name="chevron"></app-icon>
+        </button>
+      </div>
+    </nav>
+  </ng-container>
+
+  <!-- Interactive 3D / GIF Demonstration Dialog -->
+  <app-exercise-demo #activeDemo [record]="selectedExercise"></app-exercise-demo>
+</div>

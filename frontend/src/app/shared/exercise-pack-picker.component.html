@@ -1,0 +1,111 @@
+<section class="panel pack-filters">
+  <div class="search-input">
+    <app-icon name="search"></app-icon>
+    <input
+      [(ngModel)]="search"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="page = 0"
+      aria-label="Search exercise packs"
+      placeholder="Search packs or exercises…"
+    />
+  </div>
+  <label
+    >Pack category<select
+      aria-label="Pack category"
+      [(ngModel)]="category"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="page = 0"
+    >
+      <option value="">All categories</option>
+      <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+    </select></label
+  >
+  <label
+    >Pack source<select
+      aria-label="Pack source"
+      [(ngModel)]="source"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="page = 0"
+    >
+      <option value="all">All packs</option>
+      <option value="gym">Gym packs</option>
+      <option value="starter">Starter packs</option>
+    </select></label
+  >
+</section>
+<p class="field-hint" aria-live="polite">
+  {{ filtered.length }} matching packs · Customize each lineup before assigning
+  it.
+</p>
+<div class="pack-grid">
+  <article
+    class="panel pack-card"
+    *ngFor="let pack of visible"
+    [attr.data-pack-id]="pack.id"
+  >
+    <div class="pack-card-top">
+      <span class="badge green">{{ pack.category }}</span
+      ><span class="muted">{{ pack.is_starter ? "Starter" : "Gym pack" }}</span>
+    </div>
+    <h3>{{ pack.title }}</h3>
+    <p>
+      {{ pack.exercises.length }} exercises · {{ pack.duration_minutes }} min
+    </p>
+    <details>
+      <summary>View exercise lineup</summary>
+      <ol>
+        <li *ngFor="let exercise of pack.exercises">
+          <strong>{{ exercise.name }}</strong
+          ><span
+            >{{ exercise.sets }} × {{ exercise.reps }} ·
+            {{ exercise.rest_seconds }} sec rest</span
+          >
+        </li>
+      </ol>
+      <p *ngIf="pack.notes" class="pack-notes">{{ pack.notes }}</p>
+    </details>
+    <div class="pack-card-actions">
+      <button
+        type="button"
+        class="button primary small"
+        (click)="chosen.emit(pack)"
+      >
+        <app-icon [name]="manage ? 'copy' : 'plus'"></app-icon>{{ actionLabel }}
+      </button>
+      <button
+        *ngIf="manage && !pack.is_starter"
+        type="button"
+        class="button secondary small"
+        (click)="edited.emit(pack)"
+      >
+        <app-icon name="edit"></app-icon>Edit pack
+      </button>
+    </div>
+  </article>
+</div>
+<div class="panel empty-state" *ngIf="!filtered.length">
+  <app-icon name="search"></app-icon>
+  <h3>No matching packs</h3>
+  <p>Try another category or create a custom pack.</p>
+  <button type="button" class="button secondary" (click)="clear()">
+    Clear filters
+  </button>
+</div>
+<nav *ngIf="pages > 1" class="pack-pagination" aria-label="Exercise pack pages">
+  <button
+    type="button"
+    class="button secondary small"
+    [disabled]="page === 0"
+    (click)="page = page - 1"
+  >
+    Previous</button
+  ><span>Page {{ page + 1 }} of {{ pages }}</span
+  ><button
+    type="button"
+    class="button secondary small"
+    [disabled]="page + 1 >= pages"
+    (click)="page = page + 1"
+  >
+    Next
+  </button>
+</nav>
