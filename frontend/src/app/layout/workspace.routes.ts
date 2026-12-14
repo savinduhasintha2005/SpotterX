@@ -36,11 +36,76 @@ export const workspaceRoutes: Routes = [
   {
     path: 'admin',
     canActivate: [authGuard],
+    canActivateChild: [authGuard],
     data: { roles: ['platform_admin'] },
     loadComponent: () =>
-      import('../pages/platform-admin/platform-admin.component').then(
-        (page) => page.PlatformAdminComponent,
+      import('../pages/platform-admin/admin-shell.component').then(
+        (page) => page.AdminShellComponent,
       ),
+    children: [
+      {
+        path: '',
+        data: { page: 'overview' },
+        loadComponent: () =>
+          import('../pages/platform-admin/admin.component').then(
+            (page) => page.AdminComponent,
+          ),
+      },
+      {
+        path: 'gyms',
+        data: { page: 'gyms' },
+        loadComponent: () =>
+          import('../pages/platform-admin/admin.component').then(
+            (page) => page.AdminComponent,
+          ),
+      },
+      {
+        path: 'gyms/:id',
+        loadComponent: () =>
+          import('../pages/platform-admin/admin-gym.component').then(
+            (page) => page.AdminGymComponent,
+          ),
+      },
+      {
+        path: 'payments',
+        data: { page: 'payments' },
+        loadComponent: () =>
+          import('../pages/platform-admin/admin.component').then(
+            (page) => page.AdminComponent,
+          ),
+      },
+      {
+        path: 'plans',
+        data: { page: 'plans' },
+        loadComponent: () =>
+          import('../pages/platform-admin/admin.component').then(
+            (page) => page.AdminComponent,
+          ),
+      },
+      {
+        path: 'audit',
+        data: { page: 'audit' },
+        loadComponent: () =>
+          import('../pages/platform-admin/admin.component').then(
+            (page) => page.AdminComponent,
+          ),
+      },
+      {
+        path: 'notifications',
+        data: { page: 'notifications' },
+        loadComponent: () =>
+          import('../pages/platform-admin/admin.component').then(
+            (page) => page.AdminComponent,
+          ),
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('../pages/profile/profile.component').then(
+            (page) => page.ProfileComponent,
+          ),
+      },
+    ],
   },
   {
     path: '',
@@ -78,6 +143,13 @@ export const workspaceRoutes: Routes = [
           ),
       },
       {
+        path: 'reports',
+        loadComponent: () =>
+          import('../pages/reports/reports.component').then(
+            (page) => page.ReportsComponent,
+          ),
+      },
+      {
         path: 'attendance',
         loadComponent: () =>
           import('../pages/attendance/attendance.component').then(
@@ -88,6 +160,18 @@ export const workspaceRoutes: Routes = [
         path: 'progress',
         loadComponent: () =>
           import('../pages/progress/progress.component').then((page) => page.ProgressComponent),
+      },
+      {
+        path: 'workouts',
+        data: { roles: ['owner', 'coach', 'member'] },
+        loadComponent: () =>
+          import('../pages/workouts/workouts.component').then((page) => page.WorkoutsComponent),
+      },
+      {
+        path: 'workouts/:id',
+        data: { roles: ['owner', 'coach', 'member'] },
+        loadComponent: () =>
+          import('../pages/workouts/workouts.component').then((page) => page.WorkoutsComponent),
       },
       {
         path: 'memberships',

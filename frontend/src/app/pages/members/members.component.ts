@@ -2,7 +2,7 @@ import { AvatarComponent } from "../../shared/avatar.component";
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import { forkJoin, of, Subject, Subscription, debounceTime } from "rxjs";
 import { ApiService } from "../../core/api.service";
 import { AuthService } from "../../core/auth.service";
@@ -15,6 +15,7 @@ import { IconComponent } from "../../shared/icon.component";
   standalone: true,
   imports: [
     AvatarComponent,
+    RouterLink,
     CommonModule,
     FormsModule,
     IconComponent,
