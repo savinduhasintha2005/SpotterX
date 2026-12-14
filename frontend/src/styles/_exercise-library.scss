@@ -1,3 +1,4 @@
+:host {
 ﻿:host {
   display: block;
   min-width: 0;
@@ -1310,4 +1311,102 @@ figcaption > strong {
   .exercise-demo-picker {
     grid-template-columns: 1fr;
   }
+}
+
+
+.workout-category-icon {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 8px;
+  color: var(--lime);
+  border: 1px solid #384d29;
+  background: #23331a;
+  flex-shrink: 0;
+}
+
+.workout-list-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--line);
+  background: #131e22;
+  border-radius: 10px;
+  padding: 20px;
+
+  .workout-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+  }
+
+  p {
+    font-size: 10px;
+  }
+
+  .workout-date {
+    color: #849b8e;
+    font-size: 10px;
+    margin-top: 7px;
+  }
+
+  .workout-category-icon {
+    width: 49px;
+    height: 49px;
+  }
+}
+
+.workout-actions {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.workout-pack-start,
+.workout-member-context {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 20px;
+
+  strong {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.workout-pack-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.workout-member-context p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 9px 0;
+}
+
+.workout-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.workout-member-filter {
+  min-width: 180px;
+}
+
+.training-review .filter-tabs {
+  margin-bottom: 18px;
+  flex-wrap: wrap;
 }
