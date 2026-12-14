@@ -17,6 +17,8 @@ from backend.models.FitnessProgressModel import FitnessProgress
 from backend.models.GymModel import Gym
 from backend.models.NotificationModel import Notification, ScheduleRequest
 from backend.models.PaymentModel import Payment
+from backend.models.WorkoutPlanModel import WorkoutPlan, Exercise
+from backend.models.WorkoutTrackingModel import WorkoutSession, CompletedSet
 from backend.models.WorkoutPlanModel import WorkoutPlan
 from backend.models.WorkoutTrackingModel import WorkoutSession
 from backend.models.ExercisePackModel import ExercisePack

@@ -10,7 +10,7 @@ PaymentMethod = Literal["Cash", "Card", "Bank Transfer", "Online"]
 
 class PaymentCreate(BaseModel):
     member_id: int = Field(..., gt=0)
-    amount: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
+    amount: Optional[Decimal] = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     paid_on: Optional[date] = None
     period_start: date
     period_end: date
@@ -38,3 +38,16 @@ class PaymentResponse(BaseModel):
     method: str
     reference: str
     renewal_date: Optional[date] = None
+
+
+class PaymentListResponse(BaseModel):
+    items: list[PaymentResponse]
+    total: int
+
+
+class PaymentSummaryResponse(BaseModel):
+    gym_id: Optional[int] = None
+    total_count: int
+    total_amount: Decimal
+    current_month_count: int
+    current_month_amount: Decimal

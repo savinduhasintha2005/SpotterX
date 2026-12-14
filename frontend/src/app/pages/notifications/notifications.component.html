@@ -1,15 +1,52 @@
 <header class="page-heading">
   <div>
     <h1>Notifications<span class="lime">.</span></h1>
-    <p>Feature under development · Sample data</p>
+    <p>
+      @if (unreadCount() > 0) {
+        {{ unreadCount() }} unread notification{{ unreadCount() === 1 ? '' : 's' }}
+      } @else {
+        All caught up
+      }
+    </p>
   </div>
-</header>
-<div class="stack">
-  @for (item of notifications; track item.id) {
-    <article class="panel">
-      <h2>{{ item.title }}</h2>
-      <p>{{ item.message }}</p>
-      <time [attr.datetime]="item.created_at">{{ item.created_at | date: 'medium' }}</time>
-    </article>
+  @if (unreadCount() > 0) {
+    <button type="button" class="btn-secondary" [disabled]="busy()" (click)="markAllRead()">
+      Mark all read
+    </button>
   }
-</div>
+</header>
+
+@if (loading()) {
+  <article class="panel">
+    <p>Loading notifications...</p>
+  </article>
+} @else if (error()) {
+  <article class="panel">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn-secondary" (click)="loadInbox()">Try again</button>
+  </article>
+} @else if (notifications().length === 0) {
+  <article class="panel">
+    <h2>No notifications yet</h2>
+    <p>Updates about workouts, schedule requests, and support replies will appear here.</p>
+  </article>
+} @else {
+  <div class="stack">
+    @for (item of notifications(); track item.id) {
+      <article class="panel" [class.unread]="!item.is_read">
+        <div class="panel-row">
+          <div>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.message }}</p>
+            <time [attr.datetime]="item.created_at">{{ item.created_at | date: 'medium' }}</time>
+          </div>
+          @if (!item.is_read) {
+            <button type="button" class="btn-secondary" [disabled]="busy()" (click)="markRead(item)">
+              Mark read
+            </button>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}
