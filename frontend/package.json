@@ -4,7 +4,9 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:admin": "ng serve --configuration admin-dev --port 4300",
     "build": "ng build",
+    "build:admin": "ng build --configuration admin",
     "watch": "ng build --watch --configuration development"
   },
   "private": true,

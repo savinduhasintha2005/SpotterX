@@ -1,9 +1,14 @@
 import { Routes } from '@angular/router';
+import { environment } from '../environments/environment';
 import { authRoutes } from './pages/auth/auth.routes';
 import { workspaceRoutes } from './layout/workspace.routes';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: environment.portalMode === 'admin' ? 'admin' : 'login',
+  },
   ...authRoutes,
   ...workspaceRoutes,
   {
