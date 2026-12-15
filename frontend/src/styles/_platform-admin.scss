@@ -319,12 +319,50 @@
 }
 
 .admin-portal-context {
-  border-color: #2f4528;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid #2f4528;
+  border-radius: 10px;
   background: linear-gradient(120deg, #162216, #0d1619);
+  margin-bottom: 12px;
+  font-size: 12px;
+
+  > app-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--lime);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0 0 4px;
+    color: #c0cacd;
+  }
+
+  .registration-link {
+    margin-bottom: 0;
+
+    a {
+      color: var(--lime);
+    }
+  }
 }
 
 .admin-live-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
   color: #b7c8bc;
+  margin: 0 0 18px;
 }
 
 .summary-strip {
