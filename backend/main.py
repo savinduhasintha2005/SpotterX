@@ -15,7 +15,6 @@ from backend.routers.AttendanceRouter import router as attendance_router
 from backend.routers.AuthenticationRouter import router as authentication_router
 from backend.routers.CoachRouter import router as coach_router
 from backend.routers.DashboardRouter import router as dashboard_router
-from backend.routers.FitnessProgressRouter import router as progress_router
 from backend.routers.ExercisePackRouter import router as exercise_pack_router
 from backend.routers.FitnessProgressRouter import router as fitness_progress_router
 from backend.routers.GymRouter import router as gym_router
@@ -25,10 +24,8 @@ from backend.routers.NotificationRouter import router as notification_router
 from backend.routers.PaymentRouter import router as payment_router
 from backend.routers.PlatformRouter import router as platform_router
 from backend.routers.UserRouter import router as user_router
-from backend.routers.WorkoutTrackingRouter import router as workout_tracking_router
 from backend.routers.WorkoutPlanRouter import router as workout_plan_router
-from backend.config import allowed_origins,validate_production_settings
-from backend.middleware import SecurityMiddleware
+from backend.routers.WorkoutTrackingRouter import router as workout_tracking_router
 
 
 @asynccontextmanager
@@ -68,7 +65,6 @@ app.add_middleware(SecurityMiddleware)
 feature_routers = (
     authentication_router,
     attendance_router,
-    progress_router,
     gym_router,
     user_router,
     member_router,
