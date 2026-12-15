@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { UiService } from '../../core/ui.service';
+import { environment } from '../../../environments/environment';
 import { AppNotification, PageResult } from '../../models/models';
 import {
   AuditEvent,
@@ -36,7 +37,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   refreshing = false;
   updateFailed = false;
   lastUpdated: Date | null = null;
-  registrationUrl = window.location.origin + '/login?mode=register';
+  registrationUrl =
+    (environment.userPortalUrl || window.location.origin) + '/login?mode=register';
   private timer?: ReturnType<typeof setInterval>;
   private currentRequest?: Subscription;
   private appliedSearch = '';

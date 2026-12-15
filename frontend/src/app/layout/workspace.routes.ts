@@ -1,11 +1,73 @@
 import { isDevMode } from '@angular/core';
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
+import { environment } from '../../environments/environment';
 import { authGuard } from '../core/auth.guard';
 
 const loadSubscription = () =>
   import('../pages/subscription/subscription.component').then((page) => page.SubscriptionComponent);
 
-export const workspaceRoutes: Routes = [
+const adminWorkspaceRoute: Route = {
+  path: 'admin',
+  canActivate: [authGuard],
+  canActivateChild: [authGuard],
+  data: { roles: ['platform_admin'] },
+  loadComponent: () =>
+    import('../pages/platform-admin/admin-shell.component').then(
+      (page) => page.AdminShellComponent,
+    ),
+  children: [
+    {
+      path: '',
+      data: { page: 'overview' },
+      loadComponent: () =>
+        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
+    },
+    {
+      path: 'gyms',
+      data: { page: 'gyms' },
+      loadComponent: () =>
+        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
+    },
+    {
+      path: 'gyms/:id',
+      loadComponent: () =>
+        import('../pages/platform-admin/admin-gym.component').then(
+          (page) => page.AdminGymComponent,
+        ),
+    },
+    {
+      path: 'payments',
+      data: { page: 'payments' },
+      loadComponent: () =>
+        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
+    },
+    {
+      path: 'plans',
+      data: { page: 'plans' },
+      loadComponent: () =>
+        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
+    },
+    {
+      path: 'audit',
+      data: { page: 'audit' },
+      loadComponent: () =>
+        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
+    },
+    {
+      path: 'notifications',
+      data: { page: 'notifications' },
+      loadComponent: () =>
+        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
+    },
+    {
+      path: 'settings',
+      loadComponent: () =>
+        import('../pages/profile/profile.component').then((page) => page.ProfileComponent),
+    },
+  ],
+};
+
+const userWorkspaceRoutes: Routes = [
   {
     path: 'coaches/preview',
     canMatch: [() => isDevMode()],
@@ -30,80 +92,6 @@ export const workspaceRoutes: Routes = [
         data: { roles: ['owner'], allowInactive: true },
         loadComponent: () =>
           import('../pages/branches/branches.component').then((page) => page.BranchesComponent),
-      },
-    ],
-  },
-  {
-    path: 'admin',
-    canActivate: [authGuard],
-    canActivateChild: [authGuard],
-    data: { roles: ['platform_admin'] },
-    loadComponent: () =>
-      import('../pages/platform-admin/admin-shell.component').then(
-        (page) => page.AdminShellComponent,
-      ),
-    children: [
-      {
-        path: '',
-        data: { page: 'overview' },
-        loadComponent: () =>
-          import('../pages/platform-admin/admin.component').then(
-            (page) => page.AdminComponent,
-          ),
-      },
-      {
-        path: 'gyms',
-        data: { page: 'gyms' },
-        loadComponent: () =>
-          import('../pages/platform-admin/admin.component').then(
-            (page) => page.AdminComponent,
-          ),
-      },
-      {
-        path: 'gyms/:id',
-        loadComponent: () =>
-          import('../pages/platform-admin/admin-gym.component').then(
-            (page) => page.AdminGymComponent,
-          ),
-      },
-      {
-        path: 'payments',
-        data: { page: 'payments' },
-        loadComponent: () =>
-          import('../pages/platform-admin/admin.component').then(
-            (page) => page.AdminComponent,
-          ),
-      },
-      {
-        path: 'plans',
-        data: { page: 'plans' },
-        loadComponent: () =>
-          import('../pages/platform-admin/admin.component').then(
-            (page) => page.AdminComponent,
-          ),
-      },
-      {
-        path: 'audit',
-        data: { page: 'audit' },
-        loadComponent: () =>
-          import('../pages/platform-admin/admin.component').then(
-            (page) => page.AdminComponent,
-          ),
-      },
-      {
-        path: 'notifications',
-        data: { page: 'notifications' },
-        loadComponent: () =>
-          import('../pages/platform-admin/admin.component').then(
-            (page) => page.AdminComponent,
-          ),
-      },
-      {
-        path: 'settings',
-        loadComponent: () =>
-          import('../pages/profile/profile.component').then(
-            (page) => page.ProfileComponent,
-          ),
       },
     ],
   },
@@ -216,3 +204,6 @@ export const workspaceRoutes: Routes = [
     ],
   },
 ];
+
+export const workspaceRoutes: Routes =
+  environment.portalMode === 'admin' ? [adminWorkspaceRoute] : userWorkspaceRoutes;
