@@ -166,6 +166,8 @@ export const workspaceRoutes: Routes = [
         data: { roles: ['owner', 'coach', 'member'] },
         loadComponent: () =>
           import('../pages/calendar/calendar.component').then((page) => page.CalendarComponent),
+      },
+      {
         path: 'workouts',
         data: { roles: ['owner', 'coach', 'member'] },
         loadComponent: () =>
@@ -175,7 +177,9 @@ export const workspaceRoutes: Routes = [
         path: 'workouts/:id',
         data: { roles: ['owner', 'coach', 'member'] },
         loadComponent: () =>
-          import('../pages/workouts/workouts.component').then((page) => page.WorkoutsComponent),
+          import('../pages/workouts/workout-session.component').then(
+            (page) => page.WorkoutSessionComponent,
+          ),
       },
       {
         path: 'memberships',
@@ -194,11 +198,6 @@ export const workspaceRoutes: Routes = [
           ),
       },
       {
-        path: 'workouts',
-        data: { roles: ['coach', 'member'] },
-        loadComponent: () =>
-          import('../pages/workouts/workouts.component').then(
-            (page) => page.WorkoutsComponent,
         path: 'exercise-packs',
         data: { roles: ['owner', 'coach'] },
         loadComponent: () =>
