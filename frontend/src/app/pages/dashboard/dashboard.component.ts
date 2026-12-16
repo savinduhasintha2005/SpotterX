@@ -8,6 +8,7 @@ import { UiService, initials, localDate } from "../../core/ui.service";
 import { Dashboard, Member } from "../../models/models";
 import { IconComponent } from "../../shared/icon.component";
 import { ChartComponent } from "../../shared/chart.component";
+import { ShinyTextComponent } from "../../shared/shiny-text.component";
 
 import { MembershipDonutComponent } from "./membership-donut.component";
 import { DashboardOverviewComponent } from "./dashboard-overview.component";
@@ -21,6 +22,7 @@ import { DashboardOverviewComponent } from "./dashboard-overview.component";
     RouterLink,
     IconComponent,
     ChartComponent,
+    ShinyTextComponent,
     DashboardOverviewComponent,
     MembershipDonutComponent,
   ],

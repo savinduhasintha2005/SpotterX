@@ -6,11 +6,29 @@
         : "YOUR NEXT STEP STARTS HERE"
     }}</span>
     <h1>
-      {{
-        auth.user?.role === "owner"
-          ? "Gym overview"
-          : "Welcome back, " + firstName
-      }}<span class="lime">.</span>
+      @if (auth.user?.role === "member") {
+        <app-shiny-text
+          [text]="'Welcome back, ' + firstName"
+          color="#b5b5b5"
+          shineColor="#ffffff"
+          [speed]="2"
+          [shineWidth]="40"
+          [softness]="0.8"
+          trigger="loop"
+          [delay]="0"
+          [angle]="120"
+          [bands]="1"
+          [glow]="0"
+          direction="left"
+          easing="smooth"
+        ></app-shiny-text>
+      } @else {
+        {{
+          auth.user?.role === "owner"
+            ? "Gym overview"
+            : "Welcome back, " + firstName
+        }}
+      }<span class="lime">.</span>
     </h1>
     <p>
       {{
