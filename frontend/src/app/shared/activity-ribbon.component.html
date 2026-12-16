@@ -1,0 +1,113 @@
+<div class="activity-ribbon" [style.--ar-color]="color()">
+  <div class="ribbon-header">
+    <div class="ribbon-heading">
+      <span class="ribbon-label">{{ label() }}</span>
+      @if (activePoint(); as pt) {
+        <div class="ribbon-value-row">
+          <strong class="ribbon-value">{{ formatValue(pt.value) }}</strong>
+          @if (unit()) {
+            <span class="ribbon-unit">{{ unit() }}</span>
+          }
+        </div>
+        <span class="ribbon-date">{{ pt.label }}</span>
+      }
+    </div>
+
+    @if (showDelta() && delta(); as d) {
+      <span
+        class="ribbon-delta"
+        [class.is-up]="d.direction === 'up'"
+        [class.is-down]="d.direction === 'down'"
+      >
+        {{ formatDelta(d.diff) }}
+      </span>
+    }
+  </div>
+
+  <div
+    class="ribbon-stage"
+    tabindex="0"
+    role="img"
+    [attr.aria-label]="label() + ' trend chart'"
+    (pointermove)="onPointerMove($event)"
+    (pointerleave)="onPointerLeave()"
+    (keydown)="onKeyDown($event)"
+  >
+    <svg
+      #svgEl
+      class="ribbon-svg"
+      [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+      [style.aspectRatio]="width() + ' / ' + height()"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" [attr.stop-color]="color()" stop-opacity="0.32" />
+          <stop offset="100%" [attr.stop-color]="color()" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      @if (showGrid()) {
+        @for (gy of gridYs(); track gy) {
+          <line
+            class="ribbon-grid-line"
+            x1="8"
+            [attr.x2]="width() - 8"
+            [attr.y1]="gy"
+            [attr.y2]="gy"
+          />
+        }
+      }
+
+      @if (areaPath()) {
+        <path class="ribbon-area" [attr.d]="areaPath()" [attr.fill]="'url(#' + gradientId + ')'" />
+      }
+
+      @if (linePath()) {
+        <path
+          class="ribbon-line"
+          [attr.d]="linePath()"
+          [attr.stroke]="color()"
+          [attr.stroke-width]="strokeWidth()"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      }
+
+      @if (activePlot(); as plot) {
+        <line
+          class="ribbon-crosshair"
+          [attr.x1]="plot.x"
+          [attr.x2]="plot.x"
+          y1="6"
+          [attr.y2]="height() - 4"
+        />
+        <circle
+          class="ribbon-dot-halo"
+          [attr.cx]="plot.x"
+          [attr.cy]="plot.y"
+          r="6"
+          [attr.fill]="color()"
+        />
+        <circle
+          class="ribbon-dot"
+          [attr.cx]="plot.x"
+          [attr.cy]="plot.y"
+          r="3.5"
+          [attr.fill]="color()"
+          stroke="#0a1216"
+          stroke-width="1.5"
+        />
+      }
+    </svg>
+  </div>
+
+  @if (showRange() && data().length) {
+    <div class="ribbon-footer">
+      <span>Min {{ formatValue(stats().min) }} {{ unit() }}</span>
+      <span class="ribbon-span">{{ data()[0].label }} → {{ data()[data().length - 1].label }}</span>
+      <span>Max {{ formatValue(stats().max) }} {{ unit() }}</span>
+    </div>
+  }
+</div>

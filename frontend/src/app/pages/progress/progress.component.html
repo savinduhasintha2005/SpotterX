@@ -29,8 +29,34 @@
     @if (latest(); as current) {
       <h2>Latest BMI · {{ current.bmi }}</h2>
       <p>{{ current.recorded_on }} · {{ current.weight_kg }} kg · {{ current.height_cm }} cm</p>
-      <h2>Weight history</h2>
-      <div class="history-chart"><app-chart [points]="points()" mode="line" unit=" kg" /></div>
+      <div class="progress-ribbons">
+        <app-activity-ribbon
+          label="Weight history"
+          unit="kg"
+          [data]="points()"
+          color="#b4f52b"
+          [width]="388"
+          [height]="115"
+          [strokeWidth]="2.25"
+          [rounded]="true"
+          [showGrid]="true"
+          [showDelta]="true"
+          [showRange]="true"
+        ></app-activity-ribbon>
+        <app-activity-ribbon
+          label="BMI trend"
+          unit="BMI"
+          [data]="bmiPoints()"
+          color="#8cd8b6"
+          [width]="388"
+          [height]="115"
+          [strokeWidth]="2.25"
+          [rounded]="true"
+          [showGrid]="true"
+          [showDelta]="true"
+          [showRange]="true"
+        ></app-activity-ribbon>
+      </div>
       <table>
         <thead>
           <tr>

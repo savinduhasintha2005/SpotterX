@@ -17,12 +17,15 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UiService, errorMessage, localDate } from '../../core/ui.service';
 import { Member, MemberOption, ProgressEntry } from '../../models/models';
-import { ChartComponent } from '../../shared/chart.component';
+import {
+  ActivityRibbonComponent,
+  ActivityRibbonPoint,
+} from '../../shared/activity-ribbon.component';
 
 type MeasurementForm = Pick<ProgressEntry, 'recorded_on' | 'weight_kg' | 'height_cm' | 'notes'>;
 
 @Component({
-  imports: [ChartComponent, FormsModule, RouterLink],
+  imports: [ActivityRibbonComponent, FormsModule, RouterLink],
   selector: 'app-progress',
   styleUrl: './progress.component.scss',
   templateUrl: './progress.component.html',
@@ -47,8 +50,11 @@ export class ProgressComponent {
   protected editingId: number | null = null;
   protected deleteId: number | null = null;
   private profile: Member | null = null;
-  protected readonly points = computed(() =>
+  protected readonly points = computed<ActivityRibbonPoint[]>(() =>
     this.records().map((r) => ({ label: r.recorded_on, value: r.weight_kg })),
+  );
+  protected readonly bmiPoints = computed<ActivityRibbonPoint[]>(() =>
+    this.records().map((r) => ({ label: r.recorded_on, value: r.bmi })),
   );
   protected readonly latest = computed(() => this.records().at(-1));
   protected readonly loading = signal(true);
