@@ -3,19 +3,19 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { ApiService } from '../../core/api.service';
-import { UiService } from '../../core/ui.service';
-import { PageResult } from '../../models/models';
+import { ApiService } from '@spotterx/core/api.service';
+import { UiService } from '@spotterx/core/ui.service';
+import { PageResult } from '@spotterx/models/models';
 import {
   AuditEvent,
   GymDetail,
   PaymentProof,
   PlatformInvoice,
   PlatformPlan,
-} from '../../models/platform.models';
-import { AvatarComponent } from '../../shared/avatar.component';
-import { IconComponent } from '../../shared/icon.component';
-import { StatusBadgeComponent } from '../../shared/status-badge.component';
+} from '@spotterx/models/platform.models';
+import { AvatarComponent } from '@spotterx/shared/avatar.component';
+import { IconComponent } from '@spotterx/shared/icon.component';
+import { StatusBadgeComponent } from '@spotterx/shared/status-badge.component';
 
 @Component({
   selector: 'app-admin-gym',

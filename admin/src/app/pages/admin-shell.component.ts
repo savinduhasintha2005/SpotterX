@@ -2,11 +2,11 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ApiService } from '../../core/api.service';
-import { AuthService } from '../../core/auth.service';
-import { UiService } from '../../core/ui.service';
-import { AvatarComponent } from '../../shared/avatar.component';
-import { IconComponent } from '../../shared/icon.component';
+import { ApiService } from '@spotterx/core/api.service';
+import { AuthService } from '@spotterx/core/auth.service';
+import { UiService } from '@spotterx/core/ui.service';
+import { AvatarComponent } from '@spotterx/shared/avatar.component';
+import { IconComponent } from '@spotterx/shared/icon.component';
 
 @Component({
   selector: 'app-admin-shell',

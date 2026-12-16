@@ -1,73 +1,11 @@
 import { isDevMode } from '@angular/core';
-import { Route, Routes } from '@angular/router';
-import { environment } from '../../environments/environment';
+import { Routes } from '@angular/router';
 import { authGuard } from '../core/auth.guard';
 
 const loadSubscription = () =>
   import('../pages/subscription/subscription.component').then((page) => page.SubscriptionComponent);
 
-const adminWorkspaceRoute: Route = {
-  path: 'admin',
-  canActivate: [authGuard],
-  canActivateChild: [authGuard],
-  data: { roles: ['platform_admin'] },
-  loadComponent: () =>
-    import('../pages/platform-admin/admin-shell.component').then(
-      (page) => page.AdminShellComponent,
-    ),
-  children: [
-    {
-      path: '',
-      data: { page: 'overview' },
-      loadComponent: () =>
-        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
-    },
-    {
-      path: 'gyms',
-      data: { page: 'gyms' },
-      loadComponent: () =>
-        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
-    },
-    {
-      path: 'gyms/:id',
-      loadComponent: () =>
-        import('../pages/platform-admin/admin-gym.component').then(
-          (page) => page.AdminGymComponent,
-        ),
-    },
-    {
-      path: 'payments',
-      data: { page: 'payments' },
-      loadComponent: () =>
-        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
-    },
-    {
-      path: 'plans',
-      data: { page: 'plans' },
-      loadComponent: () =>
-        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
-    },
-    {
-      path: 'audit',
-      data: { page: 'audit' },
-      loadComponent: () =>
-        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
-    },
-    {
-      path: 'notifications',
-      data: { page: 'notifications' },
-      loadComponent: () =>
-        import('../pages/platform-admin/admin.component').then((page) => page.AdminComponent),
-    },
-    {
-      path: 'settings',
-      loadComponent: () =>
-        import('../pages/profile/profile.component').then((page) => page.ProfileComponent),
-    },
-  ],
-};
-
-const userWorkspaceRoutes: Routes = [
+export const workspaceRoutes: Routes = [
   {
     path: 'coaches/preview',
     canMatch: [() => isDevMode()],
@@ -204,6 +142,3 @@ const userWorkspaceRoutes: Routes = [
     ],
   },
 ];
-
-export const workspaceRoutes: Routes =
-  environment.portalMode === 'admin' ? [adminWorkspaceRoute] : userWorkspaceRoutes;
