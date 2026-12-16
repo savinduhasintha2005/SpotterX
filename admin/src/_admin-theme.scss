@@ -1,0 +1,177 @@
+// Gym System charcoal & electric lime color palette overrides for Admin Portal.
+// Applied after frontend base theme/controls so shared components inherit
+// the Gym System tokens without modifying the user-facing frontend.
+
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #111114;
+  --surface-raised: #18181c;
+  --line: #1f1f23;
+  --text: #ffffff;
+  --muted: #71717a;
+  --lime: #bcf426;
+  --lime-dark: #1f2a10;
+  --amber: #e5b34e;
+  --red: #ee8383;
+}
+
+.button {
+  border-color: #27272a;
+  background: #141417;
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: #1e1e24;
+    border-color: #3f3f46;
+  }
+
+  &.primary {
+    background: var(--lime);
+    border-color: var(--lime);
+    color: #000000;
+
+    &:hover:not(:disabled) {
+      background: #cbfa3e;
+      border-color: #cbfa3e;
+    }
+  }
+
+  &.secondary {
+    background: #141417;
+    border-color: #27272a;
+    color: #f4f4f5;
+
+    &:hover:not(:disabled) {
+      background: #1e1e24;
+      border-color: #3f3f46;
+    }
+  }
+
+  &.danger {
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.12);
+
+    &:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+  }
+}
+
+.icon-button:hover {
+  color: #ffffff;
+  background: #18181c;
+}
+
+.badge {
+  &.green {
+    background: rgba(188, 244, 38, 0.12);
+    border-color: rgba(188, 244, 38, 0.35);
+    color: #bcf426;
+  }
+
+  &.amber {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+  }
+
+  &.red {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #f87171;
+  }
+
+  &.gray {
+    background: rgba(113, 113, 122, 0.15);
+    border-color: rgba(113, 113, 122, 0.3);
+    color: #a1a1aa;
+  }
+
+  &.blue {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: rgba(59, 130, 246, 0.35);
+    color: #60a5fa;
+  }
+}
+
+.panel {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.panel-heading h3,
+.page-heading h1 {
+  color: #ffffff;
+}
+
+.panel-heading p,
+.page-heading p {
+  color: var(--muted);
+}
+
+.empty-state app-icon {
+  color: #52525b;
+}
+
+.spinner {
+  border-color: #27272a;
+  border-top-color: var(--lime);
+}
+
+.input-icon {
+  border-color: #27272a;
+  background: #09090b;
+
+  &:focus-within {
+    border-color: var(--lime);
+  }
+
+  > app-icon {
+    color: #71717a;
+  }
+}
+
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.modal {
+  background: #0e0e11;
+  border-color: #1f1f23;
+  color: #ffffff;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.85);
+}
+
+.portal-card-icon {
+  background: rgba(188, 244, 38, 0.1);
+  border-color: rgba(188, 244, 38, 0.2);
+}
+
+label {
+  color: #9ca3af;
+}
+
+input,
+textarea,
+select {
+  background: #09090b;
+  border-color: #27272a;
+  color: #ffffff;
+
+  &:focus {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 1px var(--lime);
+  }
+
+  &::placeholder {
+    color: #52525b;
+  }
+}
+
+select option {
+  background: #111114;
+  color: #ffffff;
+}
