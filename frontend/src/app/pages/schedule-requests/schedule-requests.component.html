@@ -9,7 +9,7 @@
       <button class="button secondary" type="button" (click)="loadProfile()">Try again</button>
     } @else if (profile(); as member) {
       <h2>Request a schedule from {{ member.coach_name }}</h2>
-      <form #schedule="ngForm" class="form-grid" (ngSubmit)="schedule.valid && requestSchedule()">
+      <form #schedule="ngForm" class="form-grid" (ngSubmit)="schedule.valid && scheduleSend.trigger()">
         <label
           >Training goal<input name="goal" [(ngModel)]="draft.goal" maxlength="100" required
         /></label>
@@ -26,9 +26,25 @@
           >Notes<textarea name="notes" [(ngModel)]="draft.notes" maxlength="1000"></textarea>
         </label>
         <div>
-          <button class="button primary" type="submit" [disabled]="busy() || schedule.invalid">
-            Send schedule request
-          </button>
+          <app-fold-send
+            #scheduleSend
+            [onSend]="requestSchedule"
+            label="Send schedule request"
+            pendingLabel="Sending"
+            successLabel="Sent"
+            retryLabel="Try again"
+            background="#242426"
+            color="#fafafa"
+            successColor="#8cd8b6"
+            errorColor="#f29b91"
+            [width]="216"
+            [height]="50"
+            [radius]="15"
+            [foldDuration]="480"
+            [flightDuration]="570"
+            [resetDelay]="1700"
+            [disabled]="busy() || !!schedule.invalid"
+          ></app-fold-send>
         </div>
       </form>
     } @else {

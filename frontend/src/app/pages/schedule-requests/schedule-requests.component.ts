@@ -3,13 +3,15 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UiService, errorMessage } from '../../core/ui.service';
 import { Member, PageResult, ScheduleRequest } from '../../models/models';
+import { FoldSendComponent } from '../../shared/fold-send.component';
 
 @Component({
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FoldSendComponent, FormsModule, RouterLink],
   selector: 'app-schedule-requests',
   templateUrl: './schedule-requests.component.html',
 })
@@ -65,30 +67,30 @@ export class ScheduleRequestsComponent implements OnInit {
       });
   }
 
-  protected requestSchedule(): void {
+  protected readonly requestSchedule = async (): Promise<void> => {
     const profile = this.profile();
     if (!profile?.coach_id || this.busy()) return;
     this.busy.set(true);
-    this.api
-      .post(this.endpoint, {
-        ...this.draft,
-        gym_id: profile.gym_id,
-        coach_id: profile.coach_id,
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.draft = { goal: '', days_per_week: 3, notes: '' };
-          this.busy.set(false);
-          this.load(0);
-          this.ui.success('Schedule request sent to your coach.');
-        },
-        error: (err: unknown) => {
-          this.busy.set(false);
-          this.ui.error(err);
-        },
-      });
-  }
+    try {
+      await firstValueFrom(
+        this.api
+          .post(this.endpoint, {
+            ...this.draft,
+            gym_id: profile.gym_id,
+            coach_id: profile.coach_id,
+          })
+          .pipe(takeUntilDestroyed(this.destroyRef)),
+      );
+      this.draft = { goal: '', days_per_week: 3, notes: '' };
+      this.busy.set(false);
+      this.load(0);
+      this.ui.success('Schedule request sent to your coach.');
+    } catch (err: unknown) {
+      this.busy.set(false);
+      this.ui.error(err);
+      throw err;
+    }
+  };
 
   protected decide(requestId: number, status: 'accepted' | 'declined'): void {
     if (this.busy()) return;
