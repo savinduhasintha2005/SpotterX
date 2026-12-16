@@ -120,7 +120,14 @@ def copy(
     user: User = Depends(coach),
     db: Session = Depends(get_db),
 ):
-    original = service.workout_data(db, service.get_workout(db, user, workout_id))
+    source = service.get_workout(db, user, workout_id)
+    if form.draft is not None:
+        return service.create_workout(db, user, WorkoutForm(
+            member_id=form.member_id,
+            scheduled_date=form.scheduled_date,
+            **form.draft.model_dump(),
+        ))
+    original = service.workout_data(db, source)
     exercises = []
     for exercise in original["exercises"]:
         exercises.append(

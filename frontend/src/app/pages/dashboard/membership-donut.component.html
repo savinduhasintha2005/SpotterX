@@ -1,0 +1,23 @@
+<div class="membership-donut">
+  <div
+    class="donut"
+    [style.background]="
+      'conic-gradient(#a8ef27 0% ' +
+      (paidMembersCount() / (totalMembersCount() || 1)) * 100 +
+      '%, #e6ae46 0% 100%)'
+    "
+  >
+    <div>
+      <strong>{{ totalMembersCount() }}</strong><span>Total members</span>
+    </div>
+  </div>
+  <div class="donut-legend">
+    <span
+      ><i class="live-dot"></i>Paid<strong>{{ paidMembersCount() }}</strong></span
+    ><span
+      ><i class="live-dot amber-dot"></i>Unpaid<strong>{{ unpaidMembersCount() }}</strong></span
+    ><span
+      ><i class="live-dot gray-dot"></i>Expired<strong>{{ expiredMembersCount() }}</strong></span
+    >
+  </div>
+</div>

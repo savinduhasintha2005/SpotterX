@@ -106,9 +106,10 @@ export class MembersComponent implements OnInit, OnDestroy {
   load(): void {
     this.request?.unsubscribe();
     this.loading = true;
+    const directory = this.auth.user?.role === "coach" ? "/coaches/me/members" : "/members";
     this.request = this.api
       .get<PageResult<Member>>(
-        `/members?limit=100&offset=${this.offset}&search=${encodeURIComponent(this.search)}&status=${this.filter}`,
+        `${directory}?limit=100&offset=${this.offset}&search=${encodeURIComponent(this.search)}&status=${this.filter}`,
       )
       .subscribe({
         next: (result) => {

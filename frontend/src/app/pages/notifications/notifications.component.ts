@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { UiService } from '../../core/ui.service';
 
 export interface NotificationItem {
   id: number;
@@ -19,6 +20,7 @@ export interface NotificationItem {
 })
 export class NotificationsComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly ui = inject(UiService);
 
   protected readonly notifications = signal<NotificationItem[]>([]);
   protected readonly unreadCount = signal(0);
@@ -53,13 +55,15 @@ export class NotificationsComponent implements OnInit {
 
   protected markRead(item: NotificationItem): void {
     if (item.is_read || this.busy()) return;
+    this.error.set(null);
     this.busy.set(true);
-    this.api.post<unknown>(`/notifications/${item.id}/read`, {}).subscribe({
+    this.api.patch<unknown>(`/notifications/${item.id}/read`, {}).subscribe({
       next: () => {
         this.notifications.update((list) =>
           list.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)),
         );
         this.unreadCount.update((c) => Math.max(0, c - 1));
+        this.ui.changed.next();
         this.busy.set(false);
       },
       error: () => {
@@ -72,10 +76,12 @@ export class NotificationsComponent implements OnInit {
   protected markAllRead(): void {
     if (this.unreadCount() === 0 || this.busy()) return;
     this.busy.set(true);
+    this.error.set(null);
     this.api.post<unknown>('/notifications/read-all', {}).subscribe({
       next: () => {
         this.notifications.update((list) => list.map((n) => ({ ...n, is_read: true })));
         this.unreadCount.set(0);
+        this.ui.changed.next();
         this.busy.set(false);
       },
       error: () => {

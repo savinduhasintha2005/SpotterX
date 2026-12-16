@@ -1,26 +1,67 @@
 <header class="page-heading">
-  <div>
-    <h1>Attendance<span class="lime">.</span></h1>
-    <p>Feature under development · Sample data</p>
-  </div>
+  <h1>Attendance<span class="lime">.</span></h1>
 </header>
+
 <section class="panel">
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Member</th>
-        <th scope="col">Check-in date</th>
-        <th scope="col">Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (record of records; track record.id) {
-        <tr>
-          <td>{{ record.member }}</td>
-          <td>{{ record.date }}</td>
-          <td>{{ record.time }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+  <form class="form-grid" (ngSubmit)="applyFilters()">
+    @if (!personal) {
+      <label>Member name<input name="search" [(ngModel)]="search" maxlength="100" /></label>
+    }
+    <label>From date<input type="date" name="fromDate" [(ngModel)]="fromDate" /></label>
+    <label>To date<input type="date" name="toDate" [(ngModel)]="toDate" /></label>
+    <div>
+      <button class="button primary" type="submit" [disabled]="loading()">Apply filters</button>
+    </div>
+  </form>
+</section>
+<section class="panel">
+  @if (loading()) {
+    <p role="status">Loading attendance…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+  } @else if (!result().items.length) {
+    <p>No check-ins match these filters.</p>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Date</th>
+            <th>Check-in time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (visit of result().items; track visit.id) {
+            <tr>
+              <td>{{ visit.member_name }}</td>
+              <td>{{ visit.visit_date }}</td>
+              <td>{{ visit.checked_in_at | date: 'h:mm a' : '+0530' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (result().total > pageSize) {
+      <div class="modal-actions">
+        <button
+          class="button secondary"
+          type="button"
+          [disabled]="offset === 0"
+          (click)="load(offset - pageSize)"
+        >
+          Previous
+        </button>
+        <span>{{ offset + 1 }}–{{ offset + result().items.length }} of {{ result().total }}</span>
+        <button
+          class="button secondary"
+          type="button"
+          [disabled]="offset + pageSize >= result().total"
+          (click)="load(offset + pageSize)"
+        >
+          Next
+        </button>
+      </div>
+    }
+  }
 </section>

@@ -21,21 +21,25 @@
 .registration-grid .panel {
   padding: 27px;
 }
+.plan-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .plan-option {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 16px;
+  border: 0;
+  border-radius: inherit;
+  padding: 16px 18px;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
-  background: #0d171b;
+  margin-bottom: 0;
+  background: transparent;
   cursor: pointer;
 }
 .plan-option.chosen {
-  border-color: #7aab32;
-  background: #21331b;
+  background: transparent;
 }
 .plan-option input {
   width: 16px;

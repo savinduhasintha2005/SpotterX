@@ -98,13 +98,15 @@ def main():
             STORAGE_DRIVER="local",
             LOCAL_STORAGE_PATH=str(workspace / "storage"),
             CORS_ORIGINS=(
-    "http://localhost:4300,"
-    "http://127.0.0.1:4300,"
-    "http://localhost:8000,"
-    "http://127.0.0.1:8000,"
-    "http://localhost:8001,"
-    "http://127.0.0.1:8001"
-),
+                "http://localhost:4200,"
+                "http://127.0.0.1:4200,"
+                "http://localhost:4300,"
+                "http://127.0.0.1:4300,"
+                "http://localhost:8000,"
+                "http://127.0.0.1:8000,"
+                "http://localhost:8001,"
+                "http://127.0.0.1:8001"
+            ),
         )
 
         import uvicorn

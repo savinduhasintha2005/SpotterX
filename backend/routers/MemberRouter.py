@@ -1,3 +1,4 @@
+from datetime import date
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
 from typing import Literal
@@ -17,12 +18,14 @@ def directory(
     limit: int = Query(100, ge=1, le=100),
     offset: int = Query(0, ge=0),
     status: Literal["all", "active", "inactive", "review"] = "all",
+    from_date: date | None = None,
+    to_date: date | None = None,
     user: User = Depends(gym_user),
     db: Session = Depends(get_db),
 ):
     if user.role == "member":
         raise HTTPException(403, "Members cannot view the directory.")
-    return service.list_members(db, user, search, limit, offset, status)
+    return service.list_members(db, user, search, limit, offset, status, from_date, to_date)
 
 
 @router.get("/options")
@@ -37,7 +40,7 @@ def options(
 
 @router.get("/membership-options")
 def membership_options(user: User = Depends(staff), db: Session = Depends(get_db)):
-    """Keep the roster form usable while the membership management screen is a preview."""
+    """Return plans for staff managing the roster."""
     return list_plans(db, user)
 
 

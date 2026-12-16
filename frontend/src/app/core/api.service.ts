@@ -67,6 +67,11 @@ export class ApiService {
     return this.http.patch<T>(this.baseUrl + path, data);
   }
 
+  delete<T>(path: string): Observable<T> {
+    this.clearPending();
+    return this.http.delete<T>(this.baseUrl + path);
+  }
+
   put<T>(path: string, data: unknown): Observable<T> {
     this.clearPending();
     return this.http.put<T>(this.baseUrl + path, data);

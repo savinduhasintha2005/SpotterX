@@ -18,31 +18,35 @@
 
   <nav class="primary-nav" aria-label="Main navigation">
     <span class="nav-section-label">YOUR WORKSPACE</span>
-    @for (item of navigation(); track item.label) {
-      <a
-        class="nav-item"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [routerLink]="item.path ?? null"
-        [attr.aria-disabled]="item.path ? null : 'true'"
-        (click)="item.path && dismissed.emit()"
-      >
-        <app-icon [name]="item.icon"></app-icon>
-        {{ item.label }}
-        @if (item.icon === 'bell' && unread()) {
-          <span class="notification-count">{{ unread() }}</span>
-        } @else {
-          <span class="nav-active-dot"></span>
-        }
-      </a>
+    @if (navigation().length) {
+      <app-branched-menu
+        [items]="navigation()"
+        [defaultOpen]="[0]"
+        [defaultActive]="'/dashboard'"
+        [activeValue]="currentUrl()"
+        color="#9fadb4"
+        accentColor="#b4f52b"
+        lineColor="#3f3f46"
+        [width]="240"
+        [rowHeight]="36"
+        [indent]="40"
+        [trunk]="14"
+        [radius]="10"
+        [lineWidth]="1.5"
+        [fontSize]="15"
+        [drawDuration]="400"
+        [foldDuration]="300"
+        (selected)="onMenuSelect($event)"
+      ></app-branched-menu>
     }
   </nav>
 
   <div class="sidebar-bottom">
     <span class="nav-section-label">A LITTLE SUPPORT</span>
-    <span class="nav-item" aria-disabled="true">
-      <app-icon name="help"></app-icon>Help &amp; Support
-    </span>
+    <a class="nav-item" routerLink="/support" routerLinkActive="active"
+       ariaCurrentWhenActive="page" (click)="dismissed.emit()">
+      <app-hugeicon [icon]="helpIcon" [size]="17" [strokeWidth]="1.7"></app-hugeicon>Help &amp; Support
+    </a>
     <a
       class="nav-item"
       routerLink="/settings"
@@ -50,7 +54,7 @@
       ariaCurrentWhenActive="page"
       (click)="dismissed.emit()"
     >
-      <app-icon name="settings"></app-icon>My Profile
+      <app-hugeicon [icon]="settingsIcon" [size]="17" [strokeWidth]="1.7"></app-hugeicon>My Profile
     </a>
     <div class="sidebar-motivation">
       <app-icon name="flame"></app-icon>

@@ -22,6 +22,7 @@ from backend.repositories import MemberRepository as repository
 from backend.time import today
 from backend.services.AuthenticationService import add_account
 from backend.services.NotificationService import notify
+from backend.services.FitnessProgressService import calculate_bmi, sync_latest_measurement
 
 def check_capacity(db, gym_id):
     # PostgreSQL locks the gym row until this transaction finishes. Two requests
@@ -206,7 +207,7 @@ def member_data_many(db, accounts):
                 "coach_name": coach_name,
                 "plan_name": plan_name,
                 "plan_price": float(plan_price),
-                "bmi": round(profile.weight_kg / ((profile.height_cm / 100) ** 2), 1),
+                "bmi": calculate_bmi(profile.weight_kg, profile.height_cm),
                 "membership_status": (
                     "active" if profile.renewal_date >= current_day else "expired"
                 ),
@@ -227,10 +228,16 @@ def member_data_many(db, accounts):
 def member_data(db, account):
     return member_data_many(db, [account])[0]
 
-def list_members(db, actor, search, limit, offset, status="all"):
+def list_members(db, actor, search, limit, offset, status="all", from_date=None, to_date=None):
     query = repository.filter_directory(
         repository.directory_query(db, actor), actor, search, status
     )
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(422, "The end date must be on or after the start date.")
+    if from_date:
+        query = query.filter(User.joined_on >= from_date)
+    if to_date:
+        query = query.filter(User.joined_on <= to_date)
     total = query.count()
     accounts = query.order_by(User.name, User.id).offset(offset).limit(limit).all()
     return {"items": member_data_many(db, accounts), "total": total}
@@ -351,6 +358,7 @@ def update_member(db, actor, member_id, form):
             db.add(measurement)
         measurement.weight_kg = form.weight_kg
         measurement.height_cm = form.height_cm
+        sync_latest_measurement(db, profile)
     if old_coach_id != form.coach_id:
         db.query(ScheduleRequest).filter(
             ScheduleRequest.member_id == member_id, ScheduleRequest.status == "pending"

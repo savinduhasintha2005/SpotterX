@@ -5,6 +5,7 @@
       routerLink="/branches"
       class="button secondary small"
       >Back to branches</a
+    ><a *ngIf="editApplication" routerLink="/subscription" class="button secondary small">Back to subscription</a
     ><button class="button secondary small" (click)="auth.logout()">
       Sign out
     </button>
@@ -13,12 +14,14 @@
     <div>
       <span class="eyebrow">A HOME FOR YOUR COMMUNITY</span>
       <h1>
-        {{ newBranch ? "Create a new branch" : "Bring your gym to SpotterX"
+        {{ editApplication ? "Update your application" : newBranch ? "Create a new branch" : "Bring your gym to SpotterX"
         }}<span class="lime">.</span>
       </h1>
       <p>
         {{
-          newBranch
+          editApplication
+            ? "Review your information and submit it for another review."
+            : newBranch
             ? "Give your new location its own workspace, coaching team and members. Each branch has its own subscription and registration review."
             : "Tell us about your business. Our platform team will review your registration before enabling your workspace."
         }}
@@ -28,10 +31,14 @@
   <div *ngIf="loading" class="loading-state">
     <span class="spinner"></span>Loading available plans…
   </div>
+  <section class="panel" *ngIf="failed">
+    <p role="alert">The application could not be loaded.</p>
+    <button class="button secondary" type="button" (click)="loadPlans()">Try again</button>
+  </section>
   <form
     #registration="ngForm"
     (ngSubmit)="registration.valid && save()"
-    *ngIf="!loading"
+    *ngIf="!loading && !failed"
   >
     <div class="registration-grid">
       <section class="panel">
@@ -139,34 +146,57 @@
             <p>You can request a plan change later.</p>
           </div>
         </div>
-        <label
-          class="plan-option"
-          *ngFor="let plan of plans"
-          [class.chosen]="gym.platform_plan_id === plan.id"
-          ><input
-            name="plan"
-            type="radio"
-            [(ngModel)]="gym.platform_plan_id"
-            [value]="plan.id"
-            required /><span
-            ><strong>{{ plan.name }}</strong
-            ><small
-              >{{ plan.member_limit | number }} active members ·
-              {{ plan.coach_limit }} coaches</small
-            ><em>{{
-              plan.price > 0
-                ? "LKR " +
-                  (plan.price | number: "1.0-0") +
-                  " / " +
-                  plan.duration_days +
-                  " days"
-                : "Free · No payment required"
-            }}</em></span
-          ><app-icon
-            name="check-circle"
-            *ngIf="gym.platform_plan_id === plan.id"
-          ></app-icon
-        ></label>
+        <div class="plan-cards-list">
+          <app-pixel-card
+            *ngFor="let plan of plans"
+            [colors]="planPixelColors"
+            glowColor="#b4f52b"
+            shape="square"
+            origin="center"
+            [gap]="5"
+            [pixelSize]="2"
+            [speed]="35"
+            [revealDuration]="600"
+            [spotlight]="0.5"
+            [glow]="0.5"
+            [opacity]="0.35"
+            [fade]="0.7"
+            trigger="hover"
+            [active]="gym.platform_plan_id === plan.id"
+            [radius]="24"
+            [clickPulse]="true"
+            [intro]="true"
+            theme="dark"
+          >
+            <label
+              class="plan-option"
+              [class.chosen]="gym.platform_plan_id === plan.id"
+              ><input
+                name="plan"
+                type="radio"
+                [(ngModel)]="gym.platform_plan_id"
+                [value]="plan.id"
+                required /><span
+                ><strong>{{ plan.name }}</strong
+                ><small
+                  >{{ plan.member_limit | number }} active members ·
+                  {{ plan.coach_limit }} coaches</small
+                ><em>{{
+                  plan.price > 0
+                    ? "LKR " +
+                      (plan.price | number: "1.0-0") +
+                      " / " +
+                      plan.duration_days +
+                      " days"
+                    : "Free · No payment required"
+                }}</em></span
+              ><app-icon
+                name="check-circle"
+                *ngIf="gym.platform_plan_id === plan.id"
+              ></app-icon
+            ></label>
+          </app-pixel-card>
+        </div>
         <div *ngIf="!plans.length" class="empty-state compact">
           Registration plans are not available yet. Please contact the platform
           team.
@@ -196,7 +226,7 @@
               ? "Submitting…"
               : newBranch
                 ? "Submit branch registration"
-                : "Submit gym registration"
+                : editApplication ? "Resubmit application" : "Submit gym registration"
           }}<app-icon name="arrow"></app-icon>
         </button>
       </section>

@@ -4,7 +4,7 @@
   --text: #f0f3f2;
   --muted: #8f9ba2;
   --lime: #b4f52b;
-  --sidebar-width: 226px;
+  --sidebar-width: 256px;
   display: block;
   color-scheme: dark;
   background: var(--bg);
@@ -71,7 +71,7 @@
     padding-top: 35px;
   }
   :host {
-    --sidebar-width: 245px;
+    --sidebar-width: 264px;
   }
 }
 
@@ -83,7 +83,7 @@
 
 @media (max-width: 1000px) {
   :host {
-    --sidebar-width: 200px;
+    --sidebar-width: 248px;
   }
 }
 

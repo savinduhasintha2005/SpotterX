@@ -10,7 +10,7 @@ a {
 }
 
 .sidebar {
-  width: var(--sidebar-width, 226px);
+  width: var(--sidebar-width, 256px);
   flex-shrink: 0;
   background: linear-gradient(180deg, #0a1216, #080e11);
   border-right: 1px solid var(--line);
@@ -65,7 +65,7 @@ a {
 }
 
 .primary-nav {
-  padding: 0 13px;
+  padding: 0 8px;
 }
 
 .nav-item {
@@ -81,7 +81,8 @@ a {
   min-height: 43px;
 }
 
-.nav-item app-icon {
+.nav-item app-icon,
+.nav-item app-hugeicon {
   width: 18px;
   height: 18px;
 }
@@ -224,7 +225,7 @@ a {
 
 @media (max-width: 760px) {
   .sidebar {
-    width: 235px;
+    width: 256px;
     visibility: hidden;
     transform: translateX(-100%);
     transition:

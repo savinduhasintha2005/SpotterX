@@ -189,7 +189,7 @@ def _owner_dashboard(
             period_end=payment.period_end,
             method=payment.method,
             reference=payment.reference or "",
-            receipt_number=f"SX-{payment.id:05d}",
+            receipt_number=payment.receipt_number,
         )
         for payment, member_name, avatar_seed in recent_payment_rows
     ]

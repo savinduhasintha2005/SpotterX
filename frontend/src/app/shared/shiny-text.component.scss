@@ -1,0 +1,64 @@
+:host {
+  display: inline;
+}
+
+.shiny-text {
+  display: inline;
+  background-size: 300% 100%;
+  background-position: 0% 50%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: var(--st-glow, none);
+
+  &.is-loop {
+    animation: shiny-sweep var(--st-speed, 2s) var(--st-timing, cubic-bezier(0.4, 0, 0.2, 1))
+      var(--st-delay, 0s) infinite var(--st-direction, normal);
+  }
+
+  &.is-once {
+    animation: shiny-sweep var(--st-speed, 2s) var(--st-timing, cubic-bezier(0.4, 0, 0.2, 1))
+      var(--st-delay, 0s) 1 var(--st-direction, normal) forwards;
+  }
+
+  &.is-hover-trigger.is-hovered {
+    animation: shiny-sweep var(--st-speed, 2s) var(--st-timing, cubic-bezier(0.4, 0, 0.2, 1))
+      0s infinite var(--st-direction, normal);
+  }
+
+  &.pause-on-hover:hover {
+    animation-play-state: paused;
+  }
+
+  &.follow-pointer {
+    animation: none;
+    transition: background-position 90ms ease-out;
+  }
+
+  &.is-disabled {
+    background-image: none !important;
+    animation: none !important;
+    color: var(--st-color, #b5b5b5);
+    -webkit-text-fill-color: var(--st-color, #b5b5b5);
+  }
+}
+
+@keyframes shiny-sweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shiny-text {
+    animation: none !important;
+    background-image: none !important;
+    color: var(--st-color, #b5b5b5);
+    -webkit-text-fill-color: var(--st-color, #b5b5b5);
+  }
+}

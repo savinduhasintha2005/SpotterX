@@ -339,5 +339,58 @@ class DashboardApiTests(unittest.TestCase):
                 self.assertIn("upcoming_workouts", body)
 
 
+    def test_billing_history_uses_search_dates_and_receipt_identity(self):
+        def override_db():
+            yield self.db
+
+        app.dependency_overrides[get_db] = override_db
+        app.dependency_overrides[gym_user] = lambda: self.owner_a
+        client = TestClient(app)
+        payload = {
+            "member_id": self.member_a1.id,
+            "period_start": self.current.isoformat(),
+            "period_end": self.current.isoformat(),
+            "reference": "Front desk reference",
+        }
+        payment = client.post("/api/v1/payments", json=payload)
+        self.assertEqual(payment.status_code, 201, payment.text)
+        receipt = payment.json()["receipt_number"]
+        history = client.get("/api/v1/payments", params={"search": receipt})
+        self.assertEqual(history.json()["items"][0]["member_name"], self.member_a1.name)
+        self.assertEqual(client.get("/api/v1/payments", params={"search": "no match"}).json()["total"], 0)
+        past = self.current - timedelta(days=1)
+        self.assertEqual(client.get("/api/v1/payments", params={"to_date": past}).json()["total"], 0)
+        self.assertEqual(
+            client.post("/api/v1/payments", json={**payload, "member_id": self.member_b.id}).status_code,
+            404,
+        )
+
+    def test_historical_measurements_refresh_profile_and_share_bmi_precision(self):
+        def override_db():
+            yield self.db
+
+        app.dependency_overrides[get_db] = override_db
+        app.dependency_overrides[gym_user] = lambda: self.owner_a
+        self.member_a1.joined_on = self.current - timedelta(days=10)
+        self.db.commit()
+        client = TestClient(app)
+        path = f"/api/v1/progress/{self.member_a1.id}"
+        older = self.current - timedelta(days=2)
+        first = client.post(path, json={"recorded_on": older.isoformat(), "weight_kg": 71, "height_cm": 172})
+        self.assertEqual(first.status_code, 201, first.text)
+        latest = client.post(path, json={"recorded_on": self.current.isoformat(), "weight_kg": 72, "height_cm": 172})
+        self.assertEqual(latest.status_code, 201, latest.text)
+        original = first.json()
+        edited = client.patch(f"{path}/{original['id']}", json={
+            "recorded_on": older.isoformat(), "weight_kg": 73, "height_cm": 172,
+        })
+        self.assertEqual(edited.status_code, 200, edited.text)
+        member = client.get(f"/api/v1/members/{self.member_a1.id}").json()
+        self.assertEqual(member["weight_kg"], 72)
+        self.assertEqual(member["bmi"], client.get(path).json()[-1]["bmi"])
+        self.assertEqual(client.delete(f"{path}/{latest.json()['id']}").status_code, 200)
+        self.assertEqual(client.get(f"/api/v1/members/{self.member_a1.id}").json()["weight_kg"], 73)
+
+
 if __name__ == "__main__":
     unittest.main()

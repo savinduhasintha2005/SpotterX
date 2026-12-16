@@ -5,12 +5,13 @@ import { ApiService } from "../../core/api.service";
 import { AuthService } from "../../core/auth.service";
 import { UiService } from "../../core/ui.service";
 import { Branch, PageResult, User } from "../../models/models";
+import { BranchSummaryComponent } from "./branch-summary.component";
 import { IconComponent } from "../../shared/icon.component";
 
 @Component({
   selector: "app-branches",
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent],
+  imports: [CommonModule, RouterLink, IconComponent, BranchSummaryComponent],
   templateUrl: "./branches.component.html",
   styleUrl: "./branches.component.scss",
 })

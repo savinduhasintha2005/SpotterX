@@ -199,7 +199,7 @@ export interface ScheduleRequest {
   id: number;
   member_id: number;
   member_name: string;
-  member_avatar_seed?: string;
+  coach_name: string;
   goal: string;
   days_per_week: number;
   notes: string;
@@ -211,7 +211,7 @@ export interface Ticket {
   id: number;
   subject: string;
   message: string;
-  user_name: string;
+  requester_name: string;
   status: string;
   reply: string;
   created_at: string;

@@ -1,24 +1,215 @@
 <header class="page-heading">
-  <h1>{{ owner ? 'Platform subscription' : 'Gym access' }}<span class="lime">.</span></h1>
+  <h1>Platform subscription<span class="lime">.</span></h1>
+  <button class="button secondary" type="button" [disabled]="loading() || busy()" (click)="load()">
+    Refresh status
+  </button>
 </header>
-<section class="panel">
-  @if (application().loading) {
-    <p role="status">Loading your subscription…</p>
-  } @else if (application().error) {
-    <p role="alert">{{ application().error }}</p>
-  } @else if (application().detail; as detail) {
-    <h2>{{ detail.gym.name }}</h2>
-    <p>Plan: {{ detail.subscription?.plan?.name || 'Pending' }}</p>
-    <p>Status: {{ detail.subscription?.effective_status || status || 'Pending' | titlecase }}</p>
-    <p>{{ detail.application?.public_note }}</p>
-    <a class="button secondary" routerLink="/branches">View branches</a>
-  } @else {
-    <p>
-      {{
-        access
-          ? 'Your gym access is active.'
-          : 'Your gym subscription needs attention. Contact your gym owner.'
-      }}
-    </p>
+
+@if (loading()) {
+  <p role="status">Loading your subscription…</p>
+} @else if (error()) {
+  <section class="panel">
+    <p role="alert">{{ error() }}</p>
+  </section>
+} @else if (detail(); as data) {
+  @if (actionError()) {
+    <p role="alert">{{ actionError() }}</p>
   }
-</section>
+  <section class="panel">
+    <h2>{{ data.gym.name }}</h2>
+    <p>
+      Plan: {{ data.subscription?.plan?.name || 'Pending' }} ·
+      {{ data.subscription?.effective_status || 'Pending' | titlecase }}
+    </p>
+    @if (data.subscription?.current_period_end; as endDate) {
+      <p>Access through {{ endDate | date: 'mediumDate' : '+0530' }}</p>
+    }
+    @if (data.application; as application) {
+      <p>Application: {{ application.status.replaceAll('_', ' ') | titlecase }}</p>
+      @if (application.public_note) {
+        <p>{{ application.public_note }}</p>
+      }
+      @if (['pending_review', 'changes_requested', 'rejected'].includes(application.status)) {
+        <a class="button primary" routerLink="/subscription/application"
+          >Edit and resubmit application</a
+        >
+      }
+    }
+    <a class="button secondary" routerLink="/branches">View branches</a>
+    @if (data.subscription?.has_access && !gymForm) {
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="busy()"
+        (click)="editGym(data.gym)"
+      >
+        Edit gym details
+      </button>
+    }
+    @if (gymForm; as form) {
+      <form class="form-grid" #gymDetails="ngForm" (ngSubmit)="gymDetails.valid && saveGym()">
+        <label
+          >Gym name<input
+            name="name"
+            [(ngModel)]="form.name"
+            required
+            minlength="2"
+            maxlength="100"
+        /></label>
+        <label
+          >Address<input
+            name="address"
+            [(ngModel)]="form.address"
+            required
+            minlength="2"
+            maxlength="250"
+        /></label>
+        <label
+          >Contact phone<input
+            type="tel"
+            name="phone"
+            [(ngModel)]="form.contact_phone"
+            maxlength="25"
+        /></label>
+        <label
+          >Description<textarea
+            name="description"
+            [(ngModel)]="form.description"
+            maxlength="1000"
+          ></textarea>
+        </label>
+        <div class="modal-actions">
+          <button
+            class="button secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="gymForm = null; actionError.set('')"
+          >
+            Cancel
+          </button>
+          <button class="button primary" type="submit" [disabled]="busy() || gymDetails.invalid">
+            Save gym details
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+  @if (data.application?.status === 'verified' && plans().length) {
+    <section class="panel">
+      <h2>Request a plan or renewal</h2>
+      <form class="form-grid" (ngSubmit)="planSend.trigger()">
+        <label
+          >Platform plan
+          <select name="plan_id" [(ngModel)]="planId">
+            @for (plan of plans(); track plan.id) {
+              <option [ngValue]="plan.id">
+                {{ plan.name }} · {{ plan.price | currency: plan.currency }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>Note<textarea name="note" [(ngModel)]="planNote" maxlength="1000"></textarea></label>
+        <div>
+          <app-fold-send
+            #planSend
+            [onSend]="requestPlan"
+            label="Send plan request"
+            pendingLabel="Sending"
+            successLabel="Sent"
+            retryLabel="Try again"
+            background="#b4f52b"
+            color="#111a05"
+            successColor="#b4f52b"
+            errorColor="#ee8383"
+            [width]="196"
+            [height]="50"
+            [radius]="15"
+            [foldDuration]="480"
+            [flightDuration]="570"
+            [resetDelay]="1700"
+            [disabled]="busy() || !planId"
+          ></app-fold-send>
+        </div>
+      </form>
+    </section>
+  }
+  <section class="panel">
+    <h2>Platform invoices</h2>
+    @for (invoice of data.invoices; track invoice.id) {
+      <article class="invoice">
+        <h3>{{ invoice.invoice_number }} · {{ invoice.plan_name }}</h3>
+        <p>
+          {{ invoice.amount | currency: invoice.currency }} ·
+          {{ invoice.status.replaceAll('_', ' ') | titlecase }}
+        </p>
+        <p>Due {{ invoice.due_at | date: 'medium' : '+0530' }}</p>
+        @if (invoice.instructions) {
+          <p>{{ invoice.instructions }}</p>
+        }
+        @if (invoice.decision_note) {
+          <p>{{ invoice.decision_note }}</p>
+        }
+        @if (
+          invoice.is_overdue &&
+          (invoice.status === 'awaiting_payment' || invoice.status === 'rejected')
+        ) {
+          <p>This payment request has expired. Request a new invoice before paying.</p>
+        }
+        @if (acceptingReceipt(invoice)) {
+          @if (invoice.payment_url) {
+            <a
+              class="button secondary"
+              [href]="invoice.payment_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Open payment link</a
+            >
+          }
+          @if (data.storage_ready) {
+            <form class="form-grid" (ngSubmit)="submitReceipt(invoice)">
+              <label
+                >Receipt image<input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  [disabled]="busy()"
+                  (change)="pickFile(invoice.id, $event)"
+                  required
+              /></label>
+              <label
+                >Payment reference<input
+                  name="reference"
+                  maxlength="120"
+                  [(ngModel)]="reference[invoice.id]"
+              /></label>
+              <div>
+                <button
+                  class="button primary"
+                  type="submit"
+                  [disabled]="busy() || !files[invoice.id]"
+                >
+                  Upload receipt
+                </button>
+              </div>
+            </form>
+          } @else {
+            <p>Receipt storage is unavailable. Contact support before submitting a receipt.</p>
+          }
+        }
+        @for (proof of invoice.proofs; track proof.id) {
+          <p>
+            <a [href]="proof.image_url" target="_blank" rel="noopener"
+              >View receipt #{{ proof.id }}</a
+            >
+            · {{ proof.status | titlecase }}
+            @if (proof.review_note) {
+              · {{ proof.review_note }}
+            }
+          </p>
+        }
+      </article>
+    } @empty {
+      <p>No invoices have been issued.</p>
+    }
+  </section>
+  <a class="button secondary" routerLink="/support">Help &amp; Support</a>
+}

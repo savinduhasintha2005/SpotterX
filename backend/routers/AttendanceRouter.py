@@ -37,11 +37,19 @@ def history(
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     visit_date: date | None = None,
+    from_date: date | None = None,
+    to_date: date | None = None,
     search: str = Query("", max_length=100),
     user: User = Depends(gym_user),
     db: Session = Depends(get_db),
 ):
     query = history_query(db, user)
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(422, "The end date must be on or after the start date.")
+    if from_date:
+        query = query.filter(Attendance.visit_date >= from_date)
+    if to_date:
+        query = query.filter(Attendance.visit_date <= to_date)
     if visit_date:
         query = query.filter(Attendance.visit_date == visit_date)
     if search:

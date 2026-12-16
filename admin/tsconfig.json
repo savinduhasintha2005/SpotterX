@@ -1,0 +1,10 @@
+{
+  "extends": "../frontend/tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "@spotterx/*": ["./.shared/*"]
+    }
+  },
+  "files": ["src/main.ts"]
+}

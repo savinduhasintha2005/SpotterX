@@ -1,0 +1,238 @@
+:host {
+  display: contents;
+}
+
+.setup-checklist {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.setup-checklist h3 {
+  margin-top: 6px;
+}
+.setup-checklist p {
+  font-size: 11px;
+  margin-top: 4px;
+}
+.setup-checklist nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.welcome-banner {
+  border: 1px solid #33432a;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  min-height: 228px;
+  background: linear-gradient(100deg, #16221b, #101a1e);
+  margin-bottom: 23px;
+}
+.banner-content {
+  padding: 26px 29px;
+  z-index: 1;
+  max-width: 60%;
+}
+.banner-content .eyebrow {
+  font-size: 7px;
+  letter-spacing: 2px;
+}
+.banner-content .live-dot,
+.stat-card p .live-dot {
+  width: 4px;
+  height: 4px;
+}
+.banner-content h2 {
+  font-size: 27px;
+  line-height: 1.25;
+  margin: 12px 0 10px;
+  letter-spacing: -0.8px;
+}
+.banner-content h2 span {
+  color: #b9cbb7;
+}
+.banner-content p {
+  max-width: 390px;
+  font-size: 10px;
+  color: #879d91;
+  line-height: 1.8;
+}
+.banner-link {
+  font-size: 10px;
+  font-weight: 650;
+  color: var(--lime);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+}
+.banner-link app-icon {
+  width: 15px;
+  height: 15px;
+}
+.banner-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 49%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.banner-art:after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, #14201c, transparent 40%);
+}
+.banner-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.82;
+}
+.banner-art-label {
+  position: absolute;
+  right: 25px;
+  bottom: 22px;
+  font-size: 7px;
+  font-weight: 550;
+  letter-spacing: 3px;
+  color: #b8c1b8;
+  z-index: 1;
+  text-align: right;
+}
+.banner-art-label strong {
+  color: var(--lime);
+  font-size: 15px;
+  line-height: 1.8;
+  letter-spacing: 2px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 23px;
+}
+.stat-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(130deg, #152024, #0e171b);
+  border-radius: 10px;
+  padding: 19px 18px;
+  min-width: 0;
+}
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  color: #a9b4ba;
+  font-size: 11px;
+}
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #233518;
+  border-radius: 8px;
+  color: var(--lime);
+  flex-shrink: 0;
+}
+.stat-icon.amber {
+  background: #322c1b;
+  color: var(--amber);
+}
+.stat-value {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  font-weight: 750;
+  margin: 12px 0;
+}
+.stat-value small {
+  font-size: 12px;
+  letter-spacing: 0;
+  margin-right: 5px;
+  color: #a6b6ac;
+}
+.stat-card p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  letter-spacing: -0.1px;
+}
+
+.stat-icon app-icon {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 1200px) {
+  .stat-value {
+    font-size: 26px;
+  }
+  .stat-card {
+    padding: 15px;
+  }
+  .stat-top {
+    font-size: 10px;
+  }
+  .stat-card p {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .welcome-banner {
+    min-height: 220px;
+  }
+  .banner-content {
+    padding: 22px;
+    max-width: 75%;
+  }
+  .banner-content h2 {
+    font-size: 25px;
+  }
+  .banner-content p {
+    font-size: 10px;
+    max-width: 260px;
+  }
+  .banner-art {
+    width: 58%;
+    opacity: 0.6;
+  }
+  .banner-art-label {
+    display: none;
+  }
+  .stats-grid {
+    gap: 11px;
+    margin-bottom: 20px;
+  }
+  .stat-value {
+    font-size: 29px;
+  }
+  .stat-card p {
+    line-height: 1.5;
+  }
+  .stat-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .stat-icon app-icon {
+    width: 16px;
+    height: 16px;
+  }
+}

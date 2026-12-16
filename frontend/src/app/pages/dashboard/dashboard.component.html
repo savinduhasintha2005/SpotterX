@@ -6,11 +6,29 @@
         : "YOUR NEXT STEP STARTS HERE"
     }}</span>
     <h1>
-      {{
-        auth.user?.role === "owner"
-          ? "Gym overview"
-          : "Welcome back, " + firstName
-      }}<span class="lime">.</span>
+      @if (auth.user?.role === "member") {
+        <app-shiny-text
+          [text]="'Welcome back, ' + firstName"
+          color="#b5b5b5"
+          shineColor="#ffffff"
+          [speed]="2"
+          [shineWidth]="40"
+          [softness]="0.8"
+          trigger="loop"
+          [delay]="0"
+          [angle]="120"
+          [bands]="1"
+          [glow]="0"
+          direction="left"
+          easing="smooth"
+        ></app-shiny-text>
+      } @else {
+        {{
+          auth.user?.role === "owner"
+            ? "Gym overview"
+            : "Welcome back, " + firstName
+        }}
+      }<span class="lime">.</span>
     </h1>
     <p>
       {{
@@ -63,106 +81,10 @@
 </div>
 
 <ng-container *ngIf="data && !loading">
-  <section
-    class="panel setup-checklist"
-    *ngIf="auth.user?.role === 'owner' && (data.metrics['total_members'] ?? 0) === 0"
-  >
-    <div>
-      <span class="eyebrow">YOUR WORKSPACE IS READY</span>
-      <h3>Make it your gym.</h3>
-      <p>
-        Set your own membership pricing, add your coaching team, then welcome
-        your first member.
-      </p>
-    </div>
-    <nav>
-      <a class="button secondary small" routerLink="/memberships"
-        >1 · Set membership prices</a
-      ><a class="button secondary small" routerLink="/coaches"
-        >2 · Add a coach</a
-      ><a
-        class="button primary small"
-        routerLink="/members"
-        [queryParams]="{ add: 'true' }"
-        >3 · Add your first member</a
-      >
-    </nav>
-  </section>
-
-  <section class="welcome-banner">
-    <div class="banner-content">
-      <span class="eyebrow"
-        ><i class="live-dot"></i>
-        {{
-          auth.user?.role === "owner"
-            ? "BUILT ON COMMUNITY"
-            : "PROGRESS IS PERSONAL"
-        }}</span
-      >
-      <h2>
-        {{
-          auth.user?.role === "owner"
-            ? "More than a gym."
-            : auth.user?.role === "coach"
-              ? "Better plans."
-              : "Show up for yourself."
-        }}<br /><span>{{
-          auth.user?.role === "owner"
-            ? "A place to grow stronger."
-            : auth.user?.role === "coach"
-              ? "Stronger people."
-              : "We’re right here with you."
-        }}</span>
-      </h2>
-      <p>
-        {{
-          auth.user?.role === "owner"
-            ? "Every check-in is someone choosing to be better. Give them a great place to do it."
-            : "Your next session is another chance to move forward. Let’s make it count."
-        }}
-      </p>
-      <a
-        class="banner-link"
-        [routerLink]="auth.user?.role === 'owner' ? '/payments' : '/progress'"
-        >{{
-          auth.user?.role === "owner"
-            ? "Explore your gym insights"
-            : "View workout progress"
-        }}<app-icon name="arrow"></app-icon
-      ></a>
-    </div>
-    <div class="banner-art">
-      <img
-        src="assets/illustrations/gym-scene.svg"
-        alt="Athlete and strength equipment in a gym"
-      /><span class="banner-art-label"
-        >CONSISTENCY BUILDS<br /><strong>EVERYTHING.</strong></span
-      >
-    </div>
-  </section>
-
-  <div class="stats-grid">
-    <article class="stat-card" *ngFor="let stat of stats; let index = index">
-      <div class="stat-top">
-        <span>{{ stat.label }}</span
-        ><span class="stat-icon" [class.amber]="index === 3"
-          ><app-icon [name]="stat.icon"></app-icon
-        ></span>
-      </div>
-      <div class="stat-value">
-        <small *ngIf="stat.money">LKR</small>{{ stat.value | number: "1.0-0"
-        }}<small
-          *ngIf="
-            stat.label.includes('consistency') || stat.label === 'Consistency'
-          "
-          >%</small
-        >
-      </div>
-      <p>
-        <i class="live-dot" [class.amber-dot]="index === 3"></i>{{ stat.hint }}
-      </p>
-    </article>
-  </div>
+  <app-dashboard-overview
+    [role]="auth.user?.role"
+    [metrics]="data.metrics"
+  ></app-dashboard-overview>
 
   <div class="dashboard-grid">
     <section class="panel">
@@ -229,36 +151,7 @@
         <span class="icon-badge"><app-icon name="heart"></app-icon></span>
       </div>
       <ng-container *ngIf="auth.user?.role !== 'member'">
-        <div class="membership-donut">
-          <div
-            class="donut"
-            [style.background]="
-              'conic-gradient(#a8ef27 0% ' +
-              (paidMembersCount / (totalMembersCount || 1)) * 100 +
-              '%, #e6ae46 0% 100%)'
-            "
-          >
-            <div>
-              <strong>{{ totalMembersCount }}</strong
-              ><span>Total members</span>
-            </div>
-          </div>
-          <div class="donut-legend">
-            <span
-              ><i class="live-dot"></i>Paid<strong>{{
-                paidMembersCount
-              }}</strong></span
-            ><span
-              ><i class="live-dot amber-dot"></i>Unpaid<strong>{{
-                unpaidMembersCount
-              }}</strong></span
-            ><span
-              ><i class="live-dot gray-dot"></i>Expired<strong>{{
-                expiredMembersCount
-              }}</strong></span
-            >
-          </div>
-        </div>
+        <app-membership-donut [metrics]="data.metrics"></app-membership-donut>
         <a class="panel-bottom-link" routerLink="/members"
           >View all members<app-icon name="arrow"></app-icon
         ></a>

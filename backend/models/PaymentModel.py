@@ -32,3 +32,7 @@ class Payment(Base):
     period_end = Column(Date, nullable=False)
     method = Column(String(20), default="Cash", nullable=False)
     reference = Column(String(100), default="", nullable=False)
+
+    @property
+    def receipt_number(self):
+        return f"SX-{self.id:05d}"

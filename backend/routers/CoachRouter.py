@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from backend.database import get_db
@@ -13,12 +15,14 @@ router = APIRouter(prefix="/coaches", tags=["Coaches"])
 
 @router.get("/me/members")
 def roster(
+    search: str = Query("", max_length=100),
+    status: Literal["all", "active", "inactive", "review"] = "all",
     limit: int = Query(100, ge=1, le=100),
     offset: int = Query(0, ge=0),
     user: User = Depends(coach),
     db: Session = Depends(get_db),
 ):
-    return list_members(db, user, "", limit, offset)
+    return list_members(db, user, search, limit, offset, status)
 
 
 @router.get("")

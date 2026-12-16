@@ -1,7 +1,7 @@
 <div class="app-shell" (keydown.escape)="mobileOpen.set(false)">
   <app-sidebar
     [user]="user()"
-    [unread]="unread"
+    [unread]="unread()"
     [gymName]="gymName()"
     [mobileOpen]="mobileOpen()"
     (dismissed)="mobileOpen.set(false)"
@@ -11,7 +11,7 @@
   <div class="workspace">
     <app-navbar
       [user]="user()"
-      [unread]="unread"
+      [unread]="unread()"
       [mobileOpen]="mobileOpen()"
       (menuToggle)="mobileOpen.set(!mobileOpen())"
     ></app-navbar>

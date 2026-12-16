@@ -1,1 +1,143 @@
-<p>calendar works!</p>
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">PLAN BY DATE, STAY CONSISTENT</span>
+    <h1>Workout calendar<span class="lime">.</span></h1>
+    <p>
+      {{
+        isMember
+          ? 'Browse your scheduled and completed sessions by month.'
+          : 'Inspect scheduled workouts across your visible gym scope.'
+      }}
+    </p>
+  </div>
+  <div class="heading-actions">
+    <button type="button" class="button secondary" (click)="goToToday()">
+      <app-icon name="calendar"></app-icon>Today
+    </button>
+    <a class="button primary" routerLink="/workouts">
+      <app-icon name="dumbbell"></app-icon>Workout list
+    </a>
+  </div>
+</div>
+
+<div class="calendar-layout">
+  <section class="panel calendar-panel" aria-label="Monthly workout calendar">
+    <div class="calendar-toolbar">
+      <div class="month-nav">
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Previous month"
+          (click)="shiftMonth(-1)"
+        >
+          <app-icon name="chevron-left"></app-icon>
+        </button>
+        <h2>{{ monthLabel }}</h2>
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Next month"
+          (click)="shiftMonth(1)"
+        >
+          <app-icon name="chevron"></app-icon>
+        </button>
+      </div>
+
+      <div class="range-meta">
+        <span class="subtle-chip">{{ visibleFrom }} – {{ visibleTo }}</span>
+        <span class="subtle-chip">
+          {{ workouts.length }} {{ workouts.length === 1 ? 'workout' : 'workouts' }}
+          · {{ completedInView }} done
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading-state calendar-loading">
+      <span class="spinner"></span>Loading {{ monthLabel }}…
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <div class="weekday-row" aria-hidden="true">
+        <span *ngFor="let name of weekdays">{{ name }}</span>
+      </div>
+
+      <div class="calendar-grid">
+        <div
+          *ngFor="let day of days"
+          class="day-cell"
+          [class.outside]="!day.inMonth"
+          [class.today]="day.isToday"
+          [class.selected]="day.iso === selectedDate"
+        >
+          <button
+            type="button"
+            class="day-header"
+            [attr.aria-label]="day.iso + ', ' + day.workouts.length + ' workouts'"
+            [attr.aria-pressed]="day.iso === selectedDate"
+            (click)="selectDay(day)"
+          >
+            <span class="day-number">{{ day.dayNumber }}</span>
+            <span class="day-count" *ngIf="day.workouts.length">
+              {{ day.workouts.length }}
+            </span>
+          </button>
+
+          <div class="day-events">
+            <a
+              *ngFor="let workout of day.workouts"
+              class="event-pill"
+              [class.done]="workout.completed"
+              [routerLink]="['/workouts', workout.id]"
+            >
+              <strong>{{ workout.title }}</strong>
+              <small *ngIf="!isMember">{{ workout.member_name }}</small>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state compact" *ngIf="!workouts.length">
+        No workouts scheduled for {{ monthLabel }}. Use Previous or Next to check other months.
+      </div>
+    </ng-container>
+  </section>
+
+  <aside class="panel day-detail-panel" aria-label="Selected day workouts">
+    <div class="panel-heading">
+      <div>
+        <h3><app-icon name="dumbbell"></app-icon>{{ selectedDate | date: 'EEE, dd MMM yyyy' }}</h3>
+        <p>{{ selectedDayWorkouts.length }} scheduled session(s)</p>
+      </div>
+    </div>
+
+    <div *ngIf="!selectedDayWorkouts.length" class="empty-state compact">
+      No workouts on this date.
+    </div>
+
+    <ul class="day-session-list" *ngIf="selectedDayWorkouts.length">
+      <li *ngFor="let workout of selectedDayWorkouts">
+        <a class="session-card" [routerLink]="['/workouts', workout.id]">
+          <div class="session-top">
+            <strong>{{ workout.title }}</strong>
+            <span
+              class="badge"
+              [class.green]="workout.completed"
+              [class.amber]="!workout.completed && workout.started"
+              [class.gray]="!workout.completed && !workout.started"
+            >
+              {{ workout.completed ? 'Completed' : workout.started ? 'In progress' : 'Planned' }}
+            </span>
+          </div>
+          <div class="session-meta">
+            <span>{{ workout.category }} · {{ workout.duration_minutes }} min</span>
+            <span>{{ workout.total_sets }} sets</span>
+          </div>
+          <div class="session-meta">
+            <span>{{ isMember ? 'Coach ' + workout.coach_name : workout.member_name }}</span>
+            <span class="text-link">Open <app-icon name="chevron"></app-icon></span>
+          </div>
+        </a>
+      </li>
+    </ul>
+  </aside>
+</div>
