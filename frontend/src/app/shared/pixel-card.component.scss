@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pixel-card {
+  --pc-spot-x: 50%;
+  --pc-spot-y: 50%;
+  position: relative;
+  border-radius: var(--pc-radius, 24px);
+  border: 1px solid var(--line, #253037);
+  background: #0d171b;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 240ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &.is-light {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  &.is-hovered {
+    border-color: color-mix(in srgb, var(--pc-glow-color, #b4f52b) 48%, #253037);
+    box-shadow: 0 10px 26px
+      color-mix(in srgb, var(--pc-glow-color, #b4f52b) calc(var(--pc-glow, 0.5) * 26%), transparent);
+  }
+
+  &.is-active {
+    border-color: var(--pc-glow-color, #b4f52b);
+    background: linear-gradient(135deg, #1b2b16, #0f1b15);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--pc-glow-color, #b4f52b) 30%, transparent),
+      0 10px 28px
+        color-mix(in srgb, var(--pc-glow-color, #b4f52b) calc(var(--pc-glow, 0.5) * 32%), transparent);
+  }
+}
+
+.pixel-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pixel-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--pc-spot-x) var(--pc-spot-y),
+    color-mix(in srgb, var(--pc-glow-color, #b4f52b) 16%, transparent),
+    transparent 72%
+  );
+  transition: opacity 220ms ease;
+}
+
+.pixel-card.is-hovered .pixel-spotlight {
+  opacity: var(--pc-spotlight, 0.5);
+}
+
+.pixel-content {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-card,
+  .pixel-spotlight {
+    transition: none !important;
+  }
+}

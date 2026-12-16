@@ -1,0 +1,22 @@
+<div
+  #cardEl
+  class="pixel-card"
+  [class.is-light]="theme() === 'light'"
+  [class.is-hovered]="hovered()"
+  [class.is-active]="active()"
+  [class.is-highlighted]="isHighlighted()"
+  [style.--pc-radius.px]="radius()"
+  [style.--pc-glow-color]="glowColor()"
+  [style.--pc-spotlight]="spotlight()"
+  [style.--pc-glow]="glow()"
+  (pointerenter)="onPointerEnter($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerleave)="onPointerLeave()"
+  (click)="onCardClick($event)"
+>
+  <canvas #canvasEl class="pixel-canvas" aria-hidden="true"></canvas>
+  <div class="pixel-spotlight" aria-hidden="true"></div>
+  <div class="pixel-content">
+    <ng-content></ng-content>
+  </div>
+</div>

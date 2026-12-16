@@ -9,17 +9,19 @@ import { UiService } from "../../core/ui.service";
 import { GymDetail, PlatformPlan } from "../../models/platform.models";
 import { forkJoin, of, switchMap } from "rxjs";
 import { IconComponent } from "../../shared/icon.component";
+import { PixelCardComponent } from "../../shared/pixel-card.component";
 
 @Component({
   selector: "app-onboarding",
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, PixelCardComponent],
   templateUrl: "./onboarding.component.html",
   styleUrl: "./onboarding.component.scss",
 })
 export class OnboardingComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   plans: PlatformPlan[] = [];
+  readonly planPixelColors = ["#b4f52b", "#8cd8b6", "#5f8d32"];
   busy = false;
   loading = true;
   consent = false;
