@@ -33,10 +33,10 @@ export class FoldSendComponent {
   readonly successLabel = input('Sent');
   readonly retryLabel = input('Try again');
 
-  readonly background = input('#242426');
-  readonly color = input('#fafafa');
-  readonly successColor = input('#8cd8b6');
-  readonly errorColor = input('#f29b91');
+  readonly background = input('#b4f52b');
+  readonly color = input('#111a05');
+  readonly successColor = input('#b4f52b');
+  readonly errorColor = input('#ee8383');
 
   readonly width = input<number | string>(166);
   readonly height = input(50);
