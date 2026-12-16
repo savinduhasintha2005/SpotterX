@@ -2,6 +2,9 @@ import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from '../core/auth.guard';
 
+const loadSupport = () =>
+  import('../pages/support/support.component').then((page) => page.SupportComponent);
+
 const loadSubscription = () =>
   import('../pages/subscription/subscription.component').then((page) => page.SubscriptionComponent);
 
@@ -24,7 +27,18 @@ export const workspaceRoutes: Routes = [
         data: { roles: ['owner'], allowInactive: true },
         loadComponent: loadSubscription,
       },
-      { path: 'access', data: { allowInactive: true }, loadComponent: loadSubscription },
+      {
+        path: 'access',
+        data: { allowInactive: true },
+        loadComponent: () =>
+          import('../pages/subscription/access.component').then((page) => page.AccessComponent),
+      },
+      {
+        path: 'subscription/application',
+        data: { roles: ['owner'], allowInactive: true, editApplication: true },
+        loadComponent: () =>
+          import('../pages/onboarding/onboarding.component').then((page) => page.OnboardingComponent),
+      },
       {
         path: 'branches',
         data: { roles: ['owner'], allowInactive: true },
@@ -99,6 +113,10 @@ export const workspaceRoutes: Routes = [
           ),
       },
       {
+        path: 'support',
+        loadComponent: loadSupport,
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('../pages/profile/profile.component').then(
@@ -143,7 +161,20 @@ export const workspaceRoutes: Routes = [
           ),
       },
       {
+        path: 'schedule-requests',
+        loadComponent: () =>
+          import('../pages/schedule-requests/schedule-requests.component').then(
+            (page) => page.ScheduleRequestsComponent,
+          ),
+      },
+      {
+        path: 'support',
+        data: { allowInactive: true },
+        loadComponent: loadSupport,
+      },
+      {
         path: 'reports',
+        data: { roles: ['owner'] },
         loadComponent: () =>
           import('../pages/reports/reports.component').then(
             (page) => page.ReportsComponent,

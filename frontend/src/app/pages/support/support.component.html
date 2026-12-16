@@ -1,94 +1,102 @@
 <header class="page-heading">
-  <div>
-    <h1>Help &amp; Support<span class="lime">.</span></h1>
-    <p>Send a support request and track replies</p>
-  </div>
+  <h1>Help &amp; Support<span class="lime">.</span></h1>
 </header>
 
-<article class="panel">
-  <h2>New Support Request</h2>
-  <form (ngSubmit)="submitTicket()" class="stack">
-    <label>
-      <span>Subject</span>
-      <input
-        type="text"
-        name="subject"
-        [(ngModel)]="subject"
-        placeholder="Brief summary of your issue"
-        [disabled]="busy()"
-      />
-    </label>
-    <label>
-      <span>Message</span>
-      <textarea
-        name="message"
-        rows="3"
-        [(ngModel)]="message"
-        placeholder="Describe what you need help with..."
-        [disabled]="busy()"
-      ></textarea>
-    </label>
-    @if (submitError()) {
-      <p class="error-text">{{ submitError() }}</p>
-    }
-    <div>
-      <button type="submit" class="btn-primary" [disabled]="busy()">
-        {{ busy() ? 'Sending...' : 'Send request' }}
-      </button>
-    </div>
-  </form>
-</article>
-
+@if (!onPlatform) {
+  <section class="panel">
+    <h2>New support request</h2>
+    <form #ticketForm="ngForm" class="stack" (ngSubmit)="ticketForm.valid && submitTicket()">
+      <label>Subject<input name="subject" [(ngModel)]="subject" required maxlength="100" /></label>
+      <label
+        >Message<textarea
+          name="message"
+          rows="3"
+          [(ngModel)]="message"
+          required
+          maxlength="2000"
+        ></textarea>
+      </label>
+      @if (submitError()) {
+        <p role="alert">{{ submitError() }}</p>
+      }
+      <div>
+        <button type="submit" class="button primary" [disabled]="busy() || ticketForm.invalid">
+          Send request
+        </button>
+      </div>
+    </form>
+  </section>
+}
 @if (loading()) {
-  <article class="panel">
-    <p>Loading support conversations...</p>
-  </article>
+  <p role="status">Loading support requests…</p>
 } @else if (error()) {
-  <article class="panel">
-    <p>{{ error() }}</p>
-    <button type="button" class="btn-secondary" (click)="loadTickets()">Try again</button>
-  </article>
-} @else if (tickets().length === 0) {
-  <article class="panel">
-    <h2>No support requests yet</h2>
-    <p>Your support conversations and replies will appear here.</p>
-  </article>
+  <section class="panel">
+    <p role="alert">{{ error() }}</p>
+    <button class="button secondary" type="button" (click)="loadTickets()">Try again</button>
+  </section>
+} @else if (!result().items.length) {
+  <section class="panel"><p>No support requests yet.</p></section>
 } @else {
   <div class="stack">
-    @for (ticket of tickets(); track ticket.id) {
-      <article class="panel">
+    @for (ticket of result().items; track ticket.id) {
+      <section class="panel">
         <div class="panel-row">
           <h2>{{ ticket.subject }}</h2>
           <span class="badge">{{ ticket.status }}</span>
         </div>
+        <p>{{ ticket.requester_name }} · {{ ticket.created_at | date: 'medium' : '+0530' }}</p>
         <p>{{ ticket.message }}</p>
-        <time [attr.datetime]="ticket.created_at">{{ ticket.created_at | date: 'medium' }}</time>
-
-        @if (ticket.replies?.length) {
-          <div class="stack" style="margin-top: 1rem;">
-            @for (reply of ticket.replies; track reply.id) {
-              <div class="reply-item">
-                <strong>{{ reply.sender_name || 'Support' }}</strong>
-                <p>{{ reply.message }}</p>
-                <time [attr.datetime]="reply.created_at">{{ reply.created_at | date: 'medium' }}</time>
-              </div>
-            }
+        @if (ticket.reply) {
+          <div class="reply-item">
+            <strong>Support answer</strong>
+            <p>{{ ticket.reply }}</p>
           </div>
         }
-
-        <div class="panel-row" style="margin-top: 1rem;">
-          <input
-            type="text"
-            [(ngModel)]="replyDrafts[ticket.id]"
-            [name]="'reply-' + ticket.id"
-            placeholder="Write a reply..."
-            [disabled]="busy()"
-          />
-          <button type="button" class="btn-secondary" [disabled]="busy()" (click)="sendReply(ticket)">
-            Reply
-          </button>
-        </div>
-      </article>
+        @if (canReply) {
+          <form class="stack" (ngSubmit)="sendReply(ticket)">
+            <label
+              >{{ ticket.reply ? 'Update answer' : 'Reply'
+              }}<textarea
+                name="reply"
+                rows="2"
+                [(ngModel)]="replyDrafts[ticket.id]"
+                maxlength="2000"
+                required
+              ></textarea>
+            </label>
+            <div>
+              <button
+                class="button secondary"
+                type="submit"
+                [disabled]="busy() || !replyDrafts[ticket.id]?.trim()"
+              >
+                Send reply
+              </button>
+            </div>
+          </form>
+        }
+      </section>
     }
   </div>
+  @if (result().total > pageSize) {
+    <div class="modal-actions">
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="offset === 0 || busy()"
+        (click)="loadTickets(offset - pageSize)"
+      >
+        Previous
+      </button>
+      <span>{{ offset + 1 }}–{{ offset + result().items.length }} of {{ result().total }}</span>
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="offset + pageSize >= result().total || busy()"
+        (click)="loadTickets(offset + pageSize)"
+      >
+        Next
+      </button>
+    </div>
+  }
 }

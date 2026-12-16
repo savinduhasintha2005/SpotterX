@@ -1,27 +1,19 @@
-"""Store in-app notifications inside the caller's transaction."""
+"""Scope notifications, coach schedule requests, and support conversations."""
 
-from backend.models import Notification
-
-
-def notify(db, user_id, title, message, kind="info"):
-    notification = Notification(
-        user_id=user_id, title=title, message=message, kind=kind
-    )
-    db.add(notification)
-    return notification
-"""Service layer for scoped notifications, coach schedule requests, and support tickets."""
-
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-import backend.models as models_pkg
-from backend.models import Notification, User
+from backend.models import (
+    GymApplication,
+    MemberProfile,
+    Notification,
+    ScheduleRequest,
+    SupportTicket,
+    User,
+)
 from backend.repositories.common import row_dict
-
-ScheduleRequestModel = getattr(models_pkg, "ScheduleRequest", None)
-SupportTicketModel = getattr(models_pkg, "SupportTicket", None)
 
 
 def notify(
@@ -46,24 +38,6 @@ def notify(
 class NotificationService:
     def __init__(self, db: Session) -> None:
         self.db = db
-
-    def _resolve_gym_id(
-        self, *, actor: User, requested_gym_id: Optional[int] = None
-    ) -> Optional[int]:
-        role = str(getattr(actor, "role", "")).lower()
-        actor_gym_id = getattr(actor, "gym_id", None)
-        if role == "platform_admin":
-            return requested_gym_id if requested_gym_id is not None else actor_gym_id
-        if (
-            requested_gym_id is not None
-            and actor_gym_id is not None
-            and requested_gym_id != actor_gym_id
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access denied for the selected gym branch.",
-            )
-        return requested_gym_id if requested_gym_id is not None else actor_gym_id
 
     def get_owned_notification_or_404(
         self, notification_id: int, user_id: int
@@ -134,252 +108,154 @@ class NotificationService:
         self.db.commit()
         return {"marked_read": int(updated or 0), "unread": 0, "unread_count": 0}
 
-    def create_schedule_request(
-        self,
-        *,
-        user: User,
-        coach_id: int,
-        gym_id: int,
-        goal: str,
-        days_per_week: int,
-        notes: str = "",
-        header_gym_id: Optional[int] = None,
-    ) -> dict[str, Any]:
-        scoped_gym_id = self._resolve_gym_id(
-            actor=user, requested_gym_id=header_gym_id or gym_id
-        )
-        if scoped_gym_id is not None and scoped_gym_id != gym_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Schedule request gym does not match active gym scope.",
-            )
-
-        coach = self.db.query(User).filter(User.id == coach_id).first()
-        if not coach:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Assigned coach not found.",
-            )
-
-        coach_role = str(getattr(coach, "role", "")).lower()
-        if coach_role != "coach":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Target user is not a coach.",
-            )
-
-        coach_gym_id = getattr(coach, "gym_id", None)
-        if coach_gym_id is not None and coach_gym_id != gym_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Coach does not belong to the selected gym.",
-            )
-
-        body_text = (
-            f"Goal: {goal} ({days_per_week} days/week)"
-            + (f" - {notes}" if notes else "")
-        )
-
-        req_record = None
-        if ScheduleRequestModel is not None:
-            req_record = ScheduleRequestModel(
-                member_id=user.id,
-                coach_id=coach.id,
-                gym_id=gym_id,
-                goal=goal,
-                days_per_week=days_per_week,
-                notes=notes or "",
-                status="pending",
-            )
-            self.db.add(req_record)
-            self.db.flush()
-
-        notif = notify(
-            self.db,
-            user_id=coach.id,
-            title="New Schedule Request",
-            message=body_text,
-            kind="schedule",
-        )
-        self.db.commit()
-        if req_record is not None:
-            self.db.refresh(req_record)
-        self.db.refresh(notif)
-
-        return {
-            "schedule_request": row_dict(req_record)
-            if req_record is not None
-            else {
-                "member_id": user.id,
-                "coach_id": coach.id,
-                "gym_id": gym_id,
-                "goal": goal,
-                "days_per_week": days_per_week,
-                "notes": notes or "",
-                "status": "pending",
-            },
-            "notification": row_dict(notif),
-        }
-
-    def submit_support_ticket(
-        self,
-        *,
-        user: User,
-        gym_id: int,
-        subject: str,
-        message: str,
-        header_gym_id: Optional[int] = None,
-    ) -> dict[str, Any]:
-        scoped_gym_id = self._resolve_gym_id(
-            actor=user, requested_gym_id=header_gym_id or gym_id
-        )
-        if scoped_gym_id is not None and scoped_gym_id != gym_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Support ticket gym does not match active gym scope.",
-            )
-
-        ticket_record = None
-        if SupportTicketModel is not None:
-            ticket_record = SupportTicketModel(
-                user_id=user.id,
-                gym_id=gym_id,
-                subject=subject,
-                message=message,
-                status="open",
-                reply="",
-            )
-            self.db.add(ticket_record)
-            self.db.flush()
-
-        # Notify gym owner/admin of that gym; fallback to submitter if no owner exists yet
-        recipients = (
-            self.db.query(User)
-            .filter(
-                User.gym_id == gym_id,
-                User.role.in_(["owner", "admin"]),
-                User.is_active.is_(True),
-            )
+    def schedule_requests(self, user: User, limit: int, offset: int):
+        query = self.db.query(ScheduleRequest).filter(ScheduleRequest.gym_id == user.gym_id)
+        if user.role == "member":
+            query = query.filter(ScheduleRequest.member_id == user.id)
+        elif user.role == "coach":
+            query = query.filter(ScheduleRequest.coach_id == user.id)
+        rows = (
+            query.order_by(ScheduleRequest.created_at.desc(), ScheduleRequest.id.desc())
+            .offset(offset)
+            .limit(limit)
             .all()
         )
-
-        created_notifs: list[Notification] = []
-        if recipients:
-            for owner_user in recipients:
-                created_notifs.append(
-                    notify(
-                        self.db,
-                        user_id=owner_user.id,
-                        title=f"Support Ticket: {subject}",
-                        message=message,
-                        kind="support",
-                    )
-                )
-        else:
-            created_notifs.append(
-                notify(
-                    self.db,
-                    user_id=user.id,
-                    title=f"Support Ticket: {subject}",
-                    message=message,
-                    kind="support",
-                )
-            )
-
-        self.db.commit()
-        if ticket_record is not None:
-            self.db.refresh(ticket_record)
-        for n in created_notifs:
-            self.db.refresh(n)
-
+        account_ids = {account_id for row in rows for account_id in (row.member_id, row.coach_id)}
+        names = dict(self.db.query(User.id, User.name).filter(User.id.in_(account_ids)).all())
         return {
-            "ticket": row_dict(ticket_record)
-            if ticket_record is not None
-            else {
-                "user_id": user.id,
-                "gym_id": gym_id,
-                "subject": subject,
-                "message": message,
-                "status": "open",
-                "reply": "",
-            },
-            "notification": row_dict(created_notifs[0]),
+            "items": [
+                {
+                    **row_dict(row),
+                    "member_name": names.get(row.member_id, ""),
+                    "coach_name": names.get(row.coach_id, ""),
+                }
+                for row in rows
+            ],
+            "total": query.count(),
         }
 
-    def reply_to_support_ticket(
-        self,
-        *,
-        user: User,
-        ticket_id: int,
-        reply: str,
-        header_gym_id: Optional[int] = None,
-    ) -> dict[str, Any]:
-        role = str(getattr(user, "role", "")).lower()
-        if role not in {"owner", "admin", "platform_admin"}:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Only owner or admin can reply to support tickets.",
-            )
-
-        scoped_gym_id = self._resolve_gym_id(actor=user, requested_gym_id=header_gym_id)
-
-        if SupportTicketModel is not None:
-            ticket = (
-                self.db.query(SupportTicketModel)
-                .filter(SupportTicketModel.id == ticket_id)
-                .first()
-            )
-            if not ticket:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Support ticket not found.",
-                )
-            ticket_gym_id = getattr(ticket, "gym_id", None)
-            if (
-                role != "platform_admin"
-                and scoped_gym_id is not None
-                and ticket_gym_id is not None
-                and ticket_gym_id != scoped_gym_id
-            ):
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Cannot reply to a support ticket from another gym.",
-                )
-
-            ticket.reply = reply
-            ticket.status = "answered"
-            requester_id = ticket.user_id
-            subject_text = getattr(ticket, "subject", "Support")
-        else:
-            support_notif = (
-                self.db.query(Notification)
-                .filter(Notification.id == ticket_id, Notification.kind == "support")
-                .first()
-            )
-            if not support_notif:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Support ticket not found.",
-                )
-            requester_id = support_notif.user_id
-            subject_text = support_notif.title or "Support"
-            ticket = None
-
-        notif = notify(
-            self.db,
-            user_id=requester_id,
-            title=f"Support Reply: {subject_text}",
-            message=reply,
-            kind="support",
+    def create_schedule_request(self, *, user, coach_id, gym_id, goal, days_per_week, notes):
+        if gym_id != user.gym_id:
+            raise HTTPException(403, "Schedule request gym does not match your branch.")
+        profile = (
+            self.db.query(MemberProfile)
+            .filter(MemberProfile.user_id == user.id)
+            .with_for_update()
+            .one_or_none()
+        )
+        coach = self.db.get(User, coach_id)
+        if (
+            profile is None
+            or profile.coach_id != coach_id
+            or coach is None
+            or coach.gym_id != user.gym_id
+            or coach.role != "coach"
+            or not coach.is_active
+        ):
+            raise HTTPException(403, "Send your request to your assigned active coach.")
+        existing = self.db.query(ScheduleRequest).filter_by(
+            member_id=user.id, gym_id=user.gym_id, status="pending"
+        ).first()
+        if existing is not None:
+            raise HTTPException(409, "Your coach already has a pending schedule request.")
+        request = ScheduleRequest(
+            member_id=user.id, coach_id=coach.id, gym_id=gym_id,
+            goal=goal, days_per_week=days_per_week, notes=notes, status="pending",
+        )
+        self.db.add(request)
+        details = f"{user.name} requested {goal} ({days_per_week} days/week)."
+        notification = notify(
+            self.db, coach.id, "New schedule request",
+            details + (f" {notes}" if notes else ""), kind="schedule",
         )
         self.db.commit()
-        if ticket is not None:
-            self.db.refresh(ticket)
-        self.db.refresh(notif)
+        return {"schedule_request": row_dict(request), "notification": row_dict(notification)}
 
+    def decide_schedule_request(self, user, request_id, decision):
+        request = (
+            self.db.query(ScheduleRequest)
+            .filter_by(id=request_id, gym_id=user.gym_id, coach_id=user.id)
+            .with_for_update()
+            .one_or_none()
+        )
+        if request is None:
+            raise HTTPException(404, "Schedule request not found.")
+        if request.status != "pending":
+            if request.status == decision:
+                return row_dict(request)
+            raise HTTPException(409, "This schedule request already has a decision.")
+        request.status = decision
+        notify(
+            self.db, request.member_id, f"Schedule request {decision}",
+            f"{user.name} {decision} your request for {request.goal}.", kind="schedule",
+        )
+        self.db.commit()
+        return row_dict(request)
+
+    def support_query(self, user):
+        query = self.db.query(SupportTicket)
+        if user.role == "platform_admin":
+            return query
+        if user.gym_id is None:
+            raise HTTPException(403, "Set up your gym first.")
+        query = query.filter(SupportTicket.gym_id == user.gym_id)
+        if user.role != "owner":
+            query = query.filter(SupportTicket.user_id == user.id)
+        return query
+
+    def support_tickets(self, user, limit, offset):
+        query = self.support_query(user).join(User, User.id == SupportTicket.user_id)
+        rows = (
+            query.add_columns(User.name)
+            .order_by(SupportTicket.created_at.desc(), SupportTicket.id.desc())
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
         return {
-            "ticket": row_dict(ticket)
-            if ticket is not None
-            else {"id": ticket_id, "status": "answered", "reply": reply},
-            "notification": row_dict(notif),
+            "items": [{**row_dict(ticket), "requester_name": name} for ticket, name in rows],
+            "total": query.count(),
         }
+
+    def submit_support_ticket(self, *, user, gym_id, subject, message):
+        if gym_id != user.gym_id:
+            raise HTTPException(403, "Support ticket gym does not match your branch.")
+        ticket = SupportTicket(user_id=user.id, gym_id=gym_id, subject=subject, message=message)
+        self.db.add(ticket)
+        # The owner may currently be using a different branch.
+        owner_id = (
+            self.db.query(GymApplication.owner_id).filter_by(gym_id=gym_id).scalar()
+        )
+        if owner_id is None:
+            owner_id = (
+                self.db.query(User.id)
+                .filter_by(gym_id=gym_id, role="owner", is_active=True)
+                .order_by(User.id)
+                .limit(1)
+                .scalar()
+            )
+        notification = notify(
+            self.db, owner_id or user.id, f"Support Ticket: {subject}", message, kind="support",
+        )
+        self.db.commit()
+        return {"ticket": row_dict(ticket), "notification": row_dict(notification)}
+
+    def reply_to_support_ticket(self, *, user, ticket_id, reply):
+        if user.role not in ("owner", "platform_admin"):
+            raise HTTPException(403, "Only the gym owner or platform administrator can reply.")
+        ticket = (
+            self.support_query(user).filter(SupportTicket.id == ticket_id)
+            .with_for_update()
+            .one_or_none()
+        )
+        if ticket is None:
+            raise HTTPException(404, "Support ticket not found.")
+        if ticket.reply == reply:
+            return {"ticket": row_dict(ticket), "notification": None}
+        ticket.reply = reply
+        ticket.status = "answered"
+        notification = notify(
+            self.db, ticket.user_id, f"Support Reply: {ticket.subject}", reply, kind="support",
+        )
+        self.db.commit()
+        return {"ticket": row_dict(ticket), "notification": row_dict(notification)}

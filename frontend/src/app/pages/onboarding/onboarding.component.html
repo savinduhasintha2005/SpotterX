@@ -5,6 +5,7 @@
       routerLink="/branches"
       class="button secondary small"
       >Back to branches</a
+    ><a *ngIf="editApplication" routerLink="/subscription" class="button secondary small">Back to subscription</a
     ><button class="button secondary small" (click)="auth.logout()">
       Sign out
     </button>
@@ -13,12 +14,14 @@
     <div>
       <span class="eyebrow">A HOME FOR YOUR COMMUNITY</span>
       <h1>
-        {{ newBranch ? "Create a new branch" : "Bring your gym to SpotterX"
+        {{ editApplication ? "Update your application" : newBranch ? "Create a new branch" : "Bring your gym to SpotterX"
         }}<span class="lime">.</span>
       </h1>
       <p>
         {{
-          newBranch
+          editApplication
+            ? "Review your information and submit it for another review."
+            : newBranch
             ? "Give your new location its own workspace, coaching team and members. Each branch has its own subscription and registration review."
             : "Tell us about your business. Our platform team will review your registration before enabling your workspace."
         }}
@@ -28,10 +31,14 @@
   <div *ngIf="loading" class="loading-state">
     <span class="spinner"></span>Loading available plans…
   </div>
+  <section class="panel" *ngIf="failed">
+    <p role="alert">The application could not be loaded.</p>
+    <button class="button secondary" type="button" (click)="loadPlans()">Try again</button>
+  </section>
   <form
     #registration="ngForm"
     (ngSubmit)="registration.valid && save()"
-    *ngIf="!loading"
+    *ngIf="!loading && !failed"
   >
     <div class="registration-grid">
       <section class="panel">
@@ -196,7 +203,7 @@
               ? "Submitting…"
               : newBranch
                 ? "Submit branch registration"
-                : "Submit gym registration"
+                : editApplication ? "Resubmit application" : "Submit gym registration"
           }}<app-icon name="arrow"></app-icon>
         </button>
       </section>

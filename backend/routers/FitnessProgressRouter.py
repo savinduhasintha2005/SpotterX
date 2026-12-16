@@ -1,109 +1,63 @@
 """Routes for member fitness progress history and metrics."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from datetime import date
+
+from fastapi import APIRouter, Depends
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
 from backend.dependencies import accessible_member, gym_user, member
-from backend.models import FitnessProgress, User
-from backend.repositories.common import row_dict
+from backend.models import User
+from backend.repositories.FitnessProgressRepository import chronological_entries
 from backend.schemas.FitnessProgressSchema import ProgressForm
-from backend.services.FitnessProgressService import record_progress
+from backend.services.FitnessProgressService import delete_progress, progress_data, record_progress
+from backend.time import today
 
 router = APIRouter(prefix="/progress", tags=["Fitness progress"])
 
 
-class FitnessProgressCreate(BaseModel):
-    weight_kg: float = Field(..., gt=0)
-    height_cm: float = Field(..., gt=0)
-    notes: str = Field(default="", max_length=500)
-
-
-def _calculate_bmi(weight_kg: float | None, height_cm: float | None) -> float | None:
-    if weight_kg is None or height_cm is None or height_cm <= 0:
-        return None
-    height_m = height_cm / 100.0
-    if height_m <= 0:
-        return None
-    return round(weight_kg / (height_m * height_m), 2)
+class BranchProgressForm(ProgressForm):
+    recorded_on: date = Field(default_factory=today)
 
 
 @router.get("/{member_id}")
 def history(
-    member_id: int,
-    user: User = Depends(gym_user),
-    db: Session = Depends(get_db),
+    member_id: int, user: User = Depends(gym_user), db: Session = Depends(get_db)
 ):
     accessible_member(db, user, member_id)
-    entries = (
-        db.query(FitnessProgress)
-        .filter(FitnessProgress.member_id == member_id)
-        .order_by(FitnessProgress.recorded_on.asc(), FitnessProgress.id.asc())
-        .all()
-    )
-    return [
-        {
-            **row_dict(entry),
-            "bmi": _calculate_bmi(
-                getattr(entry, "weight_kg", None),
-                getattr(entry, "height_cm", None),
-            ),
-        }
-        for entry in entries
-    ]
+    return [progress_data(entry) for entry in chronological_entries(db, member_id)]
 
 
-@router.post("/{member_id}", status_code=status.HTTP_201_CREATED)
+@router.post("/{member_id}", status_code=201)
 def create_entry(
     member_id: int,
-    payload: FitnessProgressCreate,
+    form: BranchProgressForm,
     user: User = Depends(gym_user),
     db: Session = Depends(get_db),
 ):
-    accessible_member(db, user, member_id)
-    entry = FitnessProgress(
-        member_id=member_id,
-        weight_kg=payload.weight_kg,
-        height_cm=payload.height_cm,
-        notes=payload.notes or "",
-    )
-    db.add(entry)
-    db.commit()
-    db.refresh(entry)
-    return {
-        **row_dict(entry),
-        "bmi": _calculate_bmi(
-            getattr(entry, "weight_kg", None),
-            getattr(entry, "height_cm", None),
-        ),
-    }
+    return record_progress(db, user, form, member_id=member_id)
 
 
-@router.delete("/{member_id}/{entry_id}", status_code=status.HTTP_200_OK)
+@router.patch("/{member_id}/{entry_id}")
+def update_entry(
+    member_id: int,
+    entry_id: int,
+    form: ProgressForm,
+    user: User = Depends(gym_user),
+    db: Session = Depends(get_db),
+):
+    return record_progress(db, user, form, member_id=member_id, entry_id=entry_id)
+
+
+@router.delete("/{member_id}/{entry_id}")
 def delete_entry(
     member_id: int,
     entry_id: int,
     user: User = Depends(gym_user),
     db: Session = Depends(get_db),
 ):
-    accessible_member(db, user, member_id)
-    entry = (
-        db.query(FitnessProgress)
-        .filter(
-            FitnessProgress.id == entry_id,
-            FitnessProgress.member_id == member_id,
-        )
-        .first()
-    )
-    if not entry:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Progress entry not found.",
-        )
-    db.delete(entry)
-    db.commit()
-    return {"deleted": True, "id": entry_id}
+    return delete_progress(db, user, member_id, entry_id)
 
 
 @router.post("", status_code=201)

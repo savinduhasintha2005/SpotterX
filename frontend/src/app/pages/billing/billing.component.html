@@ -197,7 +197,7 @@
         <div class="stat-top">
           Recorded payments<span class="stat-icon"><app-icon name="card"></app-icon></span>
         </div>
-        <div class="stat-value">{{ paymentSummary.total }}</div>
+        <div class="stat-value">{{ paymentSummary.total_count }}</div>
         <p>Across all saved receipts</p>
       </article>
       <article class="stat-card">
@@ -234,7 +234,7 @@
               [(ngModel)]="search"
               (ngModelChange)="searchChanged()"
               placeholder="Search by member, receipt or method…"
-              aria-label="Search payment history"
+              aria-label="Search payment history" maxlength="100"
             />
           </div>
         </div>

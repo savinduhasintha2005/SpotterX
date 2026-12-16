@@ -58,6 +58,12 @@ export class AdminShellComponent implements OnInit, OnDestroy {
       exact: false,
     },
     {
+      name: 'Support',
+      path: '/admin/support',
+      icon: 'help',
+      exact: false,
+    },
+    {
       name: 'Notifications',
       path: '/admin/notifications',
       icon: 'bell',

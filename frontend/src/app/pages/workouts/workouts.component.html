@@ -24,8 +24,7 @@
     <app-icon name="plus"></app-icon>Create workout</button
   ><a
     *ngIf="auth.user?.role === 'member'"
-    routerLink="/notifications"
-    [queryParams]="{ request: 'true' }"
+    routerLink="/schedule-requests"
     class="button primary"
     ><app-icon name="plus"></app-icon>Request schedule</a
   >
@@ -77,8 +76,7 @@
   <div class="schedule-quick-actions">
     <a
       class="button primary"
-      routerLink="/notifications"
-      [queryParams]="{ request: 'true' }"
+      routerLink="/schedule-requests"
       ><app-icon name="users"></app-icon>Request Coach Schedule</a
     >
     <a class="button secondary" routerLink="/exercises"

@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ApiService } from '../../core/api.service';
-import { errorMessage } from '../../core/ui.service';
+import { errorMessage, UiService } from '../../core/ui.service';
 import { Coach } from '../../models/models';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { IconComponent } from '../../shared/icon.component';
@@ -34,6 +34,7 @@ type CoachDetails = Pick<DirectoryCoach, 'name' | 'phone' | 'specialty' | 'bio' 
 })
 export class CoachesComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly ui = inject(UiService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -94,6 +95,16 @@ export class CoachesComponent implements OnInit {
   }
 
   edit(coach: DirectoryCoach): void {
+    if (this.preview) {
+      this.openEdit(coach);
+      return;
+    }
+    this.api.get<DirectoryCoach>('/coaches/' + coach.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (details) => this.openEdit(details), error: (err) => this.ui.error(err) });
+  }
+
+  private openEdit(coach: DirectoryCoach): void {
     this.editingId = coach.id;
     this.form = {
       name: coach.name,

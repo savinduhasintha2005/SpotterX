@@ -40,7 +40,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   total = 0;
   offset = 0;
   readonly pageSize = 50;
-  paymentSummary = { total: 0, monthly_revenue: 0 };
+  paymentSummary = { total_count: 0, current_month_amount: 0 as number | string };
   private request?: Subscription;
   private searchChanges = new Subject<void>();
   private searchSubscription?: Subscription;
@@ -130,8 +130,8 @@ export class BillingComponent implements OnInit, OnDestroy {
     const history = this.isPaymentsPage || this.auth.user?.role === 'member';
     this.request = forkJoin({
       summary: history
-        ? this.api.get<{ total: number; monthly_revenue: number }>('/payments/summary')
-        : of({ total: 0, monthly_revenue: 0 }),
+        ? this.api.get<{ total_count: number; current_month_amount: number | string }>('/payments/summary')
+        : of({ total_count: 0, current_month_amount: 0 }),
       payments: history
         ? this.api.get<PageResult<Payment>>(
             `${this.paymentQuery}&limit=${this.pageSize}&offset=${this.offset}`,
@@ -158,7 +158,7 @@ export class BillingComponent implements OnInit, OnDestroy {
   }
 
   get monthRevenue(): number {
-    return this.paymentSummary.monthly_revenue;
+    return Number(this.paymentSummary.current_month_amount);
   }
 
   searchChanged(): void {

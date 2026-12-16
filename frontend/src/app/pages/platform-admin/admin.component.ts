@@ -42,6 +42,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   private appliedSearch = '';
   private appliedStatus = 'all';
   overview: PlatformOverview | null = null;
+  storage: { driver: string; configured: boolean; max_upload_bytes: number } | null = null;
   gyms: PlatformGym[] = [];
   plans: PlatformPlan[] = [];
   invoices: PlatformInvoice[] = [];
@@ -144,12 +145,14 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (this.page === 'overview') {
       this.currentRequest = forkJoin({
         overview: this.api.get<PlatformOverview>('/admin/overview'),
+        storage: this.api.get<NonNullable<AdminComponent['storage']>>('/admin/storage'),
         queue: this.api.get<PageResult<PlatformGym>>(
           '/admin/gyms?limit=5&status=pending_review',
         ),
       }).subscribe({
         next: (data) => {
           this.overview = data.overview;
+          this.storage = data.storage;
           this.gyms = data.queue.items;
           this.finishedRefresh();
         },

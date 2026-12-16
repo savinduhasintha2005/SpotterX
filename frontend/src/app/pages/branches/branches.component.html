@@ -47,78 +47,9 @@
       *ngFor="let branch of branches"
       [class.current-branch]="branch.is_current"
     >
-      <div class="branch-card-top">
-        <div class="branch-icon-box">
-          <svg
-            class="branch-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M7 6h10" />
-            <path d="M4 9h16" />
-            <path d="M6 9v11" />
-            <path d="M18 9v11" />
-            <rect x="10" y="14" width="4" height="6" />
-            <line x1="8" y1="12" x2="8.01" y2="12" />
-            <line x1="16" y1="12" x2="16.01" y2="12" />
-            <line x1="4" y1="20" x2="20" y2="20" />
-          </svg>
-        </div>
-
-        <span
-          class="branch-badge"
-          [class.active]="branch.can_access_gym"
-          [class.pending]="!branch.can_access_gym"
-        >
-          <span class="badge-dot"></span>
-          {{
-            branch.can_access_gym
-              ? "Active"
-              : branch.application_status !== "verified"
-                ? (branch.application_status.replaceAll("_", " ") | titlecase)
-                : (branch.subscription_status.replaceAll("_", " ") | titlecase)
-          }}
-        </span>
-      </div>
-
-      <div class="branch-identity">
-        <span class="current-label" *ngIf="branch.is_current">CURRENT BRANCH</span>
-        <h2 class="branch-name">{{ branch.name }}</h2>
-        <p class="branch-address">
-          <svg
-            class="location-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
-            <circle cx="12" cy="10" r="2.5" />
-          </svg>
-          <span>{{ branch.address }}{{ branch.city ? ' - ' + branch.city : '' }}</span>
-        </p>
-      </div>
-
-      <div class="branch-counts">
-        <div class="count-item">
-          <span class="count-value">{{ branch.member_count }}</span>
-          <span class="count-label">Active members</span>
-        </div>
-        <div class="count-item">
-          <span class="count-value">{{ branch.coach_count }}</span>
-          <span class="count-label">Coaches</span>
-        </div>
-        <div class="count-item">
-          <span class="count-value">{{ branch.platform_plan_name }}</span>
-          <span class="count-label">Platform plan</span>
-        </div>
-      </div>
+      <app-branch-summary [branch]="branch">
+        <ng-container *ngTemplateOutlet="branchIcon"></ng-container>
+      </app-branch-summary>
 
       <div class="branch-actions">
         <button
@@ -167,26 +98,7 @@
     </section>
 
     <section class="branch-card empty-card" *ngIf="!branches.length">
-      <div class="branch-icon-box empty-icon-box">
-        <svg
-          class="branch-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M7 6h10" />
-          <path d="M4 9h16" />
-          <path d="M6 9v11" />
-          <path d="M18 9v11" />
-          <rect x="10" y="14" width="4" height="6" />
-          <line x1="8" y1="12" x2="8.01" y2="12" />
-          <line x1="16" y1="12" x2="16.01" y2="12" />
-          <line x1="4" y1="20" x2="20" y2="20" />
-        </svg>
-      </div>
+      <ng-container *ngTemplateOutlet="branchIcon; context: { empty: true }"></ng-container>
       <h3 class="empty-title">Your next location starts here.</h3>
       <p class="empty-desc">Create a branch to set up its workspace.</p>
       <a class="create-branch-btn" routerLink="/branches/new">
@@ -207,3 +119,26 @@
     </section>
   </div>
 </div>
+
+<ng-template #branchIcon let-empty="empty">
+  <div class="branch-icon-box" [class.empty-icon-box]="empty">
+    <svg
+      class="branch-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M7 6h10" />
+      <path d="M4 9h16" />
+      <path d="M6 9v11" />
+      <path d="M18 9v11" />
+      <rect x="10" y="14" width="4" height="6" />
+      <line x1="8" y1="12" x2="8.01" y2="12" />
+      <line x1="16" y1="12" x2="16.01" y2="12" />
+      <line x1="4" y1="20" x2="20" y2="20" />
+    </svg>
+  </div>
+</ng-template>

@@ -20,10 +20,4 @@ export const authRoutes: Routes = [
     canActivate: [authGuard],
     data: { allowInactive: true, roles: ['owner'], newBranch: true },
   },
-  {
-    path: 'offline',
-    loadComponent: () =>
-      import('../not-found/not-found.component').then((page) => page.NotFoundComponent),
-    data: { offline: true },
-  },
 ];

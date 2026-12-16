@@ -1,23 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
-
-export interface SupportReply {
-  id: number;
-  message: string;
-  sender_name?: string;
-  created_at: string;
-}
-
-export interface SupportTicket {
-  id: number;
-  subject: string;
-  message: string;
-  status: string;
-  created_at: string;
-  replies?: SupportReply[];
-}
+import { AuthService } from '../../core/auth.service';
+import { UiService, errorMessage } from '../../core/ui.service';
+import { PageResult, Ticket } from '../../models/models';
 
 @Component({
   imports: [DatePipe, FormsModule],
@@ -27,13 +15,20 @@ export interface SupportTicket {
 })
 export class SupportComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+  private readonly ui = inject(UiService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly tickets = signal<SupportTicket[]>([]);
+  protected readonly onPlatform = this.auth.user?.role === 'platform_admin';
+  protected readonly canReply = this.onPlatform || this.auth.user?.role === 'owner';
+  protected readonly result = signal<PageResult<Ticket>>({ items: [], total: 0 });
   protected readonly loading = signal(true);
-  protected readonly error = signal<string | null>(null);
-  protected readonly submitError = signal<string | null>(null);
+  protected readonly error = signal('');
+  protected readonly submitError = signal('');
   protected readonly busy = signal(false);
+  protected readonly pageSize = 20;
 
+  protected offset = 0;
   protected subject = '';
   protected message = '';
   protected replyDrafts: Record<number, string> = {};
@@ -42,66 +37,69 @@ export class SupportComponent implements OnInit {
     this.loadTickets();
   }
 
-  protected loadTickets(): void {
+  protected loadTickets(offset = this.offset): void {
     this.loading.set(true);
-    this.error.set(null);
-    this.api.get<SupportTicket[] | { items: SupportTicket[] }>('/support/tickets').subscribe({
-      next: (res) => {
-        const items = Array.isArray(res) ? res : (res?.items ?? []);
-        this.tickets.set(items);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('Could not load support conversations. Please try again.');
-        this.loading.set(false);
-      },
-    });
+    this.error.set('');
+    this.api
+      .get<PageResult<Ticket>>(`/notifications/support?limit=${this.pageSize}&offset=${offset}`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.offset = offset;
+          this.result.set(result);
+          this.loading.set(false);
+        },
+        error: (err: unknown) => {
+          this.error.set(errorMessage(err));
+          this.loading.set(false);
+        },
+      });
   }
 
   protected submitTicket(): void {
+    if (this.busy()) return;
     const subject = this.subject.trim();
     const message = this.message.trim();
     if (!subject || !message) {
-      this.submitError.set('Please enter both a subject and a message.');
+      this.submitError.set('Enter a subject and a message.');
       return;
     }
-
     this.busy.set(true);
-    this.submitError.set(null);
-    this.api.post<SupportTicket>('/support/tickets', { subject, message }).subscribe({
-      next: (created) => {
-        this.tickets.update((list) => [created, ...list]);
-        this.subject = '';
-        this.message = '';
-        this.busy.set(false);
-      },
-      error: () => {
-        this.submitError.set('Could not submit support request. Please try again.');
-        this.busy.set(false);
-      },
-    });
-  }
-
-  protected sendReply(ticket: SupportTicket): void {
-    const text = (this.replyDrafts[ticket.id] ?? '').trim();
-    if (!text || this.busy()) return;
-
-    this.busy.set(true);
-    this.submitError.set(null);
+    this.submitError.set('');
     this.api
-      .post<SupportReply>(`/support/tickets/${ticket.id}/replies`, { message: text })
+      .post('/notifications/support', { subject, message, gym_id: this.auth.user?.gym_id })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (reply) => {
-          this.tickets.update((list) =>
-            list.map((t) =>
-              t.id === ticket.id ? { ...t, replies: [...(t.replies ?? []), reply] } : t,
-            ),
-          );
-          this.replyDrafts[ticket.id] = '';
+        next: () => {
+          this.subject = '';
+          this.message = '';
+          this.busy.set(false);
+          this.loadTickets(0);
+          this.ui.success('Support request sent.');
+        },
+        error: (err: unknown) => {
+          this.submitError.set(errorMessage(err));
           this.busy.set(false);
         },
-        error: () => {
-          this.submitError.set('Could not send reply. Please try again.');
+      });
+  }
+
+  protected sendReply(ticket: Ticket): void {
+    const reply = this.replyDrafts[ticket.id]?.trim();
+    if (!reply || this.busy()) return;
+    this.busy.set(true);
+    this.api
+      .post(`/notifications/support/${ticket.id}/reply`, { reply })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          delete this.replyDrafts[ticket.id];
+          this.busy.set(false);
+          this.loadTickets();
+          this.ui.success('Reply sent.');
+        },
+        error: (err: unknown) => {
+          this.ui.error(err);
           this.busy.set(false);
         },
       });

@@ -5,3 +5,8 @@
 .panel > * + * {
   margin-top: 12px;
 }
+
+.invoice {
+  border-top: 1px solid var(--line);
+  padding-block: 1rem;
+}

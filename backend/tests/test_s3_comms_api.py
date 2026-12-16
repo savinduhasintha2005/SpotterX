@@ -10,7 +10,9 @@ from sqlalchemy.pool import StaticPool
 from backend.database import Base, get_db
 from backend.dependencies import get_current_user
 from backend.main import app
-from backend.models import Gym, GymSubscription, Notification, PlatformPlan, User
+from backend.models import (
+    Gym, GymSubscription, MemberProfile, MembershipPlan, Notification, PlatformPlan, User,
+)
 
 
 @pytest.fixture()
@@ -46,7 +48,14 @@ def env():
         "other_coach": User(gym_id=gym_b.id, name="Coach B", email="cb@e.com", password_hash="x", role="coach"),
         "other_owner": User(gym_id=gym_b.id, name="Owner B", email="ob@e.com", password_hash="x", role="owner"),
     }
-    db.add_all(users.values())
+    membership = MembershipPlan(gym_id=gym_a.id, name="Monthly", price=1000)
+    db.add_all([*users.values(), membership])
+    db.flush()
+    db.add(MemberProfile(
+        user_id=users["member"].id, coach_id=users["coach"].id, membership_plan_id=membership.id,
+        age=25, height_cm=170, weight_kg=70, target_weight_kg=68,
+        fitness_goal="Strength", renewal_date=users["member"].joined_on,
+    ))
     db.commit()
 
     def override_db():
@@ -108,6 +117,18 @@ def test_schedule_request_notifies_coach_and_blocks_wrong_gym(env):
     )
     assert ok.status_code == 201
     assert ok.json()["notification"]["user_id"] == users["coach"].id
+    request_id = ok.json()["schedule_request"]["id"]
+    endpoint = "/api/v1/notifications/schedule-requests"
+    assigned = client.get(endpoint, headers={"X-Test-User": "coach"})
+    assert assigned.json()["items"][0]["id"] == request_id
+    assert client.get(endpoint, headers={"X-Test-User": "other_coach"}).json()["total"] == 0
+    decision = client.patch(
+        f"{endpoint}/{request_id}",
+        headers={"X-Test-User": "coach"},
+        json={"status": "accepted"},
+    )
+    assert decision.status_code == 200
+    assert client.get(endpoint).json()["items"][0]["status"] == "accepted"
 
     wrong_gym = client.post(
         "/api/v1/notifications/schedule-requests",
@@ -136,6 +157,10 @@ def test_support_ticket_and_reply_notify_requester_and_block_member_reply(env):
     )
     assert created.status_code == 201
     ticket_id = created.json()["ticket"]["id"]
+    ticket_list = "/api/v1/notifications/support"
+    assert client.get(ticket_list, headers={"X-Test-User": "coach"}).json()["total"] == 0
+    assert client.get(ticket_list, headers={"X-Test-User": "other_owner"}).json()["total"] == 0
+    assert client.get(ticket_list, headers={"X-Test-User": "owner"}).json()["items"][0]["id"] == ticket_id
 
     denied = client.post(
         f"/api/v1/notifications/support/{ticket_id}/reply",
@@ -152,3 +177,4 @@ def test_support_ticket_and_reply_notify_requester_and_block_member_reply(env):
     assert replied.status_code == 201
     assert replied.json()["ticket"]["status"] == "answered"
     assert replied.json()["notification"]["user_id"] == users["member"].id
+    assert client.get(ticket_list).json()["items"][0]["reply"] == "Reset complete"

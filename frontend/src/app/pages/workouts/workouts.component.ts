@@ -72,6 +72,7 @@ export class WorkoutsComponent implements OnInit, OnDestroy {
   showBuilder = false;
   editingId: number | null = null;
   revisionId: number | null = null;
+  private copyId: number | null = null;
   selectedPackTitle = "";
   search = "";
   filter = "upcoming";
@@ -381,6 +382,7 @@ export class WorkoutsComponent implements OnInit, OnDestroy {
     }
     this.editingId = workout && mode === "edit" ? workout.id : null;
     this.revisionId = workout && mode === "revise" ? workout.id : null;
+    this.copyId = workout && mode === "copy" ? workout.id : null;
     this.selectedPackTitle = "";
     this.form = this.emptyForm();
     this.form.member_id =
@@ -408,6 +410,7 @@ export class WorkoutsComponent implements OnInit, OnDestroy {
   save(): void {
     if (this.saving) return;
     this.saving = true;
+    const { member_id, scheduled_date, ...draft } = this.form;
     const request = this.revisionId
       ? this.api.post<Workout>(
           `/workouts/${this.revisionId}/revisions`,
@@ -415,7 +418,9 @@ export class WorkoutsComponent implements OnInit, OnDestroy {
         )
       : this.editingId
         ? this.api.patch<Workout>("/workouts/" + this.editingId, this.form)
-        : this.api.post<Workout>("/workouts", this.form);
+        : this.copyId
+          ? this.api.post<Workout>(`/workouts/${this.copyId}/copy`, { member_id, scheduled_date, draft })
+          : this.api.post<Workout>("/workouts", this.form);
     request.subscribe({
       next: () => {
         this.saving = false;

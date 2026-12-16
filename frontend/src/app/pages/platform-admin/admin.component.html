@@ -159,22 +159,26 @@
             <span>Private receipt storage</span>
             <span
               class="badge"
-              [class.green]="overview.storage_ready"
-              [class.amber]="!overview.storage_ready"
+              [class.green]="storage?.configured"
+              [class.amber]="!storage?.configured"
               >{{
-                overview.storage_ready ? 'Configured' : 'Setup required'
+                storage?.configured ? 'Configured' : 'Setup required'
               }}</span
             >
           </div>
           <div>
             <span>Storage provider</span>
             <strong>{{
-              overview.storage_driver === 'cloudinary'
+              storage?.driver === 'cloudinary'
                 ? 'Cloudinary · Authenticated images'
-                : overview.storage_driver === 'r2'
+                : storage?.driver === 'r2'
                   ? 'Cloudflare R2 · Private'
                   : 'Private image storage'
             }}</strong>
+          </div>
+          <div>
+            <span>Maximum receipt size</span>
+            <strong>{{ (storage?.max_upload_bytes ?? 0) / 1048576 | number: '1.0-1' }} MB</strong>
           </div>
           <div>
             <span>Subscription activation</span>

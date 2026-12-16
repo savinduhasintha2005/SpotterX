@@ -5,7 +5,7 @@
   @if (user.role !== 'member' && members().length) {
     <label
       >Member
-      <select #picker [value]="selected()" (change)="select(picker.value)">
+      <select #picker [value]="selected()" (change)="select(picker.value)" [disabled]="busy()">
         @if (!selected()) {
           <option value="0">Select a member</option>
         }
@@ -23,6 +23,9 @@
   } @else if (!selected()) {
     <p>No members available.</p>
   } @else {
+    @if (editable) {
+      <button class="button primary" type="button" [disabled]="busy()" (click)="edit()">Add measurement</button>
+    }
     @if (latest(); as current) {
       <h2>Latest BMI · {{ current.bmi }}</h2>
       <p>{{ current.recorded_on }} · {{ current.weight_kg }} kg · {{ current.height_cm }} cm</p>
@@ -42,6 +45,13 @@
               <td>{{ r.recorded_on }}</td>
               <td>{{ r.weight_kg }}</td>
               <td>{{ r.height_cm }}</td>
+              <td>{{ r.notes || '—' }}</td>
+              @if (editable) {
+                <td>
+                  <button class="button secondary small" type="button" [disabled]="busy()" (click)="edit(r)">Edit</button>
+                  <button class="button secondary small" type="button" [disabled]="busy()" (click)="confirmDelete(r.id)">Delete</button>
+                </td>
+              }
             </tr>
           }
         </tbody>
@@ -49,6 +59,26 @@
     } @else {
       <p>No measurements recorded.</p>
     }
+    @if (draft; as form) {
+      <form #measurement="ngForm" class="form-grid" (ngSubmit)="measurement.valid && save()">
+        <label>Measurement date<input type="date" name="recorded_on" [max]="today" [(ngModel)]="form.recorded_on" required /></label>
+        <label>Weight (kg)<input type="number" name="weight_kg" min="20" max="400" step="0.1" [(ngModel)]="form.weight_kg" required /></label>
+        <label>Height (cm)<input type="number" name="height_cm" min="80" max="250" step="0.1" [(ngModel)]="form.height_cm" required /></label>
+        <label>Notes<textarea name="notes" maxlength="500" [(ngModel)]="form.notes"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="button secondary" (click)="draft = null; formError.set('')" [disabled]="busy()">Cancel</button>
+          <button type="submit" class="button primary" [disabled]="busy() || measurement.invalid">Save measurement</button>
+        </div>
+      </form>
+    }
+    @if (deleteId; as entryId) {
+      <div class="modal-actions">
+        <p>Delete this measurement from your history?</p>
+        <button type="button" class="button secondary" (click)="deleteId = null; formError.set('')" [disabled]="busy()">Cancel</button>
+        <button type="button" class="button primary" (click)="remove(entryId)" [disabled]="busy()">Confirm deletion</button>
+      </div>
+    }
+    @if (formError()) { <p role="alert">{{ formError() }}</p> }
     @if (user.role === 'owner') {
       <a class="button" routerLink="/members" [queryParams]="{ member: selected() }"
         >Edit today’s measurements in member profile</a

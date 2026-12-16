@@ -27,3 +27,4 @@ class WorkoutForm(ExercisePackForm):
 class CopyWorkoutForm(FormSchema):
     member_id: int = Field(gt=0)
     scheduled_date: date
+    draft: ExercisePackForm | None = None

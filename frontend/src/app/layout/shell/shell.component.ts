@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
-import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { catchError, distinctUntilChanged, filter, map, merge, of, switchMap, timer } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Gym } from '../../models/models';
-import notifications from '../../pages/notifications/notifications.preview.json';
+import { UiService } from '../../core/ui.service';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 
@@ -18,6 +18,7 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
 export class ShellComponent {
   private readonly api = inject(ApiService);
   protected readonly auth = inject(AuthService);
+  private readonly ui = inject(UiService);
 
   protected readonly mobileOpen = signal(false);
   protected readonly user = toSignal(this.auth.userChanges);
@@ -36,6 +37,21 @@ export class ShellComponent {
     ),
     { initialValue: 'Your gym' },
   );
-  // TODO: Read the unread count from /api/v1/notifications/summary.
-  protected readonly unread = notifications.filter((item) => !item.is_read).length;
+  protected readonly unread = toSignal(
+    merge(
+      this.auth.userChanges,
+      this.ui.changed,
+      timer(60_000, 60_000).pipe(filter(() => navigator.onLine && !document.hidden)),
+    ).pipe(
+      switchMap(() =>
+        this.auth.user
+          ? this.api.get<{ unread_count: number }>('/notifications/unread-count').pipe(
+              map(({ unread_count }) => unread_count),
+              catchError(() => of(0)),
+            )
+          : of(0),
+      ),
+    ),
+    { initialValue: 0 },
+  );
 }

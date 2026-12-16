@@ -1,0 +1,111 @@
+<header class="page-heading">
+  <h1>Schedule requests<span class="lime">.</span></h1>
+</header>
+
+@if (role === 'member') {
+  <section class="panel">
+    @if (profileError()) {
+      <p role="alert">{{ profileError() }}</p>
+      <button class="button secondary" type="button" (click)="loadProfile()">Try again</button>
+    } @else if (profile(); as member) {
+      <h2>Request a schedule from {{ member.coach_name }}</h2>
+      <form #schedule="ngForm" class="form-grid" (ngSubmit)="schedule.valid && requestSchedule()">
+        <label
+          >Training goal<input name="goal" [(ngModel)]="draft.goal" maxlength="100" required
+        /></label>
+        <label
+          >Days per week<input
+            type="number"
+            name="days_per_week"
+            [(ngModel)]="draft.days_per_week"
+            min="1"
+            max="7"
+            required
+        /></label>
+        <label
+          >Notes<textarea name="notes" [(ngModel)]="draft.notes" maxlength="1000"></textarea>
+        </label>
+        <div>
+          <button class="button primary" type="submit" [disabled]="busy() || schedule.invalid">
+            Send schedule request
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p role="status">Loading your coach…</p>
+    }
+  </section>
+}
+@if (loading()) {
+  <p role="status">Loading schedule requests…</p>
+} @else if (error()) {
+  <section class="panel">
+    <p role="alert">{{ error() }}</p>
+    <button class="button secondary" type="button" (click)="load()">Try again</button>
+  </section>
+} @else {
+  @for (request of result().items; track request.id) {
+    <section class="panel">
+      <h2>{{ request.goal }} · {{ request.days_per_week }} days/week</h2>
+      <p>
+        {{ request.member_name }} → {{ request.coach_name }} ·
+        {{ request.created_at | date: 'mediumDate' : '+0530' }}
+      </p>
+      @if (request.notes) {
+        <p>{{ request.notes }}</p>
+      }
+      <span class="badge">{{ request.status }}</span>
+      @if (role === 'coach' && request.status === 'pending') {
+        <div class="modal-actions">
+          <button
+            class="button secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="decide(request.id, 'declined')"
+          >
+            Decline
+          </button>
+          <button
+            class="button primary"
+            type="button"
+            [disabled]="busy()"
+            (click)="decide(request.id, 'accepted')"
+          >
+            Accept
+          </button>
+        </div>
+      }
+      @if (role === 'coach' && request.status === 'accepted') {
+        <a
+          class="button secondary"
+          routerLink="/workouts"
+          [queryParams]="{ add: true, member: request.member_id }"
+          >Plan a workout</a
+        >
+      }
+    </section>
+  } @empty {
+    <section class="panel"><p>No schedule requests yet.</p></section>
+  }
+  @if (result().total > pageSize) {
+    <div class="modal-actions">
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="offset === 0 || busy()"
+        (click)="load(offset - pageSize)"
+      >
+        Previous
+      </button>
+      <span>{{ offset + 1 }}–{{ offset + result().items.length }} of {{ result().total }}</span>
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="offset + pageSize >= result().total || busy()"
+        (click)="load(offset + pageSize)"
+      >
+        Next
+      </button>
+    </div>
+  }
+}

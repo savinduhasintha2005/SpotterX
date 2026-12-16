@@ -30,6 +30,9 @@ class PaymentResponse(BaseModel):
     id: int
     gym_id: int
     member_id: int
+    member_name: str
+    member_avatar_seed: str
+    receipt_number: str
     recorded_by: int
     amount: Decimal
     paid_on: date
