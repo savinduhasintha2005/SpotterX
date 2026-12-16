@@ -17,6 +17,7 @@ import {
   LibraryExercise,
   normalizeExerciseName,
 } from "../core/exercise-library.models";
+import { CountUpComponent } from "./count-up.component";
 import { ExerciseDemoComponent } from "./exercise-demo.component";
 import { GlideSelectComponent, GlideSelectOption } from "./glide-select.component";
 import { IconComponent } from "./icon.component";
@@ -65,6 +66,7 @@ const MOVEMENT_TAG_OVERRIDE: Record<string, string> = {
   imports: [
     CommonModule,
     FormsModule,
+    CountUpComponent,
     ExerciseDemoComponent,
     GlideSelectComponent,
     IconComponent,

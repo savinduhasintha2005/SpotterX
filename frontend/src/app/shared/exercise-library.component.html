@@ -9,9 +9,66 @@
 
   <div class="library-overview" *ngIf="!loading && !failed">
     <div class="overview-stats">
-      <span class="stat-unit"><strong>1,400</strong> <small>exercises</small></span>
-      <span class="stat-unit"><strong>1,324</strong> <small>variations</small></span>
-      <span class="stat-unit"><strong>114</strong> <small>muscle groups</small></span>
+      <span class="stat-unit">
+        <strong>
+          <app-count-up
+            [from]="0"
+            [to]="1400"
+            mode="count"
+            easing="easeOut"
+            format="standard"
+            separator=","
+            prefix=""
+            suffix=""
+            direction="up"
+            [duration]="1"
+            [delay]="0"
+            trigger="view"
+            [replayOnHover]="true"
+          ></app-count-up>
+        </strong>
+        <small>exercises</small>
+      </span>
+      <span class="stat-unit">
+        <strong>
+          <app-count-up
+            [from]="0"
+            [to]="1324"
+            mode="count"
+            easing="easeOut"
+            format="standard"
+            separator=","
+            prefix=""
+            suffix=""
+            direction="up"
+            [duration]="1"
+            [delay]="0.08"
+            trigger="view"
+            [replayOnHover]="true"
+          ></app-count-up>
+        </strong>
+        <small>variations</small>
+      </span>
+      <span class="stat-unit">
+        <strong>
+          <app-count-up
+            [from]="0"
+            [to]="114"
+            mode="count"
+            easing="easeOut"
+            format="standard"
+            separator=","
+            prefix=""
+            suffix=""
+            direction="up"
+            [duration]="1"
+            [delay]="0.16"
+            trigger="view"
+            [replayOnHover]="true"
+          ></app-count-up>
+        </strong>
+        <small>muscle groups</small>
+      </span>
     </div>
     <div class="target-legend">
       <span class="legend-item"><i class="dot red"></i> Primary muscle</span>
