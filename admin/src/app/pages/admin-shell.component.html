@@ -15,21 +15,25 @@
     </div>
     <nav class="primary-nav" aria-label="Platform navigation">
       <span class="nav-section-label">THE BIGGER PICTURE</span>
-      @for (link of links; track link.path) {
-        <a
-          [routerLink]="link.path"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: link.exact }"
-          (click)="mobileOpen = false"
-        >
-          <app-icon [name]="link.icon"></app-icon>{{ link.name }}
-          @if (link.icon === 'bell' && unread) {
-            <span class="notification-count">{{ unread }}</span>
-          } @else if (link.icon !== 'bell') {
-            <span class="nav-active-dot"></span>
-          }
-        </a>
-      }
+      <app-branched-menu
+        [items]="menuItems()"
+        [defaultOpen]="[0]"
+        [defaultActive]="'/admin'"
+        [activeValue]="currentUrl()"
+        color="#9fadb4"
+        accentColor="#b4f52b"
+        lineColor="#3f3f46"
+        [width]="240"
+        [rowHeight]="36"
+        [indent]="40"
+        [trunk]="14"
+        [radius]="10"
+        [lineWidth]="1.5"
+        [fontSize]="15"
+        [drawDuration]="400"
+        [foldDuration]="300"
+        (selected)="onMenuSelect($event)"
+      ></app-branched-menu>
     </nav>
     <div class="sidebar-bottom">
       <a
@@ -37,7 +41,7 @@
         routerLinkActive="active"
         (click)="mobileOpen = false"
       >
-        <app-icon name="settings"></app-icon>My account
+        <app-hugeicon [icon]="settingsIcon" [size]="17" [strokeWidth]="1.7"></app-hugeicon>My account
       </a>
       <div class="sidebar-motivation">
         <app-icon name="shield"></app-icon><strong>Clarity builds trust.</strong>

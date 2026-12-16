@@ -1,14 +1,14 @@
 // Platform Admin Portal styles (shared across AdminShellComponent, AdminComponent, AdminGymComponent)
 
 .admin-shell {
-  --sidebar-width: 226px;
+  --sidebar-width: 256px;
   display: flex;
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
 
   .sidebar {
-    width: var(--sidebar-width, 226px);
+    width: var(--sidebar-width, 256px);
     flex-shrink: 0;
     background: linear-gradient(180deg, #0a1216, #080e11);
     border-right: 1px solid var(--line);
@@ -71,7 +71,7 @@
   }
 
   .primary-nav {
-    padding: 0 13px;
+    padding: 0 8px;
   }
 
   .primary-nav a,
@@ -88,7 +88,8 @@
     min-height: 43px;
     text-decoration: none;
 
-    app-icon {
+    app-icon,
+    app-hugeicon {
       width: 18px;
       height: 18px;
     }
@@ -1089,7 +1090,7 @@
 
 @media (min-width: 1600px) {
   .admin-shell {
-    --sidebar-width: 245px;
+    --sidebar-width: 264px;
 
     .sidebar-brand img {
       width: 190px;
@@ -1129,7 +1130,7 @@
 
 @media (max-width: 1000px) {
   .admin-shell {
-    --sidebar-width: 200px;
+    --sidebar-width: 248px;
 
     .sidebar-brand {
       padding: 23px 20px 15px;
@@ -1153,7 +1154,7 @@
 @media (max-width: 760px) {
   .admin-shell {
     .sidebar {
-      width: 235px;
+      width: 256px;
       visibility: hidden;
       transform: translateX(-100%);
       transition:
