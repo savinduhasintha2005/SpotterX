@@ -31,35 +31,80 @@
     </div>
 
     <div class="library-filter-row">
-      <label>
-        Muscle group
-        <select [(ngModel)]="muscle" (ngModelChange)="applyFilters()">
-          <option value="">All muscles</option>
-          <option *ngFor="let option of muscles" [value]="option">
-            {{ option | titlecase }}
-          </option>
-        </select>
-      </label>
+      <div class="filter-field">
+        <span class="filter-label">Muscle group</span>
+        <app-glide-select
+          [options]="muscleSelectOptions"
+          [value]="muscle"
+          (valueChange)="muscle = $event ?? ''; applyFilters()"
+          defaultValue=""
+          ariaLabel="Muscle group"
+          [showTags]="true"
+          accentColor="#b4f52b"
+          surfaceColor="#1c1c1f"
+          highlightColor="#303033"
+          textColor="#f5f5f5"
+          size="md"
+          [radius]="12"
+          [menuWidth]="176"
+          placement="bottom"
+          align="left"
+          [popDuration]="180"
+          [glideDuration]="220"
+          [rememberPosition]="true"
+          [disabled]="false"
+        ></app-glide-select>
+      </div>
 
-      <label>
-        Equipment
-        <select [(ngModel)]="equipment" (ngModelChange)="applyFilters()">
-          <option value="">All equipment</option>
-          <option *ngFor="let option of equipmentOptions" [value]="option">
-            {{ option }}
-          </option>
-        </select>
-      </label>
+      <div class="filter-field">
+        <span class="filter-label">Equipment</span>
+        <app-glide-select
+          [options]="equipmentSelectOptions"
+          [value]="equipment"
+          (valueChange)="equipment = $event ?? ''; applyFilters()"
+          defaultValue=""
+          ariaLabel="Equipment"
+          [showTags]="true"
+          accentColor="#b4f52b"
+          surfaceColor="#1c1c1f"
+          highlightColor="#303033"
+          textColor="#f5f5f5"
+          size="md"
+          [radius]="12"
+          [menuWidth]="176"
+          placement="bottom"
+          align="left"
+          [popDuration]="180"
+          [glideDuration]="220"
+          [rememberPosition]="true"
+          [disabled]="false"
+        ></app-glide-select>
+      </div>
 
-      <label>
-        Movement pattern
-        <select [(ngModel)]="category" (ngModelChange)="applyFilters()">
-          <option value="">All patterns</option>
-          <option *ngFor="let option of categories" [value]="option">
-            {{ option }}
-          </option>
-        </select>
-      </label>
+      <div class="filter-field">
+        <span class="filter-label">Movement pattern</span>
+        <app-glide-select
+          [options]="categorySelectOptions"
+          [value]="category"
+          (valueChange)="category = $event ?? ''; applyFilters()"
+          defaultValue=""
+          ariaLabel="Movement pattern"
+          [showTags]="true"
+          accentColor="#b4f52b"
+          surfaceColor="#1c1c1f"
+          highlightColor="#303033"
+          textColor="#f5f5f5"
+          size="md"
+          [radius]="12"
+          [menuWidth]="176"
+          placement="bottom"
+          align="left"
+          [popDuration]="180"
+          [glideDuration]="220"
+          [rememberPosition]="true"
+          [disabled]="false"
+        ></app-glide-select>
+      </div>
 
       <button class="button secondary clear-btn" type="button" (click)="clear()">
         Clear filters

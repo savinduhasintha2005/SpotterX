@@ -265,13 +265,18 @@ figcaption > strong {
   gap: 10px;
   flex-wrap: wrap;
 }
-.demo-dialog-controls label {
+.demo-dialog-controls label,
+.demo-dialog-controls .demo-field {
   display: flex;
   flex-direction: row;
   gap: 7px;
   align-items: center;
   color: #71717a;
   font-size: 11px;
+}
+
+.demo-dialog-controls .demo-field app-glide-select {
+  min-width: 112px;
 }
 .demo-dialog-controls select {
   padding: 7px 12px;
@@ -544,13 +549,20 @@ figcaption > strong {
   margin-bottom: 18px;
 }
 
-.library-filter-row label {
+.library-filter-row label,
+.library-filter-row .filter-field {
   font-size: 10px;
   font-weight: 600;
   color: #71717a;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.library-filter-row .filter-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #71717a;
 }
 
 .library-filter-row select {

@@ -10,17 +10,17 @@ import {
   ViewChild,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { FormsModule } from "@angular/forms";
 import { Subscription } from "rxjs";
 import type { GymViewer, View } from "pixelwizards-gym-motion/three";
 import { ExerciseLibraryService } from "../core/exercise-library.service";
 import { LibraryExercise } from "../core/exercise-library.models";
+import { GlideSelectComponent, GlideSelectOption } from "./glide-select.component";
 import { IconComponent } from "./icon.component";
 
 @Component({
   selector: "app-exercise-demo",
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [CommonModule, GlideSelectComponent, IconComponent],
   templateUrl: "./exercise-demo.component.html",
 })
 export class ExerciseDemoComponent implements OnInit, OnChanges, OnDestroy {
@@ -44,6 +44,17 @@ export class ExerciseDemoComponent implements OnInit, OnChanges, OnDestroy {
   recording = false;
   speed = 1;
   view: View | "back" = "angle";
+  readonly viewOptions: GlideSelectOption<View | "back">[] = [
+    { value: "angle", label: "Angle", tag: "3/4" },
+    { value: "front", label: "Front", tag: "0°" },
+    { value: "side", label: "Side", tag: "90°" },
+    { value: "back", label: "Back", tag: "180°" },
+  ];
+  readonly speedOptions: GlideSelectOption<number>[] = [
+    { value: 0.5, label: "0.5×", tag: "Slow" },
+    { value: 1, label: "1×", tag: "Normal" },
+    { value: 1.5, label: "1.5×", tag: "Fast" },
+  ];
   readonly canRecord =
     typeof MediaRecorder !== "undefined" &&
     typeof HTMLCanvasElement.prototype.captureStream === "function";
@@ -167,6 +178,21 @@ export class ExerciseDemoComponent implements OnInit, OnChanges, OnDestroy {
       this.renderer?.setSpeed(Number(this.speed)),
     );
   }
+  onViewSelect(next: string | number | null): void {
+    if (next === "angle" || next === "front" || next === "side" || next === "back") {
+      this.view = next;
+      this.changeView();
+    }
+  }
+
+  onSpeedSelect(next: string | number | null): void {
+    const parsed = typeof next === "number" ? next : Number(next);
+    if (!Number.isNaN(parsed) && parsed > 0) {
+      this.speed = parsed;
+      this.changeSpeed();
+    }
+  }
+
   changeView(): void {
     this.zone.runOutsideAngular(() =>
       this.renderer?.setView(this.view === "back" ? 180 : this.view),

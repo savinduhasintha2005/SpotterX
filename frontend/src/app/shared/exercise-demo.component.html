@@ -197,29 +197,54 @@
       >
         {{ playing ? "Ⅱ Pause" : "▶ Play" }}
       </button>
-      <label
-        >View<select
-          [(ngModel)]="view"
-          (ngModelChange)="changeView()"
+      <div class="demo-field">
+        <span class="demo-field-label">View</span>
+        <app-glide-select
+          [options]="viewOptions"
+          [value]="view"
+          (valueChange)="onViewSelect($event)"
+          defaultValue="angle"
+          ariaLabel="Camera view"
+          [showTags]="true"
+          accentColor="#b4f52b"
+          surfaceColor="#1c1c1f"
+          highlightColor="#303033"
+          textColor="#f5f5f5"
+          size="sm"
+          [radius]="12"
+          [menuWidth]="176"
+          placement="bottom"
+          align="left"
+          [popDuration]="180"
+          [glideDuration]="220"
+          [rememberPosition]="true"
           [disabled]="recording"
-        >
-          <option value="angle">Angle</option>
-          <option value="front">Front</option>
-          <option value="side">Side</option>
-          <option value="back">Back</option>
-        </select></label
-      >
-      <label
-        >Speed<select
-          [(ngModel)]="speed"
-          (ngModelChange)="changeSpeed()"
+        ></app-glide-select>
+      </div>
+      <div class="demo-field">
+        <span class="demo-field-label">Speed</span>
+        <app-glide-select
+          [options]="speedOptions"
+          [value]="speed"
+          (valueChange)="onSpeedSelect($event)"
+          [defaultValue]="1"
+          ariaLabel="Playback speed"
+          [showTags]="true"
+          accentColor="#b4f52b"
+          surfaceColor="#1c1c1f"
+          highlightColor="#303033"
+          textColor="#f5f5f5"
+          size="sm"
+          [radius]="12"
+          [menuWidth]="176"
+          placement="bottom"
+          align="left"
+          [popDuration]="180"
+          [glideDuration]="220"
+          [rememberPosition]="true"
           [disabled]="recording"
-        >
-          <option [ngValue]="0.5">0.5×</option>
-          <option [ngValue]="1">1×</option>
-          <option [ngValue]="1.5">1.5×</option>
-        </select></label
-      >
+        ></app-glide-select>
+      </div>
       <button
         *ngIf="canRecord"
         type="button"
