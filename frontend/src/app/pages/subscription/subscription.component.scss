@@ -1,12 +1,23 @@
-.panel {
-  max-width: 660px;
+.panel + .panel,
+.panel + .button {
+  margin-top: 20px;
 }
 
 .panel > * + * {
   margin-top: 12px;
 }
 
+.panel > .button + .button {
+  margin-left: 10px;
+}
+
 .invoice {
   border-top: 1px solid var(--line);
   padding-block: 1rem;
+}
+
+@media (max-width: 640px) {
+  .panel > .button + .button {
+    margin-left: 0;
+  }
 }

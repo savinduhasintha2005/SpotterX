@@ -3,7 +3,7 @@
 </header>
 
 @if (role === 'member') {
-  <section class="panel">
+  <section class="panel" style="margin-bottom: 20px">
     @if (profileError()) {
       <p role="alert">{{ profileError() }}</p>
       <button class="button secondary" type="button" (click)="loadProfile()">Try again</button>
@@ -60,7 +60,8 @@
     <button class="button secondary" type="button" (click)="load()">Try again</button>
   </section>
 } @else {
-  @for (request of result().items; track request.id) {
+  <div class="stack">
+    @for (request of result().items; track request.id) {
     <section class="panel">
       <h2>{{ request.goal }} · {{ request.days_per_week }} days/week</h2>
       <p>
@@ -70,7 +71,17 @@
       @if (request.notes) {
         <p>{{ request.notes }}</p>
       }
-      <span class="badge">{{ request.status }}</span>
+      <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap;">
+        <span class="badge">{{ request.status }}</span>
+        @if (role === 'coach' && request.status === 'accepted') {
+          <a
+            class="button secondary"
+            routerLink="/workouts"
+            [queryParams]="{ add: true, member: request.member_id }"
+            >Plan a workout</a
+          >
+        }
+      </div>
       @if (role === 'coach' && request.status === 'pending') {
         <div class="modal-actions">
           <button
@@ -91,18 +102,11 @@
           </button>
         </div>
       }
-      @if (role === 'coach' && request.status === 'accepted') {
-        <a
-          class="button secondary"
-          routerLink="/workouts"
-          [queryParams]="{ add: true, member: request.member_id }"
-          >Plan a workout</a
-        >
-      }
     </section>
-  } @empty {
-    <section class="panel"><p>No schedule requests yet.</p></section>
-  }
+    } @empty {
+      <section class="panel"><p>No schedule requests yet.</p></section>
+    }
+  </div>
   @if (result().total > pageSize) {
     <div class="modal-actions">
       <button

@@ -1,0 +1,19 @@
+h2 {
+  margin-bottom: 16px;
+}
+
+.panel-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.error-text {
+  color: var(--red, #ed9292);
+}
+
+@media (max-width: 640px) {
+  .panel-row {
+    grid-template-columns: 1fr;
+  }
+}

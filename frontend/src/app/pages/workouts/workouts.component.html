@@ -475,6 +475,18 @@
           [disabled]="saving"
         ></app-exercise-editor>
       </fieldset>
+      <p
+        *ngIf="builder.submitted && !builder.valid"
+        class="notice-banner warn"
+        role="alert"
+        style="margin-top: 14px"
+      >
+        <app-icon name="alert"></app-icon>
+        {{
+          builderValidationHint ||
+            "Please complete all required fields before saving."
+        }}
+      </p>
       <div class="modal-actions">
         <button
           type="button"
@@ -483,7 +495,11 @@
           [disabled]="saving"
         >
           Cancel</button
-        ><button class="button primary" [disabled]="!builder.valid || saving">
+        ><button
+          class="button primary"
+          [disabled]="saving"
+          [style.opacity]="!builder.valid ? 0.5 : 1"
+        >
           {{
             saving
               ? "Saving…"
