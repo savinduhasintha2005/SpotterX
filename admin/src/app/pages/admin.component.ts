@@ -3,19 +3,20 @@ import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
-import { ApiService } from '../../core/api.service';
-import { UiService } from '../../core/ui.service';
-import { AppNotification, PageResult } from '../../models/models';
+import { ApiService } from '@spotterx/core/api.service';
+import { UiService } from '@spotterx/core/ui.service';
+import { environment } from '../../environment';
+import { AppNotification, PageResult } from '@spotterx/models/models';
 import {
   AuditEvent,
   PlatformGym,
   PlatformInvoice,
   PlatformOverview,
   PlatformPlan,
-} from '../../models/platform.models';
-import { AvatarComponent } from '../../shared/avatar.component';
-import { IconComponent } from '../../shared/icon.component';
-import { StatusBadgeComponent } from '../../shared/status-badge.component';
+} from '@spotterx/models/platform.models';
+import { AvatarComponent } from '@spotterx/shared/avatar.component';
+import { IconComponent } from '@spotterx/shared/icon.component';
+import { StatusBadgeComponent } from '@spotterx/shared/status-badge.component';
 
 @Component({
   selector: 'app-admin',
@@ -36,7 +37,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   refreshing = false;
   updateFailed = false;
   lastUpdated: Date | null = null;
-  registrationUrl = window.location.origin + '/login?mode=register';
+  readonly registrationUrl = new URL('/login?mode=register', environment.userPortalUrl).href;
   private timer?: ReturnType<typeof setInterval>;
   private currentRequest?: Subscription;
   private appliedSearch = '';

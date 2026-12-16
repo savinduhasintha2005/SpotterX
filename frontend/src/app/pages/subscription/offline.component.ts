@@ -16,14 +16,9 @@ import { IconComponent } from "../../shared/icon.component";
         again. Private gym records and payment receipts are never cached for
         offline access.
       </p>
-      <a class="button primary" routerLink="/dashboard"
-        >Try my workspace again<app-icon name="arrow"></app-icon></a
-      ><a
-        class="text-link"
-        style="display:flex;justify-content:center;margin-top:18px"
-        routerLink="/admin"
-        >Platform administrator</a
-      >
+      <a class="button primary" routerLink="/dashboard">
+        Try my workspace again<app-icon name="arrow"></app-icon>
+      </a>
     </section>
   </div>`,
 })

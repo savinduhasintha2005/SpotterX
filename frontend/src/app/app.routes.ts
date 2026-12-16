@@ -3,7 +3,11 @@ import { authRoutes } from './pages/auth/auth.routes';
 import { workspaceRoutes } from './layout/workspace.routes';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'login',
+  },
   ...authRoutes,
   ...workspaceRoutes,
   {

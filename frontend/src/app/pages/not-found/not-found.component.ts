@@ -8,5 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
   styleUrl: './not-found.component.scss',
 })
 export class NotFoundComponent {
-  protected readonly offline = inject(ActivatedRoute).snapshot.data['offline'] === true;
+  private readonly routeData = inject(ActivatedRoute).snapshot.data;
+  protected readonly offline = this.routeData['offline'] === true;
+  protected readonly signIn = this.routeData['signIn'] ?? '/login';
 }

@@ -7,7 +7,6 @@ const loadOnboarding = () =>
 
 export const authRoutes: Routes = [
   { path: 'login', component: AuthComponent },
-  { path: 'admin/login', component: AuthComponent, data: { adminPortal: true } },
   {
     path: 'onboarding',
     loadComponent: loadOnboarding,
