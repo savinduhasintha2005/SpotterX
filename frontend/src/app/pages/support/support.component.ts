@@ -2,13 +2,15 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UiService, errorMessage } from '../../core/ui.service';
 import { PageResult, Ticket } from '../../models/models';
+import { FoldSendComponent } from '../../shared/fold-send.component';
 
 @Component({
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FoldSendComponent, FormsModule],
   selector: 'app-support',
   styleUrl: './support.component.scss',
   templateUrl: './support.component.html',
@@ -32,6 +34,7 @@ export class SupportComponent implements OnInit {
   protected subject = '';
   protected message = '';
   protected replyDrafts: Record<number, string> = {};
+  private readonly replySenders = new Map<number, () => Promise<void>>();
 
   ngOnInit(): void {
     this.loadTickets();
@@ -56,52 +59,61 @@ export class SupportComponent implements OnInit {
       });
   }
 
-  protected submitTicket(): void {
+  protected readonly submitTicket = async (): Promise<void> => {
     if (this.busy()) return;
     const subject = this.subject.trim();
     const message = this.message.trim();
     if (!subject || !message) {
       this.submitError.set('Enter a subject and a message.');
-      return;
+      throw new Error('Enter a subject and a message.');
     }
     this.busy.set(true);
     this.submitError.set('');
-    this.api
-      .post('/notifications/support', { subject, message, gym_id: this.auth.user?.gym_id })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.subject = '';
-          this.message = '';
-          this.busy.set(false);
-          this.loadTickets(0);
-          this.ui.success('Support request sent.');
-        },
-        error: (err: unknown) => {
-          this.submitError.set(errorMessage(err));
-          this.busy.set(false);
-        },
-      });
+    try {
+      await firstValueFrom(
+        this.api
+          .post('/notifications/support', { subject, message, gym_id: this.auth.user?.gym_id })
+          .pipe(takeUntilDestroyed(this.destroyRef)),
+      );
+      this.subject = '';
+      this.message = '';
+      this.busy.set(false);
+      this.loadTickets(0);
+      this.ui.success('Support request sent.');
+    } catch (err: unknown) {
+      this.submitError.set(errorMessage(err));
+      this.busy.set(false);
+      throw err;
+    }
+  };
+
+  protected replyHandlerFor(ticket: Ticket): () => Promise<void> {
+    let handler = this.replySenders.get(ticket.id);
+    if (!handler) {
+      handler = () => this.sendReply(ticket);
+      this.replySenders.set(ticket.id, handler);
+    }
+    return handler;
   }
 
-  protected sendReply(ticket: Ticket): void {
+  protected async sendReply(ticket: Ticket): Promise<void> {
     const reply = this.replyDrafts[ticket.id]?.trim();
     if (!reply || this.busy()) return;
     this.busy.set(true);
-    this.api
-      .post(`/notifications/support/${ticket.id}/reply`, { reply })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          delete this.replyDrafts[ticket.id];
-          this.busy.set(false);
-          this.loadTickets();
-          this.ui.success('Reply sent.');
-        },
-        error: (err: unknown) => {
-          this.ui.error(err);
-          this.busy.set(false);
-        },
-      });
+    try {
+      await firstValueFrom(
+        this.api
+          .post(`/notifications/support/${ticket.id}/reply`, { reply })
+          .pipe(takeUntilDestroyed(this.destroyRef)),
+      );
+      delete this.replyDrafts[ticket.id];
+      this.busy.set(false);
+      this.loadTickets();
+      this.ui.success('Reply sent.');
+    } catch (err: unknown) {
+      this.ui.error(err);
+      this.busy.set(false);
+      throw err;
+    }
   }
 }

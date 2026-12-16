@@ -1,0 +1,224 @@
+:host {
+  display: inline-block;
+}
+
+.fold-send {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border: 1px solid color-mix(in srgb, var(--fs-bg, #b4f52b) 85%, #ffffff 15%);
+  border-radius: var(--fs-radius, 15px);
+  background: var(--fs-bg, #b4f52b);
+  color: var(--fs-color, #111a05);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 160ms ease;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--fs-bg, #b4f52b) 82%, #ffffff 18%);
+    border-color: color-mix(in srgb, var(--fs-bg, #b4f52b) 70%, #ffffff 30%);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--fs-bg, #b4f52b) 26%, transparent);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lime, #b4f52b);
+    outline-offset: 3px;
+  }
+
+  &:disabled:not(.is-busy):not(.is-success) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &.is-busy {
+    cursor: wait;
+    background: color-mix(in srgb, var(--fs-bg, #b4f52b) 88%, #0a1216 12%);
+    border-color: color-mix(in srgb, var(--fs-bg, #b4f52b) 75%, #0a1216 25%);
+  }
+
+  &.is-folding {
+    transform: scaleX(0.96) scaleY(0.98);
+    transition: transform var(--fs-fold-ms, 480ms) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &.is-success {
+    cursor: default;
+    color: var(--fs-success, #b4f52b);
+    border-color: color-mix(in srgb, var(--fs-success, #b4f52b) 48%, transparent);
+    background: linear-gradient(120deg, #1b2a17, #121b17);
+  }
+
+  &.is-error {
+    color: var(--fs-error, #ee8383);
+    border-color: #5d3334;
+    background: #29191c;
+    animation: fold-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+}
+
+.fold-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.fold-icon-stage {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.plane-svg {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+
+.plane-trail {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.plane-body {
+  transform-origin: 12px 12px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plane-wing-top,
+.plane-wing-bottom {
+  transform-origin: 12px 12px;
+  transition: transform var(--fs-fold-ms, 480ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fold-send.is-folding .plane-body {
+  animation: plane-fold var(--fs-fold-ms, 480ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fold-send.is-folding .plane-wing-top {
+  transform: skewY(8deg) scale(0.92);
+}
+
+.fold-send.is-folding .plane-wing-bottom {
+  transform: skewX(-8deg) scale(0.92);
+}
+
+.fold-send.is-flying .plane-trail {
+  opacity: 0.75;
+  animation: trail-fade var(--fs-flight-ms, 570ms) ease-out forwards;
+}
+
+.fold-send.is-flying .plane-body {
+  animation: plane-launch var(--fs-flight-ms, 570ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.state-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: state-pop 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fold-label {
+  white-space: nowrap;
+  line-height: 1;
+}
+
+@keyframes plane-fold {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  45% {
+    transform: scale(0.84, 0.68) rotate(-8deg);
+  }
+  100% {
+    transform: scale(0.92) rotate(-6deg) translate(-2px, 2px);
+  }
+}
+
+@keyframes plane-launch {
+  0% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-6deg) translate(-2px, 2px);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(0.96) rotate(4deg) translate(6px, -6px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.55) rotate(12deg) translate(46px, -32px);
+  }
+}
+
+@keyframes trail-fade {
+  0% {
+    opacity: 0.85;
+    stroke-dashoffset: 12;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes state-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fold-shake {
+  15%,
+  45%,
+  75% {
+    transform: translateX(-3px);
+  }
+  30%,
+  60%,
+  90% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold-send,
+  .plane-body,
+  .plane-wing-top,
+  .plane-wing-bottom,
+  .plane-trail,
+  .state-badge {
+    animation: none !important;
+    transition: none !important;
+  }
+}

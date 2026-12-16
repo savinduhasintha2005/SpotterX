@@ -1,0 +1,161 @@
+<div
+  class="branched-menu"
+  [style.maxWidth]="resolvedWidth()"
+  [style.--bm-color]="color()"
+  [style.--bm-accent]="accentColor()"
+  [style.--bm-line]="lineColor()"
+  [style.--bm-row-height.px]="rowHeight()"
+  [style.--bm-indent.px]="indent()"
+  [style.--bm-font-size.px]="fontSize()"
+  [style.--bm-draw-ms]="drawDuration() + 'ms'"
+  [style.--bm-fold-ms]="foldDuration() + 'ms'"
+>
+  @for (item of items(); track item.label; let groupIdx = $index) {
+    @if (isGroup(item)) {
+      @let open = isOpen(groupIdx);
+      @let activeBranch = hasActiveChild(item);
+      @let badgeCount = groupBadge(item);
+      @let geo = geometryFor(groupIdx);
+
+      <section class="branch-group" [class.is-open]="open" [class.has-active]="activeBranch">
+        <button
+          type="button"
+          class="branch-trigger"
+          [attr.aria-expanded]="open"
+          [attr.aria-controls]="'branch-panel-' + groupIdx"
+          (click)="toggleGroup(groupIdx)"
+        >
+          <span class="trigger-leading">
+            @if (item.icon) {
+              <app-hugeicon [icon]="item.icon" [size]="17" [strokeWidth]="1.7"></app-hugeicon>
+            }
+            <span class="trigger-label">{{ item.label }}</span>
+          </span>
+
+          <span class="trigger-trailing">
+            @if (!open && badgeCount > 0) {
+              <span class="branch-badge" [attr.aria-label]="badgeCount + ' unread'">
+                {{ badgeCount }}
+              </span>
+            }
+            <app-hugeicon
+              class="branch-chevron"
+              [icon]="chevronIcon"
+              [size]="14"
+              [strokeWidth]="1.8"
+            ></app-hugeicon>
+          </span>
+        </button>
+
+        <div
+          class="branch-collapse"
+          [id]="'branch-panel-' + groupIdx"
+          [class.is-open]="open"
+          [attr.aria-hidden]="!open"
+        >
+          <div class="branch-collapse-inner">
+            @if (geo) {
+              <div class="branch-list" [style.height.px]="geo.totalHeight">
+                <svg
+                  class="branch-lines"
+                  [attr.viewBox]="'0 0 ' + indent() + ' ' + geo.totalHeight"
+                  [style.width.px]="indent()"
+                  [style.height.px]="geo.totalHeight"
+                  aria-hidden="true"
+                >
+                  <path
+                    class="branch-path trunk-path"
+                    [attr.d]="geo.trunkPath"
+                    [attr.stroke]="lineColor()"
+                    [attr.stroke-width]="lineWidth()"
+                    [style.stroke-dasharray]="geo.trunkLength"
+                    [style.stroke-dashoffset]="open ? 0 : geo.trunkLength"
+                  />
+
+                  @for (elbow of geo.elbows; track elbow.key) {
+                    <path
+                      class="branch-path elbow-path"
+                      [attr.d]="elbow.d"
+                      [attr.stroke]="lineColor()"
+                      [attr.stroke-width]="lineWidth()"
+                      [style.stroke-dasharray]="elbow.length"
+                      [style.stroke-dashoffset]="open ? 0 : elbow.length"
+                      [style.transition-delay]="open ? elbow.delayMs + 'ms' : '0ms'"
+                    />
+                  }
+
+                  @if (geo.activePath) {
+                    <path
+                      class="branch-path active-path"
+                      [attr.d]="geo.activePath"
+                      [attr.stroke]="accentColor()"
+                      [attr.stroke-width]="lineWidth()"
+                      [style.stroke-dasharray]="geo.activeLength"
+                      [style.stroke-dashoffset]="open ? 0 : geo.activeLength"
+                      [style.transition-delay]="open ? '60ms' : '0ms'"
+                    />
+                  }
+                </svg>
+
+                <ul class="branch-items" role="list">
+                  @for (child of item.children; track child.value) {
+                    @let active = isLeafActive(child);
+                    <li>
+                      <button
+                        type="button"
+                        class="branch-leaf"
+                        [class.is-active]="active"
+                        [attr.aria-current]="active ? 'page' : null"
+                        [attr.tabindex]="open ? 0 : -1"
+                        (click)="selectLeaf(child)"
+                      >
+                        @if (child.icon) {
+                          <app-hugeicon
+                            class="leaf-icon"
+                            [icon]="child.icon"
+                            [size]="16"
+                            [strokeWidth]="1.7"
+                          ></app-hugeicon>
+                        }
+                        <span class="leaf-label">{{ child.label }}</span>
+                        @if (child.badge && child.badge > 0) {
+                          <span class="branch-badge">{{ child.badge }}</span>
+                        } @else if (active) {
+                          <span class="leaf-dot" aria-hidden="true"></span>
+                        }
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    } @else {
+      @let active = isLeafActive(item);
+      <button
+        type="button"
+        class="branch-leaf standalone-leaf"
+        [class.is-active]="active"
+        [attr.aria-current]="active ? 'page' : null"
+        (click)="selectLeaf(item)"
+      >
+        @if (item.icon) {
+          <app-hugeicon
+            class="leaf-icon"
+            [icon]="item.icon"
+            [size]="17"
+            [strokeWidth]="1.7"
+          ></app-hugeicon>
+        }
+        <span class="leaf-label">{{ item.label }}</span>
+        @if (item.badge && item.badge > 0) {
+          <span class="branch-badge">{{ item.badge }}</span>
+        } @else if (active) {
+          <span class="leaf-dot" aria-hidden="true"></span>
+        }
+      </button>
+    }
+  }
+</div>

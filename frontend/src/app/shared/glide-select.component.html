@@ -1,0 +1,90 @@
+<div
+  class="glide-select"
+  [class.is-open]="isOpen()"
+  [class.is-disabled]="disabled()"
+  [class.size-sm]="size() === 'sm'"
+  [class.size-md]="size() === 'md'"
+  [class.size-lg]="size() === 'lg'"
+  [class.place-top]="placement() === 'top'"
+  [class.align-right]="align() === 'right'"
+  [style.--gs-accent]="accentColor()"
+  [style.--gs-surface]="surfaceColor()"
+  [style.--gs-highlight]="highlightColor()"
+  [style.--gs-text]="textColor()"
+  [style.--gs-radius.px]="radius()"
+  [style.--gs-pop-ms]="popDuration() + 'ms'"
+  [style.--gs-glide-ms]="skipNextGlide() ? '0ms' : glideDuration() + 'ms'"
+>
+  <button
+    #triggerBtn
+    type="button"
+    class="glide-trigger"
+    role="combobox"
+    aria-haspopup="listbox"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-expanded]="isOpen()"
+    [disabled]="disabled()"
+    (click)="toggle()"
+  >
+    <span class="trigger-text">
+      <span class="trigger-label">
+        {{ selectedOption()?.label ?? placeholder() }}
+      </span>
+      @if (showTags() && selectedOption()?.tag) {
+        <span class="trigger-tag">{{ selectedOption()?.tag }}</span>
+      }
+    </span>
+    <app-hugeicon
+      class="trigger-chevron"
+      [icon]="chevronIcon"
+      [size]="size() === 'sm' ? 14 : 16"
+      [strokeWidth]="1.8"
+    ></app-hugeicon>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="glide-menu"
+      role="listbox"
+      [attr.aria-label]="ariaLabel()"
+      [style.minWidth]="resolvedMenuMinWidth()"
+    >
+      <div class="glide-list" (mouseleave)="onListLeave()">
+        <div
+          class="glide-pill"
+          aria-hidden="true"
+          [style.transform]="'translateY(' + pillTop() + 'px)'"
+          [style.height.px]="pillHeight()"
+          [style.opacity]="pillVisible() ? 1 : 0"
+        ></div>
+
+        @for (option of options(); track option.value; let i = $index) {
+          @let isSelected = option.value === value();
+          @let isHighlighted = i === highlightedIndex();
+          <button
+            #optionBtn
+            type="button"
+            role="option"
+            class="glide-option"
+            [class.is-selected]="isSelected"
+            [class.is-highlighted]="isHighlighted"
+            [disabled]="option.disabled"
+            [attr.aria-selected]="isSelected"
+            (mouseenter)="onOptionEnter(i)"
+            (click)="selectIndex(i)"
+          >
+            <span class="option-check">
+              @if (isSelected) {
+                <app-hugeicon [icon]="checkIcon" [size]="14" [strokeWidth]="2.1"></app-hugeicon>
+              }
+            </span>
+            <span class="option-label">{{ option.label }}</span>
+            @if (showTags() && option.tag) {
+              <span class="option-tag">{{ option.tag }}</span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

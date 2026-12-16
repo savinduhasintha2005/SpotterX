@@ -3,15 +3,16 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, firstValueFrom, forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UiService, errorMessage } from '../../core/ui.service';
 import { Gym } from '../../models/models';
 import { GymDetail, PlatformInvoice, PlatformPlan } from '../../models/platform.models';
+import { FoldSendComponent } from '../../shared/fold-send.component';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, TitleCasePipe],
+  imports: [CurrencyPipe, DatePipe, FoldSendComponent, FormsModule, RouterLink, TitleCasePipe],
   selector: 'app-subscription',
   templateUrl: './subscription.component.html',
   styleUrl: './subscription.component.scss',
@@ -67,16 +68,26 @@ export class SubscriptionComponent implements OnInit {
       });
   }
 
-  protected requestPlan(): void {
-    if (!this.planId) return;
-    this.save(
-      this.api.post('/platform/plan-request', { plan_id: this.planId, note: this.planNote }),
-      'Plan request sent.',
-      () => {
-        this.planNote = '';
-      },
-    );
-  }
+  protected readonly requestPlan = async (): Promise<void> => {
+    if (!this.planId || this.busy() || this.loading()) return;
+    this.busy.set(true);
+    this.actionError.set('');
+    try {
+      await firstValueFrom(
+        this.api
+          .post('/platform/plan-request', { plan_id: this.planId, note: this.planNote })
+          .pipe(takeUntilDestroyed(this.destroyRef)),
+      );
+      this.busy.set(false);
+      this.planNote = '';
+      this.ui.success('Plan request sent.');
+      this.load();
+    } catch (err: unknown) {
+      this.actionError.set(errorMessage(err));
+      this.busy.set(false);
+      throw err;
+    }
+  };
 
   protected acceptingReceipt(invoice: PlatformInvoice): boolean {
     return !invoice.is_overdue && ['awaiting_payment', 'rejected'].includes(invoice.status);

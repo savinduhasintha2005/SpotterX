@@ -1,0 +1,72 @@
+<button
+  type="button"
+  class="fold-send"
+  [class.is-idle]="state() === 'idle'"
+  [class.is-folding]="state() === 'folding'"
+  [class.is-flying]="state() === 'flying'"
+  [class.is-success]="state() === 'success'"
+  [class.is-error]="state() === 'error'"
+  [class.is-busy]="isBusy()"
+  [disabled]="isInteractiveDisabled()"
+  [attr.aria-busy]="isBusy()"
+  [style.minWidth]="resolvedWidth()"
+  [style.height.px]="height()"
+  [style.--fs-bg]="background()"
+  [style.--fs-color]="color()"
+  [style.--fs-success]="successColor()"
+  [style.--fs-error]="errorColor()"
+  [style.--fs-radius.px]="radius()"
+  [style.--fs-fold-ms]="foldDuration() + 'ms'"
+  [style.--fs-flight-ms]="flightDuration() + 'ms'"
+  (click)="trigger()"
+>
+  <span class="fold-content">
+    <span class="fold-icon-stage" aria-hidden="true">
+      @if (state() === 'success') {
+        <span class="state-badge success-badge">
+          <app-hugeicon [icon]="checkIcon" [size]="17" [strokeWidth]="2.2"></app-hugeicon>
+        </span>
+      } @else if (state() === 'error') {
+        <span class="state-badge error-badge">
+          <app-hugeicon [icon]="alertIcon" [size]="17" [strokeWidth]="2"></app-hugeicon>
+        </span>
+      } @else {
+        <svg class="plane-svg" viewBox="0 0 24 24" fill="none">
+          <path
+            class="plane-trail"
+            d="M3 19C6 16.5 8 15.5 10.5 13.5"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-dasharray="2.5 3"
+          />
+          <g class="plane-body">
+            <path
+              class="plane-wing-top"
+              d="M21 3L3.5 10.2C2.9 10.45 2.95 11.3 3.55 11.5L10.5 13.5L21 3Z"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+            <path
+              class="plane-wing-bottom"
+              d="M21 3L10.5 13.5L12.5 20.45C12.7 21.05 13.55 21.1 13.8 20.5L21 3Z"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+            <path
+              class="plane-crease"
+              d="M10.5 13.5L15 9"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </g>
+        </svg>
+      }
+    </span>
+
+    <span class="fold-label">{{ activeLabel() }}</span>
+  </span>
+</button>

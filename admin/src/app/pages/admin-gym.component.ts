@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiService } from '@spotterx/core/api.service';
 import { UiService } from '@spotterx/core/ui.service';
 import { PageResult } from '@spotterx/models/models';
@@ -14,6 +14,7 @@ import {
   PlatformPlan,
 } from '@spotterx/models/platform.models';
 import { AvatarComponent } from '@spotterx/shared/avatar.component';
+import { FoldSendComponent } from '@spotterx/shared/fold-send.component';
 import { IconComponent } from '@spotterx/shared/icon.component';
 import { StatusBadgeComponent } from '@spotterx/shared/status-badge.component';
 
@@ -26,6 +27,7 @@ import { StatusBadgeComponent } from '@spotterx/shared/status-badge.component';
     RouterLink,
     IconComponent,
     AvatarComponent,
+    FoldSendComponent,
     StatusBadgeComponent,
   ],
   templateUrl: './admin-gym.component.html',
@@ -170,22 +172,24 @@ export class AdminGymComponent implements OnInit {
     });
   }
 
-  sendPaymentLink(): void {
+  sendPaymentLink = async (): Promise<void> => {
     if (this.busy) {
       return;
     }
     this.busy = 'invoice';
-    this.api
-      .post('/admin/gyms/' + this.id + '/invoices', {
-        ...this.invoiceForm,
-        due_at: new Date(this.invoiceForm.due_at).toISOString(),
-      })
-      .subscribe({
-        next: () =>
-          this.done('Payment link sent to the owner’s subscription profile.'),
-        error: (error) => this.failed(error),
-      });
-  }
+    try {
+      await firstValueFrom(
+        this.api.post('/admin/gyms/' + this.id + '/invoices', {
+          ...this.invoiceForm,
+          due_at: new Date(this.invoiceForm.due_at).toISOString(),
+        }),
+      );
+      this.done('Payment link sent to the owner’s subscription profile.');
+    } catch (error) {
+      this.failed(error);
+      throw error;
+    }
+  };
 
   changeSubscription(): void {
     if (this.busy) {

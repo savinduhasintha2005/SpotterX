@@ -97,7 +97,7 @@
   @if (data.application?.status === 'verified' && plans().length) {
     <section class="panel">
       <h2>Request a plan or renewal</h2>
-      <form class="form-grid" (ngSubmit)="requestPlan()">
+      <form class="form-grid" (ngSubmit)="planSend.trigger()">
         <label
           >Platform plan
           <select name="plan_id" [(ngModel)]="planId">
@@ -110,9 +110,25 @@
         </label>
         <label>Note<textarea name="note" [(ngModel)]="planNote" maxlength="1000"></textarea></label>
         <div>
-          <button class="button primary" type="submit" [disabled]="busy() || !planId">
-            Send plan request
-          </button>
+          <app-fold-send
+            #planSend
+            [onSend]="requestPlan"
+            label="Send plan request"
+            pendingLabel="Sending"
+            successLabel="Sent"
+            retryLabel="Try again"
+            background="#b4f52b"
+            color="#111a05"
+            successColor="#b4f52b"
+            errorColor="#ee8383"
+            [width]="196"
+            [height]="50"
+            [radius]="15"
+            [foldDuration]="480"
+            [flightDuration]="570"
+            [resetDelay]="1700"
+            [disabled]="busy() || !planId"
+          ></app-fold-send>
         </div>
       </form>
     </section>

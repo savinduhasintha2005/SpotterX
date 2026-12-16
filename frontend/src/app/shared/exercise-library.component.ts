@@ -17,7 +17,9 @@ import {
   LibraryExercise,
   normalizeExerciseName,
 } from "../core/exercise-library.models";
+import { CountUpComponent } from "./count-up.component";
 import { ExerciseDemoComponent } from "./exercise-demo.component";
+import { GlideSelectComponent, GlideSelectOption } from "./glide-select.component";
 import { IconComponent } from "./icon.component";
 import { UiService } from "../core/ui.service";
 
@@ -61,7 +63,14 @@ const MOVEMENT_TAG_OVERRIDE: Record<string, string> = {
 @Component({
   selector: "app-exercise-library",
   standalone: true,
-  imports: [CommonModule, FormsModule, ExerciseDemoComponent, IconComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    CountUpComponent,
+    ExerciseDemoComponent,
+    GlideSelectComponent,
+    IconComponent,
+  ],
   templateUrl: "./exercise-library.component.html",
 })
 export class ExerciseLibraryComponent implements OnInit, OnDestroy {
@@ -76,6 +85,15 @@ export class ExerciseLibraryComponent implements OnInit, OnDestroy {
   categories: string[] = [];
   equipmentOptions: string[] = [];
   muscles: string[] = [];
+  muscleSelectOptions: GlideSelectOption<string>[] = [
+    { value: "", label: "All muscles" },
+  ];
+  equipmentSelectOptions: GlideSelectOption<string>[] = [
+    { value: "", label: "All equipment" },
+  ];
+  categorySelectOptions: GlideSelectOption<string>[] = [
+    { value: "", label: "All patterns" },
+  ];
 
   search = "";
   category = "";
@@ -135,6 +153,20 @@ export class ExerciseLibraryComponent implements OnInit, OnDestroy {
         this.categories = sorted(this.rows.map((row) => row.category));
         this.equipmentOptions = sorted(this.rows.map((row) => row.equipment));
         this.muscles = sorted(this.rows.map((row) => row.primary));
+        this.muscleSelectOptions = this.buildSelectOptions(
+          "All muscles",
+          this.rows.map((row) => row.primary),
+          (val) =>
+            val.replace(/\b\w/g, (ch) => ch.toUpperCase()),
+        );
+        this.equipmentSelectOptions = this.buildSelectOptions(
+          "All equipment",
+          this.rows.map((row) => row.equipment),
+        );
+        this.categorySelectOptions = this.buildSelectOptions(
+          "All patterns",
+          this.rows.map((row) => row.category),
+        );
         this.animatedCount = this.rows.filter((row) => row.motionId).length;
         this.localAnimationCount = this.rows.filter((row) => row.animation).length;
 
@@ -287,6 +319,29 @@ export class ExerciseLibraryComponent implements OnInit, OnDestroy {
       return "CORE";
     }
     return (row.category || "MOVEMENT").toUpperCase();
+  }
+
+  private buildSelectOptions(
+    allLabel: string,
+    values: string[],
+    formatLabel?: (value: string) => string,
+  ): GlideSelectOption<string>[] {
+    const counts = new Map<string, number>();
+    for (const raw of values) {
+      if (!raw) continue;
+      counts.set(raw, (counts.get(raw) ?? 0) + 1);
+    }
+    const items = [...counts.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([value, count]) => ({
+        value,
+        label: formatLabel ? formatLabel(value) : value,
+        tag: String(count),
+      }));
+    return [
+      { value: "", label: allLabel, tag: String(this.rows.length) },
+      ...items,
+    ];
   }
 
   ngOnDestroy(): void {
