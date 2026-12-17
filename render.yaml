@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: spotterx-frontend
+    runtime: static
+    branch: Dev
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/Frontend/browser
+    envVars:
+      - key: NODE_VERSION
+        value: '22.23.2'
+      - key: SKIP_INSTALL_DEPS
+        value: 'true'
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://spotterx.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  - type: web
+    name: spotterx-admin
+    runtime: static
+    branch: Dev
+    buildCommand: npm --prefix admin ci && npm --prefix admin run build
+    staticPublishPath: admin/dist/admin/browser
+    envVars:
+      - key: NODE_VERSION
+        value: '22.23.2'
+      - key: SKIP_INSTALL_DEPS
+        value: 'true'
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://spotterx.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
