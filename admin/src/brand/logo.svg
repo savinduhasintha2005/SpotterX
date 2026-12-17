@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64">
+  <g transform="translate(2 7) scale(0.34)" fill="#bcf426">
+    <polygon points="0,42 81,0 81,30 28,65 0,49" />
+    <polygon points="75,47 140,7 140,39 101,63" />
+    <polygon points="0,111 71,58 140,95 140,145 136,145 94,127 94,99 66,85 66,101 0,145" />
+    <polygon points="53,124 80,104 85,105 85,134 55,148 53,147" />
+  </g>
+  <text x="60" y="37" font-family="'Manrope', 'Segoe UI', Arial, sans-serif" font-size="29" font-weight="800" letter-spacing="-0.6" fill="#ffffff">Spotter<tspan fill="#bcf426">X</tspan></text>
+  <text x="61" y="52" font-family="'Manrope', 'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="700" letter-spacing="2.8" fill="#bcf426">STRONGER TOGETHER</text>
+</svg>

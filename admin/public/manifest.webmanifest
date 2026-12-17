@@ -4,8 +4,8 @@
   "short_name": "SpotterX Admin",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#a8ef27",
+  "background_color": "#000000",
+  "theme_color": "#bcf426",
   "icons": [
     {
       "src": "/assets/brand/icon-192.png",
