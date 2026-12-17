@@ -1,6 +1,6 @@
 .subscription-workspace {
   min-height: 100vh;
-  background: radial-gradient(at 100% 0, #1c2c151c, transparent 40%), var(--bg);
+  background: radial-gradient(at 100% 0, rgba(188, 244, 38, 0.05), transparent 40%), var(--bg);
 }
 .subscription-header {
   display: flex;
@@ -9,7 +9,7 @@
   padding: 19px 5%;
   border-bottom: 1px solid var(--line);
   gap: 20px;
-  background: #0b1317;
+  background: #09090b;
 }
 .subscription-header > a > img {
   width: 176px;

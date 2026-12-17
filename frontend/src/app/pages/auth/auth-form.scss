@@ -44,7 +44,7 @@
 .portal-card:hover,
 .portal-card:focus-visible {
   border-color: var(--lime);
-  background: #172218;
+  background: #18181c;
 }
 .portal-card-copy {
   display: grid;
@@ -93,7 +93,7 @@
   display: flex;
   padding: 4px;
   gap: 4px;
-  background: #080e11;
+  background: #09090b;
   border: 1px solid var(--line);
   border-radius: 9px;
   margin-bottom: 27px;
@@ -108,7 +108,7 @@
 }
 .auth-mode-tabs a.selected {
   color: var(--text);
-  background: #202b30;
+  background: #18181c;
 }
 .auth-fields {
   display: grid;

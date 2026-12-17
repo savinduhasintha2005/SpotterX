@@ -25,7 +25,7 @@ button:focus-visible {
   min-height: 41px;
   padding: 10px 17px;
   gap: 9px;
-  border: 1px solid #364349;
+  border: 1px solid #27272a;
   border-radius: 7px;
   background: transparent;
   color: var(--text);
@@ -34,7 +34,7 @@ button:focus-visible {
   white-space: nowrap;
 
   &:hover:not(:disabled) {
-    background: #233138;
+    background: #1e1e24;
   }
 
   &.primary {
@@ -61,7 +61,7 @@ button:focus-visible {
   justify-content: center;
   overflow: auto;
   padding: 24px;
-  background: #020609d9;
+  background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(6px);
 }
 
@@ -71,9 +71,9 @@ button:focus-visible {
   max-height: 90vh;
   overflow-y: auto;
   padding: 27px;
-  border: 1px solid #354349;
+  border: 1px solid #27272a;
   border-radius: 15px;
-  background: #121c21;
+  background: #111114;
   box-shadow: 0 30px 100px #0008;
 }
 
@@ -107,7 +107,7 @@ button:focus-visible {
   color: var(--muted);
 
   &:hover:not(:disabled) {
-    background: #1a2628;
+    background: #18181c;
     color: var(--lime);
   }
 
@@ -129,7 +129,7 @@ button:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 7px;
-    color: #bdc8cc;
+    color: #a1a1aa;
     font-size: 11px;
     font-weight: 550;
   }
@@ -138,11 +138,11 @@ button:focus-visible {
   textarea {
     width: 100%;
     padding: 11px 12px;
-    border: 1px solid #334249;
+    border: 1px solid #27272a;
     border-radius: 6px;
     outline: 0;
-    background: #0b1418;
-    color: #eef3ef;
+    background: #09090b;
+    color: #ffffff;
     font-size: 12px;
 
     &:focus {

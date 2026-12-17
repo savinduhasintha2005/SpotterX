@@ -24,13 +24,13 @@
 }
 
 .welcome-banner {
-  border: 1px solid #33432a;
+  border: 1px solid #27272a;
   border-radius: 12px;
   overflow: hidden;
   position: relative;
   display: flex;
   min-height: 228px;
-  background: linear-gradient(100deg, #16221b, #101a1e);
+  background: linear-gradient(100deg, #18181c, #111114);
   margin-bottom: 23px;
 }
 .banner-content {
@@ -87,7 +87,7 @@
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(90deg, #14201c, transparent 40%);
+  background: linear-gradient(90deg, #111114, transparent 40%);
 }
 .banner-art img {
   width: 100%;
@@ -121,7 +121,7 @@
 }
 .stat-card {
   border: 1px solid var(--line);
-  background: linear-gradient(130deg, #152024, #0e171b);
+  background: linear-gradient(130deg, #18181c, #111114);
   border-radius: 10px;
   padding: 19px 18px;
   min-width: 0;
@@ -131,7 +131,7 @@
   justify-content: space-between;
   gap: 6px;
   align-items: center;
-  color: #a9b4ba;
+  color: #a1a1aa;
   font-size: 11px;
 }
 .stat-icon {
@@ -139,13 +139,13 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  background: #233518;
+  background: rgba(188, 244, 38, 0.12);
   border-radius: 8px;
   color: var(--lime);
   flex-shrink: 0;
 }
 .stat-icon.amber {
-  background: #322c1b;
+  background: rgba(245, 158, 11, 0.12);
   color: var(--amber);
 }
 .stat-value {

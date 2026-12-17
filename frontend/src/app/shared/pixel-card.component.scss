@@ -8,8 +8,8 @@
   --pc-spot-y: 50%;
   position: relative;
   border-radius: var(--pc-radius, 24px);
-  border: 1px solid var(--line, #253037);
-  background: #0d171b;
+  border: 1px solid var(--line, #1f1f23);
+  background: #09090b;
   overflow: hidden;
   cursor: pointer;
   transition:
@@ -24,14 +24,14 @@
   }
 
   &.is-hovered {
-    border-color: color-mix(in srgb, var(--pc-glow-color, #b4f52b) 48%, #253037);
+    border-color: color-mix(in srgb, var(--pc-glow-color, #b4f52b) 48%, #1f1f23);
     box-shadow: 0 10px 26px
       color-mix(in srgb, var(--pc-glow-color, #b4f52b) calc(var(--pc-glow, 0.5) * 26%), transparent);
   }
 
   &.is-active {
     border-color: var(--pc-glow-color, #b4f52b);
-    background: linear-gradient(135deg, #1b2b16, #0f1b15);
+    background: linear-gradient(135deg, #18181c, #09090b);
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--pc-glow-color, #b4f52b) 30%, transparent),
       0 10px 28px

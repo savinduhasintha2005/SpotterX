@@ -177,9 +177,9 @@ figcaption > strong {
   font-size: 11px;
 }
 .demo-unavailable {
-  border: 1px dashed #31464c;
+  border: 1px dashed #27272a;
   border-radius: 12px;
-  background: #101c21;
+  background: #111114;
 }
 .demo-unavailable app-icon {
   color: var(--lime);
@@ -1332,8 +1332,8 @@ figcaption > strong {
   height: 37px;
   border-radius: 8px;
   color: var(--lime);
-  border: 1px solid #384d29;
-  background: #23331a;
+  border: 1px solid rgba(188, 244, 38, 0.35);
+  background: rgba(188, 244, 38, 0.12);
   flex-shrink: 0;
 }
 
@@ -1342,7 +1342,7 @@ figcaption > strong {
   align-items: center;
   gap: 16px;
   border: 1px solid var(--line);
-  background: #131e22;
+  background: #18181c;
   border-radius: 10px;
   padding: 20px;
 
@@ -1420,4 +1420,8 @@ figcaption > strong {
 .training-review .filter-tabs {
   margin-bottom: 18px;
   flex-wrap: wrap;
+}
+
+.exercise-demo-dialog-only > :not(dialog) {
+  display: none;
 }

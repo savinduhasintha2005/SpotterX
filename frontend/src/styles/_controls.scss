@@ -1,4 +1,4 @@
-button:not(.button) {
+button:not(.button):not(.btn-primary):not(.btn-secondary) {
   border: 0;
 }
 .lime {
@@ -36,16 +36,19 @@ button:not(.button) {
   border-radius: 7px;
   font-size: 12px;
   font-weight: 650;
-  border: 1px solid #364349;
-  background: #182227;
+  border: 1px solid #27272a;
+  background: #141417;
+  color: #ffffff;
   transition:
     background 0.15s,
+    border-color 0.15s,
     transform 0.15s;
   white-space: nowrap;
 }
-.button:hover,
-.btn-secondary:hover {
-  background: #233138;
+.button:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  background: #1e1e24;
+  border-color: #3f3f46;
 }
 .button:active,
 .btn-primary:active,
@@ -56,20 +59,32 @@ button:not(.button) {
 .btn-primary {
   background: var(--lime);
   border-color: var(--lime);
-  color: #111a05;
+  color: #000000;
 }
-.button.primary:hover,
-.btn-primary:hover {
-  background: #c5ff53;
+.button.primary:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  background: #cbfa3e;
+  border-color: #cbfa3e;
 }
 .button.secondary,
 .btn-secondary {
-  background: transparent;
+  background: #141417;
+  border-color: #27272a;
+  color: #f4f4f5;
+}
+.button.secondary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  background: #1e1e24;
+  border-color: #3f3f46;
 }
 .button.danger {
-  color: var(--red);
-  border-color: #5d3334;
-  background: #29191c;
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.12);
+}
+.button.danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.5);
 }
 .button.small {
   min-height: 33px;
@@ -96,8 +111,8 @@ button:not(.button) {
   padding: 5px;
 }
 .icon-button:hover {
-  color: var(--lime);
-  background: #1a2628;
+  color: #ffffff;
+  background: #18181c;
 }
 .icon-button app-icon {
   width: 19px;
@@ -141,33 +156,33 @@ button:not(.button) {
   background: currentColor;
 }
 .badge.green {
-  background: #1b3019;
-  border-color: #2d4b20;
-  color: #b4ec5a;
+  background: rgba(188, 244, 38, 0.12);
+  border-color: rgba(188, 244, 38, 0.35);
+  color: #bcf426;
 }
 .badge.amber {
-  background: #332a14;
-  border-color: #57441d;
-  color: #e6b958;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
 }
 .badge.red {
-  background: #321c20;
-  border-color: #593037;
-  color: #ed9292;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #f87171;
 }
 .badge.gray {
-  background: #222b30;
-  border-color: #3a454b;
-  color: #9ca8ae;
+  background: rgba(113, 113, 122, 0.15);
+  border-color: rgba(113, 113, 122, 0.3);
+  color: #a1a1aa;
 }
 .badge.blue {
-  background: #122e32;
-  border-color: #245159;
-  color: #80d4df;
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
 }
 .panel {
   border: 1px solid var(--line);
-  background: linear-gradient(120deg, #121c21, #10181c);
+  background: var(--surface);
   border-radius: 12px;
   padding: 21px;
   min-width: 0;
@@ -241,9 +256,9 @@ button:not(.button) {
   align-items: center;
   gap: 9px;
   padding: 0 12px;
-  border: 1px solid #344249;
+  border: 1px solid #27272a;
   border-radius: 7px;
-  background: #0c1519;
+  background: #09090b;
   max-width: 350px;
   flex: 1;
   min-width: 190px;
@@ -254,7 +269,7 @@ button:not(.button) {
 .search-input app-icon {
   width: 17px;
   height: 17px;
-  color: #8f9da4;
+  color: #71717a;
   flex-shrink: 0;
 }
 .search-input input {
@@ -274,21 +289,23 @@ button:not(.button) {
   flex-wrap: wrap;
 }
 .filter-tabs button {
-  background: transparent;
+  background: #141417;
   padding: 7px 14px;
-  border: 1px solid #344249 !important;
+  border: 1px solid #27272a !important;
   border-radius: 20px;
   font-size: 10px;
-  color: #b0bec1;
+  color: #a1a1aa;
   white-space: nowrap;
 }
 .filter-tabs button.selected {
   background: var(--lime);
-  color: #111b07;
+  color: #000000;
+  font-weight: 650;
   border-color: var(--lime) !important;
 }
 .filter-tabs button:hover:not(.selected) {
-  background: #1b282d;
+  background: #1e1e24;
+  color: #ffffff;
 }
 .table-footer {
   border-top: 1px solid var(--line);
@@ -308,7 +325,7 @@ button:not(.button) {
 .empty-state app-icon {
   width: 40px;
   height: 40px;
-  color: #618338;
+  color: #52525b;
   margin-bottom: 15px;
 }
 .empty-state h3 {
@@ -334,7 +351,7 @@ button:not(.button) {
   color: var(--muted);
 }
 .spinner {
-  border: 2px solid #29392b;
+  border: 2px solid #27272a;
   border-top-color: var(--lime);
   border-radius: 50%;
   width: 22px;
@@ -367,9 +384,9 @@ label.checkbox-label {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #334249;
+  border: 1px solid #27272a;
   border-radius: 7px;
-  background: #0b1418;
+  background: #09090b;
   padding-left: 12px;
 }
 .input-icon:focus-within {
@@ -378,7 +395,7 @@ label.checkbox-label {
 .input-icon > app-icon {
   width: 17px;
   height: 17px;
-  color: #7b8b91;
+  color: #71717a;
 }
 .input-icon input {
   border: 0;
@@ -390,7 +407,7 @@ label.checkbox-label {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: #020609d9;
+  background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(6px);
   z-index: 100;
   display: flex;
@@ -404,8 +421,8 @@ label.checkbox-label {
   max-width: 650px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #121c21;
-  border: 1px solid #354349;
+  background: #111114;
+  border: 1px solid #27272a;
   border-radius: 15px;
   padding: 27px;
   box-shadow: 0 30px 100px #0008;
@@ -534,15 +551,15 @@ label {
   gap: 7px;
   font-size: 11px;
   font-weight: 550;
-  color: #bdc8cc;
+  color: #a1a1aa;
 }
 input,
 textarea,
 select {
-  background: #0b1418;
-  border: 1px solid #334249;
+  background: #09090b;
+  border: 1px solid #27272a;
   border-radius: 6px;
-  color: #eef3ef;
+  color: #ffffff;
   padding: 11px 12px;
   width: 100%;
   outline: 0;
@@ -552,12 +569,12 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: #83bc29;
-  box-shadow: 0 0 0 3px #a8ef270b;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(188, 244, 38, 0.08);
 }
 input::placeholder,
 textarea::placeholder {
-  color: #5f717b;
+  color: #52525b;
 }
 input[type='checkbox'] {
   width: 15px;

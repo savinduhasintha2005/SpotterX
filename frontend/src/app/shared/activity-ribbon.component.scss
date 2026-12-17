@@ -4,8 +4,8 @@
 }
 
 .activity-ribbon {
-  background: linear-gradient(180deg, #111a1f, #0c1317);
-  border: 1px solid var(--line, #253037);
+  background: var(--surface, #111114);
+  border: 1px solid var(--line, #1f1f23);
   border-radius: 14px;
   padding: 16px 18px 14px;
   display: flex;
@@ -32,7 +32,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted, #8f9ba2);
+  color: var(--muted, #71717a);
 }
 
 .ribbon-value-row {
@@ -46,18 +46,18 @@
   font-weight: 750;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  color: var(--text, #f0f3f2);
+  color: var(--text, #ffffff);
 }
 
 .ribbon-unit {
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted, #8f9ba2);
+  color: var(--muted, #71717a);
 }
 
 .ribbon-date {
   font-size: 11px;
-  color: var(--muted, #8f9ba2);
+  color: var(--muted, #71717a);
 }
 
 .ribbon-delta {
@@ -66,20 +66,20 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 650;
-  background: #1a2429;
-  border: 1px solid #2a373e;
-  color: #cbd5da;
+  background: #18181c;
+  border: 1px solid #27272a;
+  color: #d4d4d8;
 
   &.is-up {
-    color: var(--ar-color, #b4f52b);
-    background: color-mix(in srgb, var(--ar-color, #b4f52b) 12%, #0c1317);
-    border-color: color-mix(in srgb, var(--ar-color, #b4f52b) 35%, transparent);
+    color: var(--ar-color, #bcf426);
+    background: color-mix(in srgb, var(--ar-color, #bcf426) 12%, #111114);
+    border-color: color-mix(in srgb, var(--ar-color, #bcf426) 35%, transparent);
   }
 
   &.is-down {
-    color: #8cd8b6;
-    background: rgba(140, 216, 182, 0.12);
-    border-color: rgba(140, 216, 182, 0.32);
+    color: #bcf426;
+    background: rgba(188, 244, 38, 0.12);
+    border-color: rgba(188, 244, 38, 0.32);
   }
 }
 
@@ -129,14 +129,14 @@
   justify-content: space-between;
   gap: 8px;
   padding-top: 6px;
-  border-top: 1px solid rgba(37, 48, 55, 0.7);
+  border-top: 1px solid var(--line, #1f1f23);
   font-size: 11px;
-  color: var(--muted, #8f9ba2);
+  color: var(--muted, #71717a);
 }
 
 .ribbon-span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #6b7a82;
+  color: #71717a;
 }
