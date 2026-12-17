@@ -1,5 +1,9 @@
-.panel {
-  max-width: 460px;
+.panel + .panel {
+  margin-top: 20px;
+}
+
+.panel > * + * {
+  margin-top: 12px;
 }
 
 form {

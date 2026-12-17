@@ -58,3 +58,211 @@
 .set-error-text app-icon{width:15px;height:15px;flex-shrink:0}
 @media(max-width:960px){.workouts-layout{grid-template-columns:1fr}}
 @media(max-width:680px){.set-row{grid-template-columns:repeat(2,minmax(0,1fr))}.set-label,.set-actions,.set-readonly-status{grid-column:1 / -1}.completion-box{width:100%}}
+
+.active-schedule {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.schedule-photo {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 180px;
+  background: #0d1518;
+  border: 1px solid #26343a;
+}
+.schedule-photo > img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.equipment-mark {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1;
+  opacity: 0.95;
+}
+.active-schedule-content h2 {
+  font-size: 22px;
+  margin: 8px 0 14px;
+}
+.schedule-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.schedule-facts > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.schedule-facts > div app-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--lime);
+  flex-shrink: 0;
+}
+.schedule-facts > div span {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: var(--muted);
+}
+.schedule-facts > div strong {
+  color: var(--text);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.schedule-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 22px 0 14px;
+}
+.section-heading p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.calendar-nav {
+  display: flex;
+  gap: 6px;
+}
+.weekly-schedule {
+  margin-bottom: 20px;
+}
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+.week-day {
+  background: #0c1418;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 110px;
+}
+.week-day.is-today {
+  border-color: var(--lime);
+  background: #14221b;
+}
+.week-day strong {
+  font-size: 13px;
+  display: block;
+}
+.week-day small {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 4px;
+}
+.week-session {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  background: #152328;
+  border: 1px solid #263840;
+  color: var(--text);
+  text-decoration: none;
+}
+.week-session app-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--lime);
+  flex-shrink: 0;
+}
+.week-session.recovery-day {
+  background: transparent;
+  border-color: transparent;
+  padding-left: 0;
+  color: var(--muted);
+}
+.week-session.recovery-day app-icon {
+  color: var(--muted);
+}
+.member-info-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #10191d;
+  margin-bottom: 22px;
+}
+.member-info-strip app-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--lime);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.member-info-strip strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.member-info-strip p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
+}
+.workout-list-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #0d1519;
+}
+.workout-list-card .workout-info {
+  flex: 1;
+  min-width: 0;
+}
+.workout-list-card .workout-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.workout-list-card .workout-actions {
+  display: flex;
+  gap: 6px;
+}
+@media (max-width: 960px) {
+  .active-schedule {
+    grid-template-columns: 1fr;
+  }
+  .week-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .week-grid {
+    grid-template-columns: 1fr;
+  }
+  .workout-list-card {
+    flex-wrap: wrap;
+  }
+}
