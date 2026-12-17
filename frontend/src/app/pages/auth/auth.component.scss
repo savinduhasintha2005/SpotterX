@@ -9,7 +9,7 @@
   flex-direction: column;
   padding: 35px 48px;
   background:
-    linear-gradient(180deg, #0c1615bb, #070f13d9 55%, #071113f5),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.85) 55%, rgba(0, 0, 0, 0.96)),
     url('/assets/images/gym.jpg') center/cover;
 }
 .auth-logo {
@@ -45,8 +45,8 @@
   padding-left: 8px;
 }
 .avatar-stack span {
-  background: #294331;
-  border: 2px solid #0d1715;
+  background: #27272a;
+  border: 2px solid #09090b;
   border-radius: 50%;
   width: 30px;
   height: 30px;
@@ -60,7 +60,7 @@
   background: #534737;
 }
 .avatar-stack span:nth-child(3) {
-  background: #33434c;
+  background: #27272a;
 }
 .auth-story-bottom {
   display: flex;
@@ -75,7 +75,7 @@
   justify-content: center;
   align-items: center;
   padding: 45px 35px;
-  background: radial-gradient(at 100% 0, #1b271537, transparent 40%), #0b1216;
+  background: radial-gradient(at 100% 0, rgba(188, 244, 38, 0.06), transparent 45%), #000000;
 }
 .auth-form-wrap {
   width: 100%;
@@ -100,7 +100,7 @@
   font-size: 9px;
   text-align: center;
   margin-top: 40px;
-  color: #556a73;
+  color: #71717a;
 }
 .auth-mobile-logo {
   display: none;

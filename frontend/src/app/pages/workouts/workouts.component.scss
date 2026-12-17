@@ -19,9 +19,9 @@
 .filter-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .compact-loading{padding:36px 0}
 .workout-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.workout-list-item{width:100%;text-align:left;background:#0d1519;border:1px solid var(--line);border-radius:10px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,background .15s}
-.workout-list-item:hover{border-color:#3f5058;background:#131e24}
-.workout-list-item.active{border-color:var(--lime);background:#14221b}
+.workout-list-item{width:100%;text-align:left;background:#111114;border:1px solid var(--line);border-radius:10px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,background .15s}
+.workout-list-item:hover{border-color:#3f3f46;background:#18181c}
+.workout-list-item.active{border-color:var(--lime);background:#18181c}
 .list-item-top,.list-item-meta,.list-item-sub,.detail-header,.progress-summary,.exercise-head{display:flex;justify-content:space-between;gap:10px}
 .list-item-top,.progress-summary{align-items:center}
 .list-item-meta,.list-item-sub,.progress-summary,.exercise-instructions{font-size:11px;color:var(--muted)}
@@ -31,21 +31,21 @@
 .detail-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12px;color:var(--muted)}
 .detail-meta span,.notice-banner,.set-error-text{display:inline-flex;align-items:center;gap:8px}
 .detail-meta app-icon{width:15px;height:15px;color:var(--lime)}
-.completion-box{min-width:240px;background:#0c1418;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.completion-box{min-width:240px;background:#111114;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .progress-summary strong{color:var(--lime);font-size:13px}
-.progress-track{height:6px;border-radius:999px;background:#1d2930;overflow:hidden}
+.progress-track{height:6px;border-radius:999px;background:#1f1f23;overflow:hidden}
 .progress-fill{height:100%;background:var(--lime);transition:width .2s ease}
-.workout-notes{background:#0d161b;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:12px;color:#cfd8dc}
+.workout-notes{background:#111114;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:12px;color:#cfd8dc}
 .notice-banner{display:flex;padding:11px 14px;border-radius:8px;font-size:12px;border:1px solid var(--line)}
 .notice-banner app-icon{width:18px;height:18px;flex-shrink:0}
 .notice-banner.success{background:#182b18;border-color:#2f5425;color:#b4ec5a}
 .notice-banner.warn{background:#2e2412;border-color:#5a441b;color:#e6b958}
-.notice-banner.muted-banner{background:#121c21;color:var(--muted)}
-.exercise-card{background:#0d1519;border:1px solid var(--line);border-radius:11px;padding:18px;gap:12px}
+.notice-banner.muted-banner{background:#111114;color:var(--muted)}
+.exercise-card{background:#111114;border:1px solid var(--line);border-radius:11px;padding:18px;gap:12px}
 .exercise-head h3{margin-top:4px}
-.target-pill{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid #303d44;background:#131e24;color:#d6e0e4}
+.target-pill{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid #27272a;background:#18181c;color:#d6e0e4}
 .saved-pill{border-color:#2f5425;color:#b4ec5a}
-.set-row{display:grid;grid-template-columns:minmax(110px,140px) repeat(2,minmax(110px,1fr)) auto;gap:12px;align-items:end;padding:12px;border-radius:8px;border:1px solid #222e35;background:#091014}
+.set-row{display:grid;grid-template-columns:minmax(110px,140px) repeat(2,minmax(110px,1fr)) auto;gap:12px;align-items:end;padding:12px;border-radius:8px;border:1px solid #27272a;background:#09090b}
 .set-row.set-saved{border-color:#2a4923}
 .set-row.set-error{border-color:#7c3539;background:#1a1114}
 .set-label{display:flex;flex-direction:column;gap:3px;padding-bottom:6px}
@@ -71,8 +71,8 @@
   border-radius: 10px;
   overflow: hidden;
   height: 180px;
-  background: #0d1518;
-  border: 1px solid #26343a;
+  background: #111114;
+  border: 1px solid #27272a;
 }
 .schedule-photo > img:first-child {
   width: 100%;
@@ -151,7 +151,7 @@
   gap: 10px;
 }
 .week-day {
-  background: #0c1418;
+  background: #111114;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px;
@@ -162,7 +162,7 @@
 }
 .week-day.is-today {
   border-color: var(--lime);
-  background: #14221b;
+  background: #18181c;
 }
 .week-day strong {
   font-size: 13px;
@@ -181,8 +181,8 @@
   padding: 6px 8px;
   border-radius: 7px;
   font-size: 11px;
-  background: #152328;
-  border: 1px solid #263840;
+  background: #18181c;
+  border: 1px solid #27272a;
   color: var(--text);
   text-decoration: none;
 }
@@ -208,7 +208,7 @@
   padding: 15px 18px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #10191d;
+  background: #111114;
   margin-bottom: 22px;
 }
 .member-info-strip app-icon {
@@ -235,7 +235,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: #0d1519;
+  background: #111114;
 }
 .workout-list-card .workout-info {
   flex: 1;

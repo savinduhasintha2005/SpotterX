@@ -50,8 +50,8 @@
 
   &.is-busy {
     cursor: wait;
-    background: color-mix(in srgb, var(--fs-bg, #b4f52b) 88%, #0a1216 12%);
-    border-color: color-mix(in srgb, var(--fs-bg, #b4f52b) 75%, #0a1216 25%);
+    background: color-mix(in srgb, var(--fs-bg, #b4f52b) 88%, #09090b 12%);
+    border-color: color-mix(in srgb, var(--fs-bg, #b4f52b) 75%, #09090b 25%);
   }
 
   &.is-folding {
@@ -63,7 +63,7 @@
     cursor: default;
     color: var(--fs-success, #b4f52b);
     border-color: color-mix(in srgb, var(--fs-success, #b4f52b) 48%, transparent);
-    background: linear-gradient(120deg, #1b2a17, #121b17);
+    background: linear-gradient(120deg, #18181c, #111114);
   }
 
   &.is-error {

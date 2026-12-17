@@ -6,12 +6,12 @@
 
 .topbar {
   height: 65px;
-  border-bottom: 1px solid #1e292e;
+  border-bottom: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0 33px;
-  background: #0b1216;
+  background: #09090b;
 }
 
 .topbar-left {
@@ -22,7 +22,7 @@
 }
 
 .topbar-slash {
-  color: #3b5059;
+  color: #3f3f46;
 }
 
 .topbar-right {
@@ -33,7 +33,7 @@
 
 .system-status {
   font-size: 9px;
-  color: #9eada4;
+  color: #a1a1aa;
   display: flex;
   gap: 7px;
   align-items: center;
@@ -46,7 +46,7 @@
 
 .topbar-bell {
   position: relative;
-  color: #a8b7bd;
+  color: #a1a1aa;
   border-left: 1px solid var(--line);
   padding-left: 22px;
   display: flex;

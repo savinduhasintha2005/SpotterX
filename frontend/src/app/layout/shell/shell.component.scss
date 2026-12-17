@@ -1,9 +1,9 @@
 :host {
-  --bg: #080e11;
-  --line: #253037;
-  --text: #f0f3f2;
-  --muted: #8f9ba2;
-  --lime: #b4f52b;
+  --bg: #000000;
+  --line: #1f1f23;
+  --text: #ffffff;
+  --muted: #71717a;
+  --lime: #bcf426;
   --sidebar-width: 256px;
   display: block;
   color-scheme: dark;
@@ -46,11 +46,11 @@
 
 .workspace-footer {
   padding: 18px 33px;
-  border-top: 1px solid #1d282d;
+  border-top: 1px solid #1f1f23;
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  color: #4f636c;
+  color: #71717a;
   font-size: 8px;
 }
 
@@ -62,7 +62,7 @@
 
 .workspace-footer i {
   font-style: normal;
-  color: #374a52;
+  color: #3f3f46;
   padding: 0 10px;
 }
 

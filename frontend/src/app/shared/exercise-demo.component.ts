@@ -112,7 +112,7 @@ export class ExerciseDemoComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   async open(
-    kind: "animation" | "3d" = this.demo?.animation ? "animation" : "3d",
+    kind: "animation" | "3d" = this.demo?.motionId ? "3d" : "animation",
   ): Promise<void> {
     if (
       !this.demo ||

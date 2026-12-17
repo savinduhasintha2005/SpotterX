@@ -30,7 +30,7 @@
   bottom: 28px;
   right: 28px;
   max-width: 490px;
-  background: #1b2a1c;
+  background: #141c0d;
   border: 1px solid #58872b;
   padding: 16px 18px;
   border-radius: 10px;
@@ -49,7 +49,7 @@
   font-size: 22px;
 }
 .toast-error {
-  background: #321e22;
+  background: rgba(239, 68, 68, 0.12);
   border-color: #7f3d47;
 }
 .toast-error > app-icon {

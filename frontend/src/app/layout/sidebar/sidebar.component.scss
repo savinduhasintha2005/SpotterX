@@ -12,7 +12,7 @@ a {
 .sidebar {
   width: var(--sidebar-width, 256px);
   flex-shrink: 0;
-  background: linear-gradient(180deg, #0a1216, #080e11);
+  background: #09090b;
   border-right: 1px solid var(--line);
   position: fixed;
   inset: 0 auto 0 0;
@@ -35,9 +35,10 @@ a {
   font-size: 10px;
   margin: 6px 20px 26px;
   padding: 12px;
-  border: 1px solid #2b3936;
+  border: 1px solid #27272a;
+  background: #111114;
   border-radius: 8px;
-  color: #c1cdc5;
+  color: #e4e4e7;
   line-height: 1.5;
 }
 
@@ -51,13 +52,13 @@ a {
   display: block;
   font-size: 7px;
   letter-spacing: 1.7px;
-  color: #7f9586;
+  color: #71717a;
   margin: 4px 0 0 13px;
 }
 
 .nav-section-label {
   display: block;
-  color: #54656e;
+  color: #71717a;
   font-size: 8px;
   font-weight: 650;
   letter-spacing: 1.6px;
@@ -73,7 +74,7 @@ a {
   align-items: center;
   gap: 12px;
   font-size: 11px;
-  color: #9fadb4;
+  color: #a1a1aa;
   padding: 12px 13px;
   position: relative;
   border-radius: 7px;
@@ -88,13 +89,13 @@ a {
 }
 
 .nav-item[href]:hover {
-  background: #162025;
-  color: #d5dfdf;
+  background: #18181c;
+  color: #ffffff;
 }
 
 .nav-item.active {
   color: var(--lime);
-  background: linear-gradient(90deg, #24361b, #152318);
+  background: linear-gradient(90deg, #1f2a10, #141c0d);
   font-weight: 650;
 }
 
@@ -130,8 +131,8 @@ a {
 .sidebar-motivation {
   margin: 18px 7px;
   padding: 15px 12px;
-  background: linear-gradient(120deg, #1b2a17, #121b17);
-  border: 1px solid #2b3c26;
+  background: linear-gradient(120deg, #18181c, #111114);
+  border: 1px solid #27272a;
   border-radius: 9px;
   position: relative;
 }
@@ -188,7 +189,7 @@ a {
 .user-identity small {
   display: block;
   font-size: 9px;
-  color: #71828a;
+  color: #71717a;
 }
 
 .sidebar-backdrop {

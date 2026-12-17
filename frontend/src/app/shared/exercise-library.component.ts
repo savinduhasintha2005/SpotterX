@@ -278,7 +278,7 @@ export class ExerciseLibraryComponent implements OnInit, OnDestroy {
   openDemo(row: LibraryExercise): void {
     this.selectedExercise = row;
     setTimeout(() => {
-      this.activeDemo?.open(row.animation ? "animation" : "3d");
+      this.activeDemo?.open(row.motionId ? "3d" : "animation");
     }, 10);
   }
 

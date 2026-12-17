@@ -16,7 +16,7 @@
 
 .panel-bottom-link { border-top: 1px solid var(--line); padding-top: 15px; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: #b8c4c6; }
 .panel-bottom-link app-icon { width: 16px; height: 16px; color: var(--lime); }
-.icon-badge { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid #344924; border-radius: 50%; color: var(--lime); flex-shrink: 0; }
+.icon-badge { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid #27272a; border-radius: 50%; color: var(--lime); flex-shrink: 0; }
 .icon-badge app-icon { width: 17px; height: 17px; }
 
 .dashboard-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 21px; }
@@ -29,17 +29,17 @@
 .table-scroll { overflow-x: auto; }
 .table-scroll table { width: 100%; border-collapse: collapse; font-size: 11px; }
 .table-scroll th { text-align: left; color: var(--muted); font-weight: 600; font-size: 10px; padding: 0 8px 10px 0; border-bottom: 1px solid var(--line); }
-.table-scroll td { padding: 10px 8px 10px 0; border-bottom: 1px solid #1c262b; }
+.table-scroll td { padding: 10px 8px 10px 0; border-bottom: 1px solid #1f1f23; }
 .table-scroll tr:last-child td { border-bottom: 0; }
 .person-cell { display: flex; align-items: center; gap: 9px; }
 
-.community-row, .upcoming-row { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid #263238; }
+.community-row, .upcoming-row { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid #1f1f23; }
 .community-row > span:nth-child(2), .upcoming-row > span:nth-child(2) { flex: 1; min-width: 0; }
 .community-row strong, .upcoming-row strong { font-size: 11px; display: block; }
 .community-row small, .upcoming-row small { font-size: 9px; display: block; color: var(--muted); margin-top: 2px; }
 .community-row:last-of-type { border-bottom: 0; }
 .upcoming-row > app-icon { width: 16px; height: 16px; color: #788e75; }
-.workout-category-icon { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 8px; color: var(--lime); border: 1px solid #384d29; background: #23331a; flex-shrink: 0; }
+.workout-category-icon { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 8px; color: var(--lime); border: 1px solid rgba(188, 244, 38, 0.35); background: rgba(188, 244, 38, 0.12); flex-shrink: 0; }
 
 .snapshot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; padding: 10px 0 12px; }
 .snapshot-grid small { display: block; font-size: 10px; color: var(--muted); margin-bottom: 5px; }
@@ -47,8 +47,8 @@
 .snapshot-grid strong em { font-size: 12px; color: #889d8b; margin-left: 3px; }
 .snapshot-grid .snapshot-goal { font-size: 16px; }
 
-.encouragement { display: flex; align-items: center; gap: 15px; padding: 21px 23px; margin-top: 24px; border: 1px solid #354626; border-radius: 10px; background: linear-gradient(95deg, #19271a, #10191a); }
-.encouragement-icon { display: grid; place-items: center; height: 37px; width: 37px; border-radius: 9px; background: #2a3e1c; color: var(--lime); flex-shrink: 0; }
+.encouragement { display: flex; align-items: center; gap: 15px; padding: 21px 23px; margin-top: 24px; border: 1px solid #27272a; border-radius: 10px; background: linear-gradient(95deg, #141417, #111114); }
+.encouragement-icon { display: grid; place-items: center; height: 37px; width: 37px; border-radius: 9px; background: rgba(188, 244, 38, 0.12); color: var(--lime); flex-shrink: 0; }
 .encouragement strong { font-size: 12px; }
 .encouragement p { font-size: 10px; color: #7e9681; margin-top: 4px; }
 .encouragement-word { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 7px; letter-spacing: 1.5px; color: #a2bf8b; white-space: nowrap; }
