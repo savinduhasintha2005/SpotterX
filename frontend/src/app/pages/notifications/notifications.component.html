@@ -10,7 +10,7 @@
     </p>
   </div>
   @if (unreadCount() > 0) {
-    <button type="button" class="btn-secondary" [disabled]="busy()" (click)="markAllRead()">
+    <button type="button" class="button secondary" [disabled]="busy()" (click)="markAllRead()">
       Mark all read
     </button>
   }
@@ -23,7 +23,7 @@
 } @else if (error()) {
   <article class="panel">
     <p>{{ error() }}</p>
-    <button type="button" class="btn-secondary" (click)="loadInbox()">Try again</button>
+    <button type="button" class="button secondary" (click)="loadInbox()">Try again</button>
   </article>
 } @else if (notifications().length === 0) {
   <article class="panel">
@@ -41,7 +41,7 @@
             <time [attr.datetime]="item.created_at">{{ item.created_at | date: 'medium' }}</time>
           </div>
           @if (!item.is_read) {
-            <button type="button" class="btn-secondary" [disabled]="busy()" (click)="markRead(item)">
+            <button type="button" class="button secondary small" [disabled]="busy()" (click)="markRead(item)">
               Mark read
             </button>
           }

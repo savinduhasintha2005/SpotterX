@@ -44,6 +44,7 @@ type BuilderMode = "edit" | "copy" | "revise";
     ExercisePackPickerComponent,
   ],
   templateUrl: "./workouts.component.html",
+  styleUrl: "./workouts.component.scss",
 })
 export class WorkoutsComponent implements OnInit, OnDestroy {
   workouts: Workout[] = [];
@@ -439,6 +440,30 @@ export class WorkoutsComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  get builderValidationHint(): string {
+    if (!this.form.member_id) return "Select a member to assign this workout.";
+    if (!this.form.title?.trim() || this.form.title.trim().length < 2) {
+      return "Enter a workout title (at least 2 characters).";
+    }
+    if (!this.form.scheduled_date) return "Select a workout date.";
+    if (
+      !this.form.duration_minutes ||
+      this.form.duration_minutes < 5 ||
+      this.form.duration_minutes > 240
+    ) {
+      return "Enter a duration between 5 and 240 minutes.";
+    }
+    if (!this.form.exercises.length) return "Add at least one exercise.";
+    if (
+      this.form.exercises.some(
+        (ex) => !ex.name?.trim() || !ex.sets || !ex.reps?.trim(),
+      )
+    ) {
+      return "Fill in name, sets, and target reps for every exercise.";
+    }
+    return "";
   }
 
   ngOnDestroy(): void {
