@@ -1,0 +1,28 @@
+h2 {
+  margin-bottom: 12px;
+}
+
+.panel + .panel,
+.panel + .stack {
+  margin-top: 20px;
+}
+
+.panel-row {
+  margin-bottom: 8px;
+
+  h2 {
+    margin-bottom: 0;
+  }
+}
+
+.reply-item {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--lime);
+  background: #18181c;
+  border-radius: 0 8px 8px 0;
+
+  p {
+    margin: 6px 0 0;
+  }
+}

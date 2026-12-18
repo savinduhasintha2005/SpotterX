@@ -73,7 +73,10 @@
     <div class="two-columns member-plan-layout" style="margin-bottom: 22px">
       <section class="panel plan-card featured member-featured-plan">
         <div class="member-plan-photo">
-          <img class="equipment-mark" src="assets/brand/mark.svg" alt="" />
+          <img
+            src="assets/images/member-equipment.png"
+            alt="Premium strength training equipment"
+          /><img class="equipment-mark" src="assets/brand/mark.svg" alt="" />
         </div>
         <div>
           <span class="eyebrow">YOUR CURRENT PLAN</span>
@@ -183,7 +186,7 @@
   }
 
   @if (isPaymentsPage && auth.user?.role === 'owner') {
-    <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <div class="stats-grid">
       <article class="stat-card">
         <div class="stat-top">
           Revenue this month<span class="stat-icon"><app-icon name="wallet"></app-icon></span>

@@ -1,7 +1,14 @@
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 table {
   width: 100%;
+  min-width: 420px;
   border-collapse: collapse;
   text-align: left;
+  white-space: nowrap;
 }
 
 th,
@@ -12,4 +19,13 @@ td {
 
 th {
   color: var(--muted);
+}
+
+.panel + .panel {
+  margin-top: 20px;
+}
+
+form > div {
+  display: flex;
+  align-items: flex-end;
 }

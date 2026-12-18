@@ -69,7 +69,9 @@
           >Review gym registrations<app-icon name="arrow"></app-icon
         ></a>
       </div>
-      <img src="assets/illustrations/gym-scene.svg" alt="Gym illustration" />
+      <div class="admin-intro-art">
+        <img src="assets/images/dashboard-hero.jpg" alt="Athlete in a gym" />
+      </div>
     </section>
     <div class="stats-grid">
       <article class="stat-card">
@@ -191,16 +193,26 @@
           Payment screenshots support a review. Confirm payments independently
           with your bank or payment provider before approving access.
         </p>
-        <button
-          class="button secondary small"
-          style="margin-top: 17px"
-          (click)="checkStorage()"
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 17px;
+            flex-wrap: wrap;
+          "
         >
-          Check storage connection
-        </button>
-        <a routerLink="/admin/audit" class="panel-bottom-link"
-          >Explore decision history<app-icon name="arrow"></app-icon
-        ></a>
+          <button
+            class="button secondary small"
+            (click)="checkStorage()"
+          >
+            Check storage connection
+          </button>
+          <a routerLink="/admin/audit" class="panel-bottom-link"
+            >Explore decision history<app-icon name="arrow"></app-icon
+          ></a>
+        </div>
       </section>
     </div>
   </ng-container>

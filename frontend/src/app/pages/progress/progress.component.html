@@ -34,7 +34,7 @@
           label="Weight history"
           unit="kg"
           [data]="points()"
-          color="#b4f52b"
+          color="#bcf426"
           [width]="388"
           [height]="115"
           [strokeWidth]="2.25"
@@ -57,31 +57,37 @@
           [showRange]="true"
         ></app-activity-ribbon>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Weight (kg)</th>
-            <th>Height (cm)</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (r of records(); track r.id) {
+      <div class="table-scroll">
+        <table>
+          <thead>
             <tr>
-              <td>{{ r.recorded_on }}</td>
-              <td>{{ r.weight_kg }}</td>
-              <td>{{ r.height_cm }}</td>
-              <td>{{ r.notes || '—' }}</td>
+              <th>Date</th>
+              <th>Weight (kg)</th>
+              <th>Height (cm)</th>
+              <th>Notes</th>
               @if (editable) {
-                <td>
-                  <button class="button secondary small" type="button" [disabled]="busy()" (click)="edit(r)">Edit</button>
-                  <button class="button secondary small" type="button" [disabled]="busy()" (click)="confirmDelete(r.id)">Delete</button>
-                </td>
+                <th>Actions</th>
               }
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (r of records(); track r.id) {
+              <tr>
+                <td class="nowrap">{{ r.recorded_on }}</td>
+                <td>{{ r.weight_kg }}</td>
+                <td>{{ r.height_cm }}</td>
+                <td>{{ r.notes || '—' }}</td>
+                @if (editable) {
+                  <td class="actions-cell">
+                    <button class="button secondary small" type="button" [disabled]="busy()" (click)="edit(r)">Edit</button>
+                    <button class="button secondary small" type="button" [disabled]="busy()" (click)="confirmDelete(r.id)">Delete</button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     } @else {
       <p>No measurements recorded.</p>
     }

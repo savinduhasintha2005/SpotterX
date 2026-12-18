@@ -134,6 +134,13 @@
   }
 }
 
+.input-icon input,
+.input-icon input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .modal-backdrop {
   background: rgba(0, 0, 0, 0.8);
 }
